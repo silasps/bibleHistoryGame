@@ -127,9 +127,10 @@ export function EtapaSolo({ n }: { n: number }) {
             ) : (
               <Step
                 scene={scene}
-                onGameDone={(relicId) => {
+                onGameDone={(relicId, gameId, points) => {
                   setGameDone(true)
                   dispatch({ type: "relic", id: relicId })
+                  dispatch({ type: "score", id: gameId, points })
                 }}
               />
             )}
@@ -157,7 +158,7 @@ export function EtapaSolo({ n }: { n: number }) {
   )
 }
 
-function Step({ scene, onGameDone }: { scene: Scene; onGameDone: (relicId: string) => void }) {
+function Step({ scene, onGameDone }: { scene: Scene; onGameDone: (relicId: string, gameId: string, points: number) => void }) {
   const o = scene.overview!
   const etapa = getEtapa(o.etapa!)!
   const depth = (scene.steps ?? []).map((s) => s.text)
@@ -166,7 +167,7 @@ function Step({ scene, onGameDone }: { scene: Scene; onGameDone: (relicId: strin
   const room = scene.game ? getRoomGame(scene.game.id) : undefined
   const gameBox = room && (
     <div className="relative h-[68dvh] overflow-hidden rounded-3xl border border-border">
-      <RoomGamePlay game={room} onProgress={(_, done) => done && onGameDone(room.relic.id)} />
+      <RoomGamePlay game={room} onProgress={(value, done) => done && onGameDone(room.relic.id, room.id, value)} />
     </div>
   )
   if (room && o.role !== "item") return gameBox

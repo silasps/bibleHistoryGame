@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { BreakGame } from "@/content/etapas/jogos"
 import { formatRef } from "@/content/refs"
-import { heartScore } from "@/domain/score"
+import { heartConta, heartScore } from "@/domain/score"
 import { HAPTIC, vibrate } from "@/fx/haptics"
 import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
@@ -166,7 +166,7 @@ export function HeartBreak({ game, onProgress, stopped }: { game: BreakGame; onP
           </motion.p>
         )}
       </AnimatePresence>
-      {final !== null && <Finale label={game.finale.label} refs={game.finale.ref} relic={game.relic} score={final} />}
+      {final !== null && <Finale label={game.finale.label} refs={game.finale.ref} relic={game.relic} score={final} conta={heartConta(taps, game.taps)} leftMs={left} />}
     </div>
   )
 }

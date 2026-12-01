@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { AltarGame } from "@/content/etapas/jogos"
 import { formatRef } from "@/content/refs"
-import { stagedScore } from "@/domain/score"
+import { stagedConta, stagedScore } from "@/domain/score"
 import { HAPTIC, vibrate } from "@/fx/haptics"
 import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
@@ -305,7 +305,7 @@ export function AltarBuild({ game, onProgress, stopped }: { game: AltarGame; onP
           {woodOn ? "Colocar o novilho" : "Colocar a lenha"}
         </button>
       )}
-      {phase === "fim" && final !== null && <Finale label={game.finale.label} refs={game.finale.ref} relic={game.relic} score={final} />}
+      {phase === "fim" && final !== null && <Finale label={game.finale.label} refs={game.finale.ref} relic={game.relic} score={final} conta={stagedConta(partsDone(phase), PARTS, 400, { count: errors, each: 10 })} leftMs={left} />}
     </div>
   )
 }

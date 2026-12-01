@@ -136,3 +136,25 @@ describe("jogo ao vivo no slide do tópico (etapas 2–11)", () => {
     expect(s.gameLive).toBeNull()
   })
 })
+
+describe("placar geral da apresentação", () => {
+  const play = (s: SessionState, pid: string, gameId: string, value: number, done: boolean, now: number) =>
+    reduceAudience(s, { type: "play", participantId: pid, gameId, value, done }, { now, narrative: { scenes } }).state
+
+  it("soma os pontos de todos os jogos (Etapa 1 em proporção de 1000) e mostra no pódio e no celular", () => {
+    let s = roomAt("item-criacao")
+    s = play(s, "p1", "criacao", 3, false, 2000)
+    s = play(s, "p2", "criacao", 8, true, 3000)
+    s = reduceHost(s, { type: "goto", index: at("item-noe") }, ctx).state
+    s = reduceHost(s, { type: "game_start" }, { now: 4000, narrative: { scenes } }).state
+    s = play(s, "p1", "arca", 900, false, 5000)
+    s = reduceHost(s, { type: "podium" }, { now: 9000, narrative: { scenes } }).state
+    const results = toProjectorView(s, { scenes }, getEvidence).results
+    expect(results?.overall.map((e) => [e.place, e.name, e.value])).toEqual([
+      [1, "Jogador 1", 1275],
+      [2, "Jogador 2", 1000],
+    ])
+    expect(toAudienceView(s, { scenes }, getEvidence, "p2", {}).results?.meOverall).toEqual({ total: 1000, place: 2, players: 2 })
+    expect(toAudienceView(s, { scenes }, getEvidence, "p1", {}).me?.points).toEqual({ total: 1275, place: 1, players: 2 })
+  })
+})

@@ -129,6 +129,18 @@ export function ResultsStage({ results }: { results: GameResults }) {
       <p className="text-[1.5cqw] text-sand">
         {results.players} {results.players === 1 ? "pessoa pontuou" : "pessoas pontuaram"}
       </p>
+      {results.overall.length > 0 && (
+        <div className="flex max-w-[80cqw] items-center gap-[1.6cqw] rounded-full border border-gold/40 bg-night/70 px-[2cqw] py-[1cqh] text-[1.6cqw]">
+          <span className="shrink-0 uppercase tracking-[0.3em] text-gold">Placar geral</span>
+          {results.overall.map((e) => (
+            <span key={e.place} className="flex min-w-0 items-baseline gap-[0.5cqw]">
+              <span className="text-gold-bright">{e.place}º</span>
+              <span className="max-w-[14cqw] truncate text-parchment">{e.name}</span>
+              <span className="tabular-nums text-sand">{e.value.toLocaleString("pt-BR")}</span>
+            </span>
+          ))}
+        </div>
+      )}
     </motion.div>
   )
 }
@@ -164,6 +176,11 @@ export function ResultsPhone({ results, onClose }: { results: GameResults; onClo
         </motion.p>
       ) : (
         <p className="text-sm text-mist">Você não pontuou neste jogo.</p>
+      )}
+      {results.meOverall && (
+        <p className="text-sm text-sand">
+          No placar geral: <span className="font-semibold text-parchment">{results.meOverall.place}º de {results.meOverall.players}</span> · {results.meOverall.total.toLocaleString("pt-BR")} pts
+        </p>
       )}
       <p className="text-xs text-mist">Toque para fechar</p>
     </motion.button>

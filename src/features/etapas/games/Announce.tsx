@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { AnnounceGame } from "@/content/etapas/jogos"
 import { formatRef } from "@/content/refs"
-import { announceScore } from "@/domain/score"
+import { announceConta, announceScore } from "@/domain/score"
 import { HAPTIC, vibrate } from "@/fx/haptics"
 import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
@@ -190,7 +190,7 @@ export function Announce({ game, onProgress, stopped }: { game: AnnounceGame; on
           </motion.div>
         )}
       </AnimatePresence>
-      {phase === "fim" && final !== null && <Finale label={game.finale.label} refs={game.finale.ref} relic={game.relic} score={final} />}
+      {phase === "fim" && final !== null && <Finale label={game.finale.label} refs={game.finale.ref} relic={game.relic} score={final} conta={announceConta(visited.length)} leftMs={left} />}
     </div>
   )
 }

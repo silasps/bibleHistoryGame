@@ -7,7 +7,7 @@ import { artFile, sceneFile } from "@/components/art/art-files"
 import { CREATION, ETAPA1_LABELS, GARDEN_TARGETS, RELICS } from "@/content/etapas/etapa-1"
 import { ALL_RELICS } from "@/content/etapas/relics"
 import { formatRef } from "@/content/refs"
-import type { Inventory } from "@/domain/relics"
+import { journeyTotal, type Inventory } from "@/domain/relics"
 import { useFx } from "@/fx/useFx"
 import { cn } from "@/lib/utils"
 import { RelicIcon, Tree } from "./art"
@@ -112,6 +112,12 @@ export function RelicBar({ inventory, className }: { inventory: Inventory; class
         )}
         <p className="text-mist">
           Relíquias {owned.length}/{ALL_RELICS.length}
+          {journeyTotal(inventory) > 0 && (
+            <>
+              {" · "}
+              <span className="font-semibold tabular-nums text-gold-bright">{journeyTotal(inventory).toLocaleString("pt-BR")} pts</span> na jornada
+            </>
+          )}
           {locked ? ` · ${ETAPA1_LABELS.lockedTree}` : ""}
         </p>
       </div>

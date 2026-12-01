@@ -8,7 +8,7 @@ import { HAPTIC, vibrate } from "@/fx/haptics"
 import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
 import { Backdrop } from "../etapa-1/art"
-import { stagedScore } from "@/domain/score"
+import { stagedConta, stagedScore } from "@/domain/score"
 import { Finale } from "./Finale"
 import { GAME_MS, GameHud, StepHint, useCountdown } from "./kit"
 
@@ -335,7 +335,7 @@ export function Caulk({ game, onProgress, stopped }: { game: CaulkGame; onProgre
           {phase === "vedar" ? "Vedar uma fresta" : phase === "bebe" ? "Colocar o menino" : "Levar o cesto"}
         </button>
       )}
-      {finale && <Finale label={game.finale.label} refs={game.finale.ref} relic={game.relic} score={final ?? score} />}
+      {finale && <Finale label={game.finale.label} refs={game.finale.ref} relic={game.relic} score={final ?? score} conta={stagedConta(parts(phase, sealed, babyIn), PARTS)} leftMs={left} />}
     </div>
   )
 }

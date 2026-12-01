@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { MAX_SHOTS, PULL_BY_SHOT, simulateShot, velocityToward, type Target } from "./aim"
-import { applyInventory, emptyInventory, treeOfLife } from "./relics"
+import { applyInventory, emptyInventory, journeyTotal, treeOfLife } from "./relics"
 import { clearedFraction } from "./scratch"
 
 const fruit: Target = { id: "fruto", x: 0.5, y: 0.3, r: 0.07 }
@@ -41,7 +41,17 @@ describe("Etapa 1: mira, raspagem e relíquias", () => {
     inv = applyInventory(inv, { type: "fall" })
     inv = applyInventory(inv, { type: "conquest", id: "nomear" })
     inv = applyInventory(inv, { type: "relic", id: "semente" })
-    expect(inv).toEqual({ conquests: ["luz"], fallen: true, relics: ["semente"] })
+    expect(inv).toEqual({ conquests: ["luz"], fallen: true, relics: ["semente"], points: {} })
     expect(treeOfLife(inv)).toBe("trancada")
+  })
+})
+
+describe("pontos da jornada no solo", () => {
+  it("guarda a melhor pontuação de cada jogo e soma tudo", () => {
+    let inv = applyInventory(emptyInventory, { type: "score", id: "arca", points: 600 })
+    inv = applyInventory(inv, { type: "score", id: "arca", points: 400 })
+    inv = applyInventory(inv, { type: "score", id: "mana", points: 750 })
+    expect(inv.points).toEqual({ arca: 600, mana: 750 })
+    expect(journeyTotal(inv)).toBe(1350)
   })
 })

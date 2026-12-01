@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import type { CircleGame } from "@/content/etapas/jogos"
 import { formatRef } from "@/content/refs"
 import { addAngle, LAP_START, liftFinger, type LapState } from "@/domain/laps"
-import { lapsScore } from "@/domain/score"
+import { lapsConta, lapsScore } from "@/domain/score"
 import { HAPTIC, vibrate } from "@/fx/haptics"
 import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
@@ -195,7 +195,7 @@ export function Circle({ game, onProgress, stopped }: { game: CircleGame; onProg
           </motion.button>
         )}
       </AnimatePresence>
-      {phase === "fim" && final !== null && <Finale label={game.finale.label} refs={game.finale.ref} relic={game.relic} score={final} />}
+      {phase === "fim" && final !== null && <Finale label={game.finale.label} refs={game.finale.ref} relic={game.relic} score={final} conta={lapsConta(laps)} leftMs={left} />}
     </div>
   )
 }

@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { SeaGame } from "@/content/etapas/jogos"
 import { formatRef } from "@/content/refs"
-import { seaScore } from "@/domain/score"
+import { seaConta, seaScore } from "@/domain/score"
 import { HAPTIC, vibrate } from "@/fx/haptics"
 import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
@@ -268,7 +268,7 @@ export function SeaCrossing({ game, onProgress, stopped }: { game: SeaGame; onPr
           </motion.div>
         )}
       </AnimatePresence>
-      {phase === "fim" && <Finale label={game.finale.label} refs={game.finale.ref} relic={game.relic} score={final ?? score} />}
+      {phase === "fim" && <Finale label={game.finale.label} refs={game.finale.ref} relic={game.relic} score={final ?? score} conta={seaConta(nCrossed, nCrossed >= game.groups, attempt)} />}
     </div>
   )
 }

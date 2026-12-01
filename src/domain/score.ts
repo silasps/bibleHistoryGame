@@ -58,3 +58,73 @@ export function heartScore(taps: number, needed: number, leftMs: number, totalMs
   const done = taps >= needed
   return clamp((400 * Math.min(taps, needed)) / needed + (done ? 200 + timeBonus(leftMs, totalMs, 400) : 0))
 }
+
+// ── A conta do fim do jogo e a soma da jornada ────────────────────────────
+
+/** Uma linha da conta: "7 pares na arca · +700". */
+export interface ScoreLine {
+  label: string
+  points: number
+}
+
+const qtd = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
+
+/**
+ * Pontos de um jogo na soma da jornada: os jogos das etapas 2–11 já vão até
+ * 1000; os da Etapa 1 (contagens ou porcentagem) viram a proporção de 1000.
+ */
+export function gamePoints(value: number, max: number): number {
+  if (max <= 0) return 0
+  return max === POINTS_MAX ? clamp(value) : clamp((POINTS_MAX * Math.min(value, max)) / max)
+}
+
+/**
+ * Fecha a conta: o que faltar para o total é o bônus do tempo que sobrou
+ * (ou o teto de 1000, ou o piso de zero). Assim a conta sempre bate.
+ */
+export function withBonus(lines: ScoreLine[], total: number, leftMs?: number): ScoreLine[] {
+  const sum = lines.reduce((n, l) => n + l.points, 0)
+  const diff = total - sum
+  if (diff === 0) return lines
+  if (sum < 0) return [...lines, { label: "Sem pontos negativos", points: diff }]
+  if (diff > 0) return [...lines, { label: leftMs !== undefined && leftMs >= 1000 ? `${Math.round(leftMs / 1000)} s sobrando` : "Bônus de tempo", points: diff }]
+  return [...lines, { label: "Teto de 1000 pontos", points: diff }]
+}
+
+export const arcaConta = (pairs: number, errors: number): ScoreLine[] => [
+  { label: qtd(pairs, "par na arca", "pares na arca"), points: pairs * 100 },
+  ...(errors > 0 ? [{ label: qtd(errors, "objeto errado", "objetos errados"), points: -errors * 50 }] : []),
+]
+
+export const starsConta = (counted: number): ScoreLine[] => [{ label: qtd(counted, "estrela contada", "estrelas contadas"), points: counted }]
+
+/** Jogos em partes: as partes feitas e, no altar, as peças fora do lugar. */
+export function stagedConta(partsDone: number, parts: number, bonusMax = 400, misses?: { count: number; each: number }): ScoreLine[] {
+  const done = Math.min(parts, Math.floor(partsDone + 1e-9))
+  return [
+    { label: `${done} de ${parts} etapas`, points: Math.round(((POINTS_MAX - bonusMax) * partsDone) / parts) },
+    ...(misses && misses.count > 0 ? [{ label: qtd(misses.count, "peça fora do lugar", "peças fora do lugar"), points: -misses.count * misses.each }] : []),
+  ]
+}
+
+export const seaConta = (crossed: number, won: boolean, attempts: number): ScoreLine[] => [
+  { label: qtd(crossed, "grupo atravessou", "grupos atravessaram"), points: crossed * 60 },
+  ...(won ? [{ label: "Travessia completa", points: 300 }] : []),
+  ...(attempts > 1 ? [{ label: qtd(attempts - 1, "tentativa a mais", "tentativas a mais"), points: -(attempts - 1) * 100 }] : []),
+]
+
+export const manaConta = (portions: number, spoiled: number): ScoreLine[] => [
+  { label: qtd(portions, "porção colhida", "porções colhidas"), points: portions * 20 },
+  ...(spoiled > 0 ? [{ label: qtd(spoiled, "porção estragou", "porções estragaram"), points: -spoiled * 20 }] : []),
+]
+
+export const lapsConta = (laps: number): ScoreLine[] => [{ label: qtd(laps, "volta no sétimo dia", "voltas no sétimo dia"), points: laps * 100 }]
+
+export const slingConta = (hits: number, points: number): ScoreLine[] => [{ label: qtd(hits, "gigante atingido", "gigantes atingidos"), points }]
+
+export const announceConta = (places: number): ScoreLine[] => [{ label: qtd(places, "lugar alcançado", "lugares alcançados"), points: places * 80 }]
+
+export function heartConta(taps: number, needed: number): ScoreLine[] {
+  const t = Math.min(taps, needed)
+  return [{ label: `${t} de ${needed} toques`, points: Math.round((400 * t) / needed) }, ...(t >= needed ? [{ label: "Coração quebrado", points: 200 }] : [])]
+}

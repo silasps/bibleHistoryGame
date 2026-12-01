@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { ChooseGame } from "@/content/etapas/jogos"
 import { formatRef } from "@/content/refs"
-import { arcaScore } from "@/domain/score"
+import { arcaConta, arcaScore } from "@/domain/score"
 import { HAPTIC, vibrate } from "@/fx/haptics"
 import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
@@ -167,7 +167,7 @@ export function Choose({ game, onProgress, stopped }: { game: ChooseGame; onProg
           Isso não é do tempo de Noé!
         </motion.p>
       )}
-      {over && <Finale label={game.finale.label} refs={game.finale.ref} relic={game.relic} score={final} />}
+      {over && <Finale label={game.finale.label} refs={game.finale.ref} relic={game.relic} score={final} conta={arcaConta(pairs, errors)} leftMs={left} />}
     </div>
   )
 }

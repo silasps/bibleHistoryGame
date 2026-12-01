@@ -9,7 +9,7 @@ import { DemoBadge } from "@/components/story/DemoBadge"
 import { Button } from "@/components/ui/button"
 import type { AudienceRoomApi, RoomMode } from "@/data/ports"
 import { phoneFocus, type PhoneAction } from "@/domain/phone-action"
-import type { ClueView } from "@/domain/projection"
+import type { ClueView, JourneyPoints } from "@/domain/projection"
 import { SEAL_TAPS, sealGameId } from "@/domain/session"
 import { HAPTIC, vibrate } from "@/fx/haptics"
 import { ParticleField } from "@/fx/ParticleField"
@@ -139,7 +139,7 @@ export function AudienceScreen({ room, mode, code }: { room: AudienceRoomApi & {
               </section>
             )}
 
-            {view.status === "running" && scene && idle && <PhoneRest paused={view.paused} />}
+            {view.status === "running" && scene && idle && <PhoneRest paused={view.paused} points={view.me?.points} />}
 
             {view.status === "running" && scene && !idle && (
               <section className={cn("flex flex-col gap-4", focus.game && "flex-1")} aria-live="polite">
@@ -277,7 +277,7 @@ function TurnBanner({ action }: { action: PhoneAction }) {
 }
 
 /** Celular em repouso: nada para fazer agora, a atenção vai para o telão. */
-function PhoneRest({ paused }: { paused: boolean }) {
+function PhoneRest({ paused, points }: { paused: boolean; points?: JourneyPoints }) {
   return (
     <section className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center" aria-live="polite">
       <motion.div
@@ -289,6 +289,16 @@ function PhoneRest({ paused }: { paused: boolean }) {
       </motion.div>
       <p className="font-display text-3xl text-parchment">{paused ? "Pausa" : "Olhe para o telão"}</p>
       <p className="max-w-xs text-sm text-mist">{paused ? "Já voltamos. Fique por perto." : "Quando for a sua vez, este celular vibra e mostra o que fazer."}</p>
+      {points && <JourneyBadge points={points} />}
     </section>
+  )
+}
+
+/** Os pontos da pessoa somados ao longo da apresentação e a colocação no placar geral. */
+function JourneyBadge({ points }: { points: JourneyPoints }) {
+  return (
+    <p className="rounded-full border border-gold/50 bg-gold/10 px-4 py-1.5 text-sm text-sand">
+      Seus pontos: <span className="font-semibold tabular-nums text-gold-bright">{points.total.toLocaleString("pt-BR")}</span> · {points.place}º de {points.players} no placar geral
+    </p>
   )
 }

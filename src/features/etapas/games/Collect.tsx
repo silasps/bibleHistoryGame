@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { gameSecondsOf, type CollectGame, type CollectSession } from "@/content/etapas/jogos"
 import { formatRef } from "@/content/refs"
-import { manaScore } from "@/domain/score"
+import { manaConta, manaScore } from "@/domain/score"
 import { HAPTIC, vibrate } from "@/fx/haptics"
 import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
@@ -241,7 +241,7 @@ export function Collect({ game, onProgress, stopped }: { game: CollectGame; onPr
           {game.overflow.label} ({spoiled}) · {formatRef(game.overflow.ref, "short")}
         </p>
       )}
-      {final !== null && <Finale label={game.finale.label} refs={game.finale.ref} relic={game.relic} score={final} />}
+      {final !== null && <Finale label={game.finale.label} refs={game.finale.ref} relic={game.relic} score={final} conta={manaConta(portions, spoiled)} leftMs={left} />}
     </div>
   )
 }

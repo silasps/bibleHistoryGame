@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { SlingGame } from "@/content/etapas/jogos"
 import { formatRef } from "@/content/refs"
-import { POINTS_MAX, slingHitPoints } from "@/domain/score"
+import { POINTS_MAX, slingConta, slingHitPoints } from "@/domain/score"
 import { HAPTIC, vibrate } from "@/fx/haptics"
 import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
@@ -260,7 +260,7 @@ export function Sling({ game, onProgress, stopped }: { game: SlingGame; onProgre
           Lançar
         </button>
       )}
-      {final !== null && <Finale label={game.finale.label} refs={game.finale.ref} note={game.finale.note} relic={game.relic} score={final} />}
+      {final !== null && <Finale label={game.finale.label} refs={game.finale.ref} note={game.finale.note} relic={game.relic} score={final} conta={slingConta(hits, final)} />}
     </div>
   )
 }

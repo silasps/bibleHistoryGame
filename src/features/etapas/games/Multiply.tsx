@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { gameSecondsOf, type MultiplyGame } from "@/content/etapas/jogos"
 import { formatRef } from "@/content/refs"
-import { starsScore } from "@/domain/score"
+import { starsConta, starsScore } from "@/domain/score"
 import { HAPTIC, vibrate } from "@/fx/haptics"
 import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
@@ -132,7 +132,7 @@ export function Multiply({ game, onProgress, stopped }: { game: MultiplyGame; on
       <motion.p key={count} initial={fx.motion ? { scale: 1.3 } : false} animate={{ scale: 1 }} className="pointer-events-none absolute inset-x-0 bottom-4 z-10 text-center font-display text-5xl tabular-nums text-gold-bright [text-shadow:0_2px_18px_rgba(0,0,0,0.9)]">
         {count}
       </motion.p>
-      {over && <Finale label={game.finale.label} refs={game.finale.ref} relic={game.relic} score={starsScore(count)} />}
+      {over && <Finale label={game.finale.label} refs={game.finale.ref} relic={game.relic} score={starsScore(count)} conta={starsConta(count)} />}
     </div>
   )
 }

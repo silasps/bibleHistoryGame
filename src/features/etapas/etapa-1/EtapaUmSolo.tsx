@@ -17,6 +17,7 @@ import { isFilled, reflectionSlots } from "@/content/reflections"
 import type { Mood } from "@/fx/sound"
 import { useFx } from "@/fx/useFx"
 import { useMood } from "@/fx/useSound"
+import { gamePoints } from "@/domain/score"
 import { useInventory } from "@/stores/inventory"
 import { PhoneVerse } from "../../presentation/OverviewPhoneCard"
 import { AfterFallPhone, RelicBar } from "./AfterFall"
@@ -71,12 +72,22 @@ export function EtapaUmSolo() {
   }, [step, dispatch])
 
   const conquest = useCallback((id: string) => dispatch({ type: "conquest", id }), [dispatch])
-  const creationDone = useCallback((_: number, done: boolean) => done && setReady(true), [])
-  const treeDone = useCallback(
-    (_: number, done: boolean) => {
-      if (done) setTimeout(() => go("queda"), fx.motion ? 2600 : 0)
+  // Os jogos da Etapa 1 contam como proporção de 1000 no placar da jornada.
+  const creationDone = useCallback(
+    (value: number, done: boolean) => {
+      if (!done) return
+      setReady(true)
+      dispatch({ type: "score", id: "criacao", points: gamePoints(value, 8) })
     },
-    [fx.motion, go],
+    [dispatch],
+  )
+  const treeDone = useCallback(
+    (value: number, done: boolean) => {
+      if (!done) return
+      dispatch({ type: "score", id: "arvore", points: gamePoints(value, 6) })
+      setTimeout(() => go("queda"), fx.motion ? 2600 : 0)
+    },
+    [dispatch, fx.motion, go],
   )
 
   const restart = () => {

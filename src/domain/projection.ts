@@ -10,6 +10,7 @@ import type {
   VisualId,
 } from "@/content/schema"
 import { tally, type PollStatus, type TallyRow } from "./poll"
+import { gamePoints } from "./score"
 import { sealGameId, type CueKind, type MomentKind, type PlayResult, type SessionNarrative, type SessionState } from "./session"
 
 // View-models das superfícies públicas. Os tipos não têm campos editoriais
@@ -70,6 +71,17 @@ export interface GameResults {
   top: PodiumEntry[]
   /** Só no celular: a colocação de quem está vendo. */
   me?: { place: number; value: number }
+  /** Placar geral: a soma de todos os jogos da apresentação até aqui. */
+  overall: PodiumEntry[]
+  /** Só no celular: a colocação de quem está vendo no placar geral. */
+  meOverall?: JourneyPoints
+}
+
+/** Pontos somados de todos os jogos até aqui e a colocação no placar geral. */
+export interface JourneyPoints {
+  total: number
+  place: number
+  players: number
 }
 
 /** Minijogo da cena: o telão vê a soma da sala; o celular, o próprio resultado. */
@@ -164,7 +176,7 @@ export interface AudienceView {
   status: SessionState["status"]
   paused: boolean
   moment: { kind: MomentKind; startedAt: number; myOrder: number; total: number } | null
-  me: { id: string; nickname?: string; lit: boolean } | null
+  me: { id: string; nickname?: string; lit: boolean; points?: JourneyPoints } | null
   scene: null | {
     id: string
     type: SceneType
@@ -233,6 +245,27 @@ function top3(state: SessionState, ranked: ReturnType<typeof ranking>): PodiumEn
   })
 }
 
+/**
+ * Placar geral: cada pessoa soma os pontos de todos os jogos da sequência
+ * (os da Etapa 1 viram a proporção de 1000). Empate: quem entrou primeiro.
+ */
+export function journeyRanking(state: SessionState, narrative: SessionNarrative) {
+  const games = new Map<string, number>()
+  for (const sc of narrative.scenes) if (sc.game && sc.game.max > 0) games.set(sc.game.id, sc.game.max)
+  const totals = new Map<string, number>()
+  for (const [gid, max] of games)
+    for (const [pid, r] of Object.entries(state.plays?.[gid] ?? {})) if (state.participants[pid]) totals.set(pid, (totals.get(pid) ?? 0) + gamePoints(r.value, max))
+  return [...totals.entries()]
+    .filter(([, t]) => t > 0)
+    .sort(([a, x], [b, y]) => y - x || state.participants[a].order - state.participants[b].order)
+    .map(([pid, total], i) => ({ pid, place: i + 1, total }))
+}
+
+function journeyOf(ranked: ReturnType<typeof journeyRanking>, pid: string): JourneyPoints | undefined {
+  const r = ranked.find((x) => x.pid === pid)
+  return r ? { total: r.total, place: r.place, players: ranked.length } : undefined
+}
+
 /** Pódio do jogo do slide atual: aparece quando o apresentador aperta Próximo e fica até ele avançar. */
 function resultsView(state: SessionState, narrative: SessionNarrative, participantId?: string | null): GameResults | undefined {
   const live = state.gameLive
@@ -241,6 +274,7 @@ function resultsView(state: SessionState, narrative: SessionNarrative, participa
   const ranked = ranking(state, live.id)
   const mine = participantId ? ranked.find((r) => r.pid === participantId) : undefined
   const at = live.podiumAt ?? live.startedAt
+  const overall = journeyRanking(state, narrative)
   return {
     key: `${live.id}-${at}`,
     at,
@@ -249,6 +283,11 @@ function resultsView(state: SessionState, narrative: SessionNarrative, participa
     players: ranked.length,
     top: top3(state, ranked),
     me: mine ? { place: mine.place, value: mine.value } : undefined,
+    overall: overall.slice(0, 3).map(({ pid, place, total }) => {
+      const p = state.participants[pid]
+      return { place, name: p.nickname || `Jogador ${p.order + 1}`, value: total, done: true }
+    }),
+    meOverall: participantId ? journeyOf(overall, participantId) : undefined,
   }
 }
 
@@ -412,7 +451,9 @@ export function toAudienceView(
     status: state.status,
     paused: state.paused,
     moment: state.moment ? { ...state.moment, myOrder: participant?.order ?? 0, total } : null,
-    me: participant ? { id: participant.id, nickname: participant.nickname, lit: !!state.lights[participant.id] } : null,
+    me: participant
+      ? { id: participant.id, nickname: participant.nickname, lit: !!state.lights[participant.id], points: journeyOf(journeyRanking(state, narrative), participant.id) }
+      : null,
     scene: scene
       ? {
           id: scene.id,
