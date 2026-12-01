@@ -47,7 +47,7 @@ export const resumo08: ResumoExcerptInput[] = [
   {
     id: "r08-lucas",
     week: 8,
-    text: "Já Lucas era um gentio, o que o torna único entre os evangelistas. Seu livro foi escrito para um público gentio, com foco na salvação e na explicação dos costumes judaicos. Dirigido ao “excelentíssimo Teófilo” (Lc 1:3), que provavelmente era um gentio convertido ou um oficial romano, o livro apresenta um relato ordenado e preciso da vida de Jesus. Lucas destaca Jesus como o Salvador, enfatizando sua compaixão e seu alcance aos marginalizados; por isso Lucas apresenta a aparição de anjos aos pastores, público marginalizado naquela época, mostra Jesus dando atenção à situação de uma viúva (Lc 7:11-15) e ainda mostra a cena da mulher pecadora que o ungiu com perfume (Lc 7:36-38).",
+    text: "Já Lucas era um gentio, o que o torna único entre os evangelistas. Seu livro foi escrito para um público gentio, com foco na salvação e na explicação dos costumes judaicos. Dirigido ao “excelentíssimo Teófilo” (Lc 1:3), que provavelmente era um gentio convertido ou um oficial romano, o livro apresenta um relato ordenado e preciso da vida de Jesus. Lucas destaca Jesus como o Salvador, enfatizando sua compaixão e seu alcance aos marginalizados, por isso Lucas apresenta a aparição de um anjo para os pastores, público marginalizado naquela época, mostra Jesus dando atenção à situação de uma viúva (Lc 7:11-15) e ainda mostrou a cena da mulher pecadora que o ungiu com perfume (Lc 7:36-38).",
     refs: [ref("Luke", 1, 3), ref("Luke", 7, 11, 15), ref("Luke", 7, 36, 38)],
     itemIds: ["jesus"],
   },
@@ -61,13 +61,13 @@ export const resumo08: ResumoExcerptInput[] = [
   {
     id: "r08-boas-novas",
     week: 8,
-    text: "As boas-novas, que tinham o significado de um contexto de guerra, quando um rei vencia, estavam sendo anunciadas. E essas boas-novas eram de grande alegria e para todo o povo. O reino de Deus foi expandido com a chegada de Jesus. Este Rei veio para salvar e não é um rei que tomou o trono sem merecimento: ele foi ungido e, para os súditos desse reino, ele é Senhor e tem domínio total sobre sua vida.",
+    text: "As boas-novas, que eram significado de contexto de guerra, quando um rei vencia, estavam sendo anunciadas. E essas boas-novas eram de grande alegria e para todo o povo. O reino de Deus foi expandido com a chegada de Jesus. Este Rei veio para Salvar e não é um rei que tomou o trono sem merecimento, ele foi ungido e para os súditos desse reino, ele é Senhor e tem domínio total sobre sua vida.",
     itemIds: ["nascimento-jesus"],
   },
   {
     id: "r08-ministerio",
     week: 8,
-    text: "A vida e o ministério de Jesus vão se dar da seguinte forma: Jesus é anunciado para Maria e José (Lc 1:31-33), é apresentado no templo (Lc 2:23), é batizado (Mt 3:16), tentado (Mt 4:1), chama seus primeiros discípulos (Mt 4:18-22), inicia seu ministério e faz o primeiro sinal (Jo 2:9), faz uma abordagem ministerial focada no ensino sobre seu Reino (Mt 5-7), mostra sua autoridade sobre a criação (Mt 8:26), cura vários tipos de enfermidades (Mt 8:2-3; 8:16) e expulsa demônios (Mt 8:28-29). Depois de inaugurar seu Reino, mostra ao povo sua forma de aplicar este reino de Deus e como se deve fazer para ter acesso a este Reino. Acontece que os princípios que Jesus apresenta para ter acesso a este Reino chocam todos aqueles que estudavam a lei toda, ao passo que os mais marginalizados aceitavam de bom grado tudo o que era ensinado por Jesus.",
+    text: "A vida e ministério de Jesus vão se dar da seguinte forma: Jesus é anunciado para Maria e José (Lc 1:31-33), é apresentado no templo (Lc 2:23), é batizado (Mt 3:16), tentado (Mt 4:1), chama seus primeiros discípulos (Mt 4:18-22), inicia seu ministério e faz o primeiro sinal (Jo 2:9), faz uma abordagem ministerial focada no ensino sobre seu Reino (Mt 5-7), mostra sua autoridade sobre a criação (Mt 8:26), cura vários tipos de enfermidades (Mt 8:2-3, Mt 8:16), expulsa demônios (Mt 8:28-29). Depois de inaugurar seu Reino, mostra ao povo sua forma de aplicar este reino de Deus e como se deve fazer para ter acesso a este Reino. Acontece que os princípios que Jesus apresenta para aplicar para ter acesso a este Reino chocam todos aqueles que estudavam a lei toda, ao passo que os mais marginalizados aceitavam de bom grado tudo o que era ensinado por Jesus.",
     refs: [
       ref("Luke", 1, 31, 33),
       ref("Luke", 2, 23),

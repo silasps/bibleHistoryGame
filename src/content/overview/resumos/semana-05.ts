@@ -6,19 +6,19 @@ export const resumo05: ResumoExcerptInput[] = [
   {
     id: "r05-intro",
     week: 5,
-    text: "Esta semana de profetas traz uma nova perspectiva do que estava acontecendo no meio do povo de Israel e do povo de Judá. Observando muitas práticas incoerentes com a Lei que havia sido entregue ao povo, lá estava o coração de Deus, descontente e desejoso de ver mudanças reais e sinceras do seu povo.",
+    text: "Esta semana de profetas traz uma nova perspectiva do que estava acontecendo no meio do povo de Israel e do povo de Judá. Observando muitas práticas incoerentes com a Lei que havia entregue ao povo, lá estava o coração de Deus, descontente e desejoso para ver mudanças reais e sinceras do seu povo.",
     stageLine: "Os profetas mostram o coração de Deus: descontente, mas desejoso de ver mudanças reais e sinceras.",
   },
   {
     id: "r05-alerta",
     week: 5,
-    text: "Os governantes e profetas estavam dirigindo o povo para uma autodestruição sem controle e, ao mesmo tempo, também estavam se destruindo. Então o Senhor, com muita misericórdia e graça, começa a trazer alertas sobre uma iminente destruição, caso não houvesse uma conversão a Ele, que é bom, e um retorno às práticas das suas leis, que refletem seu caráter.",
+    text: "Os governantes e profetas estavam dirigindo o povo para uma autodestruição sem controle e, ao mesmo tempo, também estavam se destruindo. Então, o Senhor, com muita misericórdia e graça, começa a trazer alertas sobre uma iminente destruição, caso não houvesse uma conversão a Ele, que é bom, e um retorno às práticas das suas leis que refletem seu caráter.",
     stageLine: "Com misericórdia, o Senhor alerta: sem conversão, a destruição é iminente.",
   },
   {
     id: "r05-amos",
     week: 5,
-    text: "Amós traz profecias direcionadas principalmente ao Reino do Norte, durante um período de relativa paz e prosperidade sob o reinado de Jeroboão II (cerca de 793–753 a.C.). Apesar do sucesso aparente, Amós condena as injustiças sociais e a complacência religiosa dos israelitas. Amós não era profeta por linhagem ou escola profética, o que reforçava a vocação divina que ele carregava. Suas profecias têm forte ênfase na justiça social, no juízo divino e na necessidade de adoração genuína.",
+    text: "Amós traz profecias que são direcionadas principalmente ao Reino do Norte de Israel durante um período de relativa paz e prosperidade sob o reinado de Jeroboão II (cerca de 793–753 a.C.). Apesar do sucesso aparente, Amós condena as injustiças sociais e a complacência religiosa dos israelitas (Am 1:1). Amós não era um profeta por linhagem ou escola profética, o que reforçava a vocação divina que ele carregava (Am 7:14-15). As profecias dele são caracterizadas por uma forte ênfase na justiça social, no juízo divino e na necessidade de adoração genuína.",
     stageLine: "Amós condena as injustiças e a religião acomodada em tempos de paz e prosperidade.",
     refs: [ref("Amos", 1, 1), ref("Amos", 7, 14, 15), ref("Amos", 5, 24)],
     itemIds: ["amos"],
@@ -26,7 +26,7 @@ export const resumo05: ResumoExcerptInput[] = [
   {
     id: "r05-oseias",
     week: 5,
-    text: "Oseias é o profeta que viveu a parábola na pele. Sua mensagem acontece em torno do seu casamento com uma mulher adúltera: ele é um marido fiel e sua esposa, uma mulher infiel, apontando para o relacionamento de Deus com Israel, onde Ele é fiel e Israel é adúltera. Ele a resgata no final. Depois das profecias de julgamento, Deus mostra seu amor inabalável, prometendo não destruí-los completamente.",
+    text: "Oseias é o profeta que viveu a parábola na pele. De forma direta, sua mensagem acontece em torno do seu casamento com uma mulher adúltera e, neste relacionamento ele é um marido fiel e, sua esposa, uma mulher infiel (Os 2), apontando para o relacionamento de Deus com Israel, onde Ele é fiel e Israel é adúltera. Inclusive, Ele a resgata no final (Os 3). Ao final, depois das profecias de julgamentos, Deus mostra seu amor inabalável prometendo não destruí-los completamente. (Os 11:8-9)",
     stageLine: "Oseias viveu a parábola na pele: um marido fiel e uma esposa infiel, apontando para Deus e Israel.",
     refs: [ref("Hos", 2), ref("Hos", 3), ref("Hos", 11, 8, 9)],
     itemIds: ["oseias"],
@@ -34,7 +34,7 @@ export const resumo05: ResumoExcerptInput[] = [
   {
     id: "r05-joel",
     week: 5,
-    text: "Joel é um profeta muito conhecido pelo texto que se refere à descida do Espírito Santo sobre toda a humanidade. Ele adverte sobre uma devastadora praga de gafanhotos, simbolizando o julgamento de Deus, e exorta ao arrependimento e ao retorno a Deus. Promete restauração e bênçãos para os que se arrependerem e profetiza a vinda do Dia do Senhor: intervenção divina, julgamento e salvação final para o povo de Deus.",
+    text: "Joel é um profeta muito conhecido pelo texto que se refere à descida do Espírito Santo sobre toda a humanidade. (Joel 2:28) Ele adverte sobre uma devastadora praga de gafanhotos, simbolizando o julgamento de Deus, e exorta ao arrependimento e ao retorno a Deus. Promete restauração e bênçãos para aqueles que se arrependerem. Joel profetiza, além do derramamento do Espírito Santo, a vinda do Dia do Senhor, um tempo de intervenção divina, julgamento e salvação final para o povo de Deus. (Joel 3:14-16)",
     stageLine: "Joel fala da descida do Espírito Santo sobre toda a humanidade e exorta ao arrependimento e ao retorno a Deus.",
     refs: [ref("Joel", 2, 28), ref("Joel", 3, 14, 16)],
     itemIds: ["joel"],
@@ -42,7 +42,7 @@ export const resumo05: ResumoExcerptInput[] = [
   {
     id: "r05-miqueias",
     week: 5,
-    text: "Miqueias profetizou em um período marcado por injustiça social, idolatria e turbulência política: Israel estava sendo devastado pelo Império Assírio, e Judá estava ameaçado pelo mesmo destino. É o primeiro livro profético a especificar Belém Efrata como o local de nascimento do Messias, inclusive é a referência usada pelos escribas ao orientarem os magos a irem para Belém.",
+    text: "Miqueias profetizou em um período marcado por injustiça social, idolatria e turbulência política. Israel estava sendo devastada pelo Império Assírio, enquanto Judá estava ameaçado pelo mesmo destino. Este é o primeiro livro profético a especificar Belém Efrata como o local de nascimento do Messias (Mq 5:2), inclusive é a referência utilizada pelos escribas ao orientarem os Magos a irem para Belém (Mt 2:5-6).",
     stageLine: "Miqueias é o primeiro livro profético a especificar Belém Efrata como o local de nascimento do Messias.",
     refs: [ref("Mic", 5, 2), ref("Matt", 2, 5, 6)],
     itemIds: ["miqueias"],
@@ -50,14 +50,14 @@ export const resumo05: ResumoExcerptInput[] = [
   {
     id: "r05-miqueias-estrutura",
     week: 5,
-    text: "O livro é dividido entre julgamento sobre Samaria e Jerusalém, acusação dos líderes e esperança messiânica, e o processo da aliança, arrependimento e restauração final.",
+    text: "É dividido entre Julgamento sobre Samaria e Jerusalém (Mq 1-2), Acusação de líderes e esperança Messiânica (Mq 3-5) e Processo da aliança, arrependimento e restauração final (Mq 6-7).",
     refs: [chapters("Mic", 1, 2), chapters("Mic", 3, 5), chapters("Mic", 6, 7)],
     itemIds: ["miqueias"],
   },
   {
     id: "r05-isaias",
     week: 5,
-    text: "Isaías é um livro que fala de salvação e julgamento, curioso, porque Isaías significa “Yahweh é salvação”. O livro enfatiza a soberania, a justiça e a salvação de Deus. Isaías recebe a visão no templo e, logo em seguida, um chamado ao qual responde com uma das frases bíblicas mais conhecidas: “Eis-me aqui, envia-me a mim”. Isaías clama por arrependimento e fidelidade, prevendo o servo sofredor e redentor final.",
+    text: "Isaías é um livro que fala de salvação e julgamento. Curioso, porque Isaías significa “Yahweh é salvação”. O livro enfatiza a soberania, justiça e salvação de Deus (Is 61:1-3).",
     stageLine: "Isaías significa “Yahweh é salvação”, e ele responde ao chamado: “Eis-me aqui, envia-me a mim”.",
     refs: [ref("Isa", 61, 1, 3), ref("Isa", 6, 8), ref("Isa", 53)],
     itemIds: ["isaias"],
@@ -65,14 +65,14 @@ export const resumo05: ResumoExcerptInput[] = [
   {
     id: "r05-isaias-principe",
     week: 5,
-    text: "Isaías é conhecido como o príncipe dos profetas por ter o maior número de profecias cumpridas. (Profa. Andreza)",
+    text: "Isaías é conhecido como o príncipe dos profetas por ter o maior número de profecias cumpridas (Professora Andreza) e é o profeta que recebe a visão no templo e, logo em seguida recebe um chamado ao qual responde com uma das frases bíblicas mais utilizadas: “Eis-me aqui, envia-me a mim” (Is 6:8). Isaías clama por arrependimento e fidelidade, prevendo a vinda de Jesus Cristo como o servo sofredor e redentor final (Is 53).",
     itemIds: ["isaias"],
     pendingFact: "f14",
   },
   {
     id: "r05-isaias-emanuel",
     week: 5,
-    text: "Falando desse redentor, o livro de Isaías traz a primeira profecia explícita sobre o nascimento desse redentor por meio de uma virgem, e é também a primeira vez que este redentor é chamado de Emanuel e Príncipe da Paz.",
+    text: "E, falando desse redentor, o livro de Isaías traz a primeira profecia explícita falando do nascimento desse redentor através de uma virgem e também é a primeira vez que este redentor é chamado de Emanuel (Is 7:14) e Príncipe da Paz (Is 9:6).",
     refs: [ref("Isa", 7, 14), ref("Isa", 9, 6)],
     itemIds: ["isaias"],
     pendingFact: "f15",
@@ -80,7 +80,7 @@ export const resumo05: ResumoExcerptInput[] = [
   {
     id: "r05-jonas",
     week: 5,
-    text: "Jonas recebe a ordem de Deus para pregar o arrependimento a Nínive, capital da Assíria, uma potência em ascensão e uma ameaça para Israel. A narrativa lembra a soberania e a misericórdia de Deus não apenas para com Israel, mas para com todas as nações, incluindo seus inimigos. O profeta foge da missão, é alcançado pela misericórdia de Deus, engolido por um peixe, renova sua missão e a executa. O povo de Nínive se arrepende, e Deus ensina a Jonas como sua misericórdia é grande para com a sua criação.",
+    text: "Jonas é um profeta que recebe a ordem de Deus para pregar o arrependimento à cidade de Nínive (Jn 1:2), capital da Assíria, uma potência em ascensão e uma ameaça para Israel. A narrativa serve como um lembrete da soberania e misericórdia de Deus, não apenas para com Israel, mas para com todas as nações da terra, incluindo seus inimigos. Ela demonstra a compaixão e a misericórdia de Deus, mesmo para com aqueles que não fazem parte de Israel. O livro conta a saga do profeta que foge da missão de Deus, é alcançado por Sua misericórdia, engolido por um peixe, renova sua missão com Deus e executa a direção que havia recebido. O povo de Nínive se arrepende, embora não era o que o profeta queria, provavelmente por causa da maldade extrema desse povo e, por fim, Deus ensina uma lição para Jonas mostrando como a sua misericórdia é grandiosa para com sua criação.",
     stageLine: "Jonas foge da missão, é alcançado pela misericórdia de Deus, e o povo de Nínive se arrepende.",
     refs: [ref("Jonah", 1, 2), ref("Jonah", 3, 10), ref("Jonah", 4, 11)],
     itemIds: ["jonas"],
@@ -88,7 +88,7 @@ export const resumo05: ResumoExcerptInput[] = [
   {
     id: "r05-jonas-sermao",
     week: 5,
-    text: "Neste livro é possível ver um fato histórico: um sermão medíocre de 8 palavras hebraicas que gerou um grande avivamento entre um povo pagão.",
+    text: "Neste livro é possível ver um fato histórico, um sermão medíocre de 8 palavras hebraicas que gerou um grande avivamento entre um povo pagão.",
     refs: [ref("Jonah", 3, 4)],
     itemIds: ["jonas"],
     pendingFact: "f12",
@@ -104,7 +104,7 @@ export const resumo05: ResumoExcerptInput[] = [
   {
     id: "r05-naum-soberania",
     week: 5,
-    text: "Naum é um livro de julgamento que começa mostrando as características de Deus, e não as más práticas de um povo errado. O livro mostra a soberania do Senhor sobre todas as nações: mesmo os maiores impérios não resistem diante dela. As profecias de Naum trazem esperança e conforto ao assegurar a justiça de Deus e a libertação dos opressores.",
+    text: "Naum é um livro de julgamento que começa mostrando as características de Deus e não as más práticas de um povo errado (Na 1:2-8). O livro mostra a soberania do Senhor sobre todas as nações e como, mesmo os maiores impérios não resistem diante da sua soberania (Na 1:3). As profecias de Naum mostram esperança e conforto ao assegurar a justiça de Deus e a libertação dos opressores (Na 1:7, 2:2).",
     stageLine: "Naum mostra a soberania do Senhor sobre todas as nações: mesmo os maiores impérios não resistem diante dela.",
     refs: [ref("Nah", 1, 2, 8), ref("Nah", 1, 7), ref("Nah", 2, 2)],
     itemIds: ["naum", "assiria"],
@@ -112,7 +112,7 @@ export const resumo05: ResumoExcerptInput[] = [
   {
     id: "r05-servos",
     week: 5,
-    text: "A mensagem dos profetas era a voz do Senhor através de suas bocas, e ver essas profecias se cumprindo não torna esses homens santos, mas servos disponíveis a ouvir a Deus em um tempo em que o povo estava totalmente desviado do caminho proposto pelo Senhor.",
+    text: "A mensagem dos profetas era a voz do Senhor através de suas bocas e ver essas profecias se cumprindo não torna esses homens santos, mas servos disponíveis a ouvir a Deus em um tempo onde o povo estava totalmente desviado do caminho proposto pelo Senhor.",
     stageLine: "Os profetas não eram santos por si: eram servos disponíveis para ouvir a Deus.",
   },
 ]

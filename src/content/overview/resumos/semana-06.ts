@@ -7,7 +7,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-intro",
     week: 6,
-    text: "Vamos terminar agora a saga dos profetas, mostrando o que eles vinham trazendo da parte do Senhor para o povo, começando por dois profetas menores marcantes para todo esse processo de alerta e juízo de Deus sobre o povo.",
+    text: "Vamos terminar agora a saga dos profetas mostrando o que eles vinham trazendo da parte do Senhor para o povo. Vamos começar falando de dois profetas menores marcantes para todo esse processo de alerta e juízo de Deus sobre o povo de Israel.",
     stageLine: "Vamos terminar a saga dos profetas, mostrando o que eles vinham trazendo da parte do Senhor para o povo.",
   },
   {
@@ -21,7 +21,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-sofonias",
     week: 6,
-    text: "Sua mensagem traz três abordagens: um olhar para dentro, a própria nação; um olhar para fora, as nações vizinhas; e um olhar para o futuro, aquilo que Deus faria com seu remanescente. O propósito da sua mensagem era mostrar o juízo de Deus caso não houvesse arrependimento e, se o juízo viesse, a restauração prometida para o remanescente.",
+    text: "Sua mensagem traz três abordagens: um olhar para dentro, a própria nação; um olhar para fora, as nações vizinhas; e um olhar para o futuro, aquilo que Deus faria com seu remanescente. O propósito da sua mensagem era mostrar o juízo de Deus caso não houvesse arrependimento (Sf 1:3) e, se o juízo viesse, a restauração prometida para o remanescente (Sf 3:18-20).",
     stageLine: "Sofonias traz um olhar para dentro, um olhar para fora e um olhar para o futuro: juízo e restauração para o remanescente.",
     refs: [ref("Zeph", 1, 3), ref("Zeph", 3, 18, 20)],
     itemIds: ["sofonias"],
@@ -29,7 +29,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-sofonias-josias",
     week: 6,
-    text: "No mesmo período em que ele estava profetizando, o rei Josias estava fazendo a reforma religiosa na nação, mas mesmo com a reforma ainda havia lugares de adoração a Baal. Sofonias profetiza a queda da Assíria, uma grande potência dessa época, que já dominava o Norte de Israel. A mensagem que Deus traz através de Sofonias não é para trazer medo às pessoas, mas para gerar temor, para que elas se arrependam.",
+    text: "No mesmo período que ele estava profetizando o rei Josias estava fazendo a reforma religiosa na nação, mas mesmo com a reforma ainda havia lugares de adoração a Baal (Sf 1:4: “…Exterminarei deste lugar o resto de Baal”). Sofonias profetiza a queda da Assíria (Sf 2:13), uma grande potência dessa época, que já dominava sobre o Norte de Israel. A mensagem que Deus traz através de Sofonias não é para trazer medo para as pessoas, mas para gerar temor para que elas se arrependam.",
     stageLine: "Mesmo com a reforma de Josias, ainda havia lugares de adoração a Baal; Sofonias traz temor, para que o povo se arrependa.",
     refs: [ref("Zeph", 1, 4), ref("Zeph", 2, 13)],
     itemIds: ["josias", "sofonias"],
@@ -37,7 +37,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-habacuque",
     week: 6,
-    text: "Outro profeta muito conhecido e marcante é Habacuque. “Sofonias declara que Deus agirá com juízo justo. Habacuque pergunta por que Ele age assim.” (Prof. Diego) Habacuque profetiza às vésperas da invasão da Babilônia em Judá. Diante de Judá em decadência espiritual, violência, injustiça e corrupção, e da Babilônia (os caldeus) crescendo como império, ele começa a questionar o Senhor o porquê de tudo aquilo estar acontecendo.",
+    text: "Outro profeta muito conhecido e marcante na narrativa bíblica é Habacuque. “Sofonias declara que Deus agirá com Juízo Justo. Habacuque pergunta por que ele age assim?” (Professor Diego). O período no qual Habacuque profetiza é às vésperas da invasão da Babilônia em Judá. Em vista de Judá em decadência espiritual, violência, injustiça, corrupção e a Babilônia (caldeus) crescendo como império (Hc 1:6), ele começa a questionar o Senhor o porquê de tudo aquilo estar acontecendo (Hc 1:2).",
     stageLine: "Às vésperas da invasão da Babilônia, Habacuque pergunta ao Senhor: por quê?",
     refs: [ref("Hab", 1, 2), ref("Hab", 1, 6)],
     itemIds: ["habacuque", "babilonia"],
@@ -46,7 +46,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-habacuque-fe",
     week: 6,
-    text: "O Senhor responde a Habacuque e mostra quais são seus planos, e diz que, em meio a toda essa adversidade, “o justo viverá pela sua fé”. Agora que Habacuque entendeu o que Deus está fazendo, sua postura muda, e ele começa a mostrar como seu coração está descansado no Senhor em qualquer situação que estiver por vir.",
+    text: "O Senhor responde a Habacuque e mostra quais são seus planos e diz que em meio a toda essa adversidade “o justo viverá pela sua fé” (Hc 2:4c). Agora que Habacuque entendeu o que Deus está fazendo, sua postura muda, e então ele começa a mostrar como seu coração está descansado no Senhor em qualquer situação que tiver por vir (Hc 3:17-19).",
     // A frase deste trecho está no "Aprofundar" de Habacuque (aprofundar.ts), na ordem da história dele.
     refs: [ref("Hab", 2, 4), ref("Hab", 3, 17, 19)],
     itemIds: ["habacuque"],
@@ -63,7 +63,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-jeremias-rejeitado",
     week: 6,
-    text: "Ao entrarmos na história dele, é compreensível que ele receba esse título, porque suas profecias são carregadas de juízos de Deus anunciados ao povo, mas o povo não o escuta. Pelo contrário: alguns rasgam suas palavras (o rei Jeoaquim), outros mandam açoitá-lo, não quiseram aceitar a disciplina, endureceram o coração e ainda rejeitaram a Palavra de Deus. O seu chamado é muito duro de ser vivido, e ele expressa essa luta interna, dor e desespero, e mostra vários questionamentos que carrega em seu coração.",
+    text: "Ao entrarmos na história dele é compreensível que ele receba esse título, porque suas profecias são carregadas de juízos de Deus anunciados ao povo, mas o povo não o escuta, pelo contrário, alguns rasgam suas palavras (Rei Jeoaquim Jr 36:23), outros mandam açoitá-lo (Jr 20:2), não quiseram aceitar a disciplina (Jr 5:3), endureceram o coração (Jr 7:24) e ainda rejeitaram a Palavra de Deus (Jr 6:10). O seu chamado é muito duro de ser vivido e ele expressa essa luta interna, dor e desespero e mostra vários questionamentos que carrega em seu coração (Jr 9, 11, 12, 15, 20).",
     stageLine: "O povo não o escuta: rasgam suas palavras, mandam açoitá-lo e rejeitam a Palavra de Deus.",
     refs: [ref("Jer", 36, 23), ref("Jer", 20, 2), ref("Jer", 5, 3), ref("Jer", 7, 24), ref("Jer", 6, 10), ref("Jer", 20, 7, 18)],
     itemIds: ["jeremias"],
@@ -71,7 +71,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-jeremias-reforma",
     week: 6,
-    text: "Cinco anos depois do início do seu chamado, ele vê o povo passando por uma reforma religiosa, vê a reforma acontecendo e vê que, após a reforma, a postura do povo continua do mesmo jeito.",
+    text: "Cinco anos depois do início do seu chamado ele vê o povo passando por uma reforma religiosa (Pré-reforma Jr 1:2), vê a reforma acontecendo (2Rs 23:4-27) e vê que após a reforma, a postura do povo continua do mesmo jeito (Jr 3:6-10).",
     stageLine: "Jeremias vê a reforma acontecer e vê que, depois dela, o povo continua do mesmo jeito.",
     refs: [ref("Jer", 1, 2), ref("2Kgs", 23, 4, 27), ref("Jer", 3, 6, 10)],
     itemIds: ["jeremias", "josias"],
@@ -79,7 +79,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-jeremias-sozinho",
     week: 6,
-    text: "Jeremias foi o profeta dos que não ouviam, porque ninguém lhe dava ouvidos. Aí fica claro por que Jeremias sofria tanto e ainda não tinha família para ser um lugar de descanso: o próprio Senhor o alertou a não ter, pois certamente os veria sofrendo com o juízo que Ele aplicaria sobre a nação.",
+    text: "Jeremias foi o profeta dos que não ouviam, porque ninguém lhe dava ouvidos. Aí fica claro por que Jeremias sofria tanto e ainda não tinha família para ser um lugar de descanso, porque o próprio Senhor o alertou a não ter, pois certamente os veria sofrendo com o juízo que Ele aplicaria sobre a nação (Jr 16:2-4).",
     stageLine: "O profeta dos que não ouviam: nem família ele teve, para não vê-la sofrer com o juízo.",
     refs: [ref("Jer", 16, 2, 4)],
     itemIds: ["jeremias"],
@@ -87,7 +87,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-jeremias-volte",
     week: 6,
-    text: "Deus não estava simplesmente dizendo ao povo o que estava errado e o deixando perdido: Ele estava dando uma solução, que era “arrependam-se e voltem-se para mim”.",
+    text: "Deus não estava simplesmente dizendo ao povo o que estava errado e o deixando perdido, Ele estava dando uma solução que era “arrependam-se e voltem-se para mim” (Jr 3:12).",
     stageLine: "Deus não estava só dizendo o que estava errado: Ele estava dando uma solução, “arrependam-se e voltem-se para mim”.",
     refs: [ref("Jer", 3, 12)],
     itemIds: ["jeremias"],
@@ -95,7 +95,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-jeremias-cumprido",
     week: 6,
-    text: "Conforme Jeremias vinha falando, tudo aconteceu, e o povo viveu na pele as profecias. A Babilônia veio e dominou o povo de Judá. Não houve quem resistisse, e eles foram levados exilados para a Babilônia.",
+    text: "Conforme Jeremias vinha falando, tudo aconteceu, e o povo viveu na pele as profecias. A Babilônia veio e dominou o povo de Judá. Não houve quem resistisse, e eles foram levados exilados para a Babilônia (Jr 39).",
     stageLine: "Conforme Jeremias vinha falando, tudo aconteceu: a Babilônia dominou Judá, e o povo foi levado exilado.",
     refs: [ref("Jer", 39)],
     itemIds: ["queda-jerusalem", "inicio-exilio"],
@@ -103,7 +103,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-nova-alianca",
     week: 6,
-    text: "O juízo de Deus não é para destruição, mas para purificação (Prof. Diego). Então Deus começa esse processo de purificação e mostra ao povo que há esperança, não somente para eles, mas para todos os que creem, porque Ele tem um plano. Em Jeremias 31:31-33 o Senhor mostra que a sua aliança agora vai ser feita não através de algo escrito em papéis, mas na mente e no coração, e em Lucas 22:20 vemos essa aliança se cumprindo. Até hoje somos alcançados pela profecia de Jeremias. Aquilo que ele viu em meio à sua dor e ao seu sofrimento, hoje eu posso desfrutar, isto é, Cristo em mim.",
+    text: "O juízo de Deus não é para destruição, mas para purificação (Professor Diego). Então Deus começa esse processo de purificação e mostra ao povo que há esperança, não somente para eles, mas para todos os que creem, porque ele tem um plano. E em Jeremias 31:31-33 o Senhor mostra que sua aliança agora vai ser feita não através de algo escrito em papéis, mas na mente e no coração e em Lucas 22:20 vemos essa aliança se cumprindo. Até hoje somos alcançados pela profecia de Jeremias. Aquilo que ele viu em meio a sua dor e sofrimento, hoje eu posso desfrutar, isto é, Cristo em mim.",
     stageLine: "O juízo é para purificação: a nova aliança seria escrita na mente e no coração.",
     refs: [ref("Jer", 31, 31, 33), ref("Luke", 22, 20)],
     itemIds: ["jeremias"],
@@ -111,7 +111,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-ezequiel",
     week: 6,
-    text: "Ezequiel, contemporâneo de Jeremias, falava no exílio enquanto Jeremias falava em Jerusalém. Ele foi chamado para falar a um povo que não o ouviria. Embora o povo não tenha dado ouvidos às suas profecias, tudo viria a se cumprir.",
+    text: "Ezequiel, contemporâneo de Jeremias, falava no exílio (Ez 1:1) enquanto Jeremias falava em Jerusalém. Ele foi chamado para falar a um povo que não o ouviria (Ez 3:7). Embora o povo não tenha dado ouvidos às suas profecias, tudo viria a se cumprir (Ez 33:21-33).",
     stageLine: "Ezequiel fala no exílio, enquanto Jeremias fala em Jerusalém, a um povo que não o ouviria.",
     refs: [ref("Ezek", 1, 1), ref("Ezek", 3, 7), ref("Ezek", 33, 21, 33)],
     itemIds: ["ezequiel"],
@@ -119,7 +119,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-ezequiel-performatico",
     week: 6,
-    text: "Ezequiel foi um profeta performático, ou seja, ele executava de forma simbólica tudo o que iria acontecer com Jerusalém: o cerco, o juízo prolongado, o sofrimento extremo, a dispersão e a destruição, e a fuga com as malas.",
+    text: "Ezequiel foi um profeta performático, ou seja, ele executava, de forma simbólica, tudo o que iria acontecer com Jerusalém (Ez 4:1-3 (Cerco), 4:4-5 (Juízo prolongado), 4:9-17 (Sofrimento extremo), 5:1-4 (Dispersão e destruição), 12:1-16 (fugir com malas)).",
     stageLine: "Ezequiel foi um profeta performático: executava de forma simbólica tudo o que iria acontecer com Jerusalém.",
     refs: [ref("Ezek", 4, 1, 3), ref("Ezek", 4, 4, 5), ref("Ezek", 4, 9, 17), ref("Ezek", 5, 1, 4), ref("Ezek", 12, 1, 16)],
     itemIds: ["ezequiel"],
@@ -127,7 +127,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-ezequiel-gloria",
     week: 6,
-    text: "O livro de Ezequiel também traz várias visões que o profeta teve, que tiveram como ponto alto o movimento da glória de Deus para fora do templo e depois para fora da cidade, por causa do que o povo vinha cometendo: grande iniquidade.",
+    text: "O livro de Ezequiel também vai trazer várias visões que o profeta teve que tiveram como ponto alto o movimento da glória de Deus para fora do templo (Ez 8:3-4) e depois para fora da cidade (Ez 11:23), por causa do que o povo vinha cometendo, grande iniquidade (Ez 9:9).",
     stageLine: "Por causa da iniquidade do povo, a glória de Deus sai do templo e depois da cidade.",
     refs: [ref("Ezek", 10, 18, 19), ref("Ezek", 11, 23), ref("Ezek", 9, 9)],
     itemIds: ["ezequiel"],
@@ -143,7 +143,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-ezequiel-restauracao",
     week: 6,
-    text: "Entretanto, entre um juízo e outro no decorrer do livro, o Senhor vai lembrando da sua promessa de restauração e já começa a divulgar que seus planos não são somente para o tempo no qual o povo estava vivendo, mas apontam para um reino em um plano eterno, que seria governado por um só rei, e através desse rei todos seriam redimidos e renovados no seu interior, como está escrito em Ezequiel 36:26.",
+    text: "Entretanto, entre um juízo e outro no decorrer do livro, o Senhor vai lembrando da sua promessa de restauração (Ez 11:17-20) e já começa a divulgar que seus planos não são para o tempo no qual o povo estava vivendo somente, mas apontavam para um reino em um plano eterno (Ez 37:26-28) que seria governado por um só rei (Ez 37:22b), e através desse rei todos seriam redimidos e renovados no seu interior, como está escrito em Ezequiel 36:26: “Eu lhes darei um coração novo e porei dentro de vocês um espírito novo.”",
     stageLine: "Entre um juízo e outro, o Senhor lembra a promessa: um reino eterno, governado por um só rei.",
     refs: [ref("Ezek", 11, 17, 20), ref("Ezek", 37, 22), ref("Ezek", 37, 26, 28), ref("Ezek", 36, 26)],
     itemIds: ["ezequiel"],
@@ -151,7 +151,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-lamentacoes",
     week: 6,
-    text: "O livro de Lamentações mostra uma lamentação, choro, dor e vergonha do povo que acabou de ser destruído e exilado. Este já não é um livro que mostra avisos de Deus, mas mostra a consequência drástica que o povo estava sofrendo. O livro aborda o “sofrimento como consequência do pecado expresso em lamento, mas sustentado pela esperança na fidelidade de Deus” (Prof. Diego). Historicamente, este livro começou a ser utilizado pelo povo para ajudá-lo em seus jejuns, para levá-lo ao arrependimento diante de Deus (Prof. Diego).",
+    text: "O livro de Lamentações vai mostrar uma lamentação, choro, dor e vergonha do povo que acabou de ser destruído e exilado. Este já não é um livro que mostra avisos de Deus, mas mostra a consequência drástica que o povo estava sofrendo. O livro vai abordar o “sofrimento como consequência do pecado expresso em lamento, mas sustentado pela esperança na fidelidade de Deus.” (Prof. Diego) Historicamente, este livro começou a ser utilizado pelo povo para ajudá-los em seus jejuns para levá-los ao arrependimento diante de Deus. (Prof. Diego)",
     stageLine: "Lamentações: o choro de um povo destruído e exilado, sustentado pela esperança na fidelidade de Deus.",
     refs: [chapters("Lam", 1, 5)],
     itemIds: ["lamentacoes"],
@@ -159,7 +159,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-lamentacoes-figuras",
     week: 6,
-    text: "Para descrever tudo o que estava acontecendo, o autor usa algumas figuras: no capítulo 1, a viúva, para se referir a alguém sentindo dor e vergonha; no capítulo 2, a expressão filha de Sião, se referindo a Jerusalém, sofrendo por causa da ira justa de Deus; no capítulo 3, um sofredor individual, mas que não perde a esperança. O livro segue mostrando a dor daquele povo, mas o autor, em meio à dor, reconhece seu pecado e clama a Deus por restauração.",
+    text: "Para descrever tudo o que estava acontecendo, o autor vai usar algumas figuras ilustrativas: no capítulo 1 ele vai usar a viúva para se referir a alguém sentindo dor e vergonha (Lm 1:1-2); no capítulo 2 ele vai usar a expressão filha de Sião se referindo a Jerusalém, sofrendo por causa da ira justa de Deus (Lm 2:17); no capítulo 3 vai ser um sofredor individual (Lm 3:1), mas que não perde a esperança (Lm 3:21-23). O livro segue mostrando a dor daquele povo, mas o autor, em meio à dor, reconhece seu pecado (Lm 5:16b) e clama a Deus por restauração (Lm 5:21).",
     stageLine: "Em meio à dor, o autor reconhece o pecado, não perde a esperança e clama a Deus por restauração.",
     refs: [ref("Lam", 1, 1, 2), ref("Lam", 2, 17), ref("Lam", 3, 1), ref("Lam", 3, 21, 23), ref("Lam", 5, 16), ref("Lam", 5, 21)],
     itemIds: ["lamentacoes"],
@@ -167,7 +167,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-obadias",
     week: 6,
-    text: "Obadias é um profeta usado pelo Senhor para trazer uma mensagem de juízo para Edom, descendentes de Esaú, porque viram a tragédia de Israel, se alegraram com isso e ainda ajudaram a destruí-los. Além disso, eles se tornaram orgulhosos, porque sua cidade foi fortificada num lugar alto e estratégico, muito bom para as rotas de comércio. Mas a sua ruína estava anunciada.",
+    text: "Obadias é um profeta que vai ser usado pelo Senhor para trazer uma mensagem de juízo para Edom, descendentes de Esaú, porque viram a tragédia de Israel, se alegraram com isso e ainda ajudaram a destruí-los (Ob 11, 14). Além disso, eles se tornaram orgulhosos, porque sua cidade foi fortificada num lugar alto e estratégico, muito bom para rotas de comércio (Ob 3). Mas a sua ruína estava anunciada (Ob 8-9).",
     stageLine: "Obadias anuncia juízo a Edom, que se alegrou com a tragédia de Israel e ajudou a destruí-lo.",
     refs: [ref("Obad", 1, 11), ref("Obad", 1, 14), ref("Obad", 1, 3), ref("Obad", 1, 8, 9)],
     itemIds: ["obadias"],
@@ -175,14 +175,14 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-obadias-idumeus",
     week: 6,
-    text: "A palavra se cumpre: eles foram deslocados pelos nabateus e mudaram-se para a região do sul da Judeia. Nos tempos do Novo Testamento eram conhecidos como os idumeus (Herodes era um idumeu).",
+    text: "A palavra se cumpre, eles foram deslocados pelos nabateus e mudaram-se para a região do sul da Judeia. Nos tempos do Novo Testamento eram conhecidos como os idumeus (Marcos 3:8). (Herodes era um idumeu)",
     refs: [ref("Mark", 3, 8)],
     itemIds: ["obadias"],
   },
   {
     id: "r06-obadias-nacoes",
     week: 6,
-    text: "O livro termina com a profecia da restauração de Israel, uma restauração completa, que aponta escatologicamente para o Reino Eterno. O profeta Obadias traz esta característica muito forte do Senhor: Ele é o Senhor das nações.",
+    text: "O livro termina com a profecia da restauração de Israel, e uma restauração completa, que aponta, escatologicamente para o Reino Eterno. O profeta Obadias vai trazer esta característica muito forte do Senhor, que Ele é o Senhor das nações.",
     stageLine: "Obadias mostra uma característica forte do Senhor: Ele é o Senhor das nações.",
     refs: [ref("Obad", 1, 17, 21)],
     itemIds: ["obadias"],
@@ -190,7 +190,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-daniel",
     week: 6,
-    text: "Daniel foi um profeta no exílio da Babilônia. O livro de Daniel traz uma mensagem central: “Deus é soberano sobre os reinos da Terra e estabelece um reino eterno que jamais será destruído” (Prof. Diego). Na estrutura do livro é possível ver uma parte histórica (capítulos 1–6) e uma parte profética (capítulos 7–12) (Prof. Diego).",
+    text: "Daniel foi um profeta no exílio da Babilônia. O livro de Daniel vai trazer uma mensagem central: “Deus é soberano sobre os reinos da Terra e estabelece um reino eterno que jamais será destruído.” (Prof. Diego) Na estrutura do livro é possível ver uma parte histórica (cap 1-6) e uma parte profética (cap 7-12). (Prof. Diego)",
     stageLine: "Daniel, no exílio: Deus é soberano sobre os reinos da terra e estabelece um reino eterno.",
     refs: [chapters("Dan", 1, 6), chapters("Dan", 7, 12)],
     itemIds: ["daniel"],
@@ -198,7 +198,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-daniel-fieis",
     week: 6,
-    text: "Na primeira parte vemos alguns acontecimentos marcantes: a comida do rei na Babilônia, que Daniel e seus amigos rejeitam comer; o sonho de Nabucodonosor interpretado por Daniel; a estátua e a fornalha de fogo; Daniel na cova dos leões. Todos esses acontecimentos mostram estes personagens sendo fiéis às leis do Senhor, mesmo em meio a um povo pagão, e, por causa da postura deles, o nome do Senhor foi glorificado.",
+    text: "Na primeira parte vamos ver alguns acontecimentos marcantes da história que foram: Alimentação do rei na Babilônia (Dn 1:8) que Daniel e seus amigos rejeitam comer; a estátua e a fornalha de fogo (Dn 3:12), o sonho de Nabucodonosor interpretado por Daniel (Dn 2); Daniel na cova dos leões (Dn 6:16). Todos esses acontecimentos vão mostrar estes personagens sendo fiéis às leis do Senhor, mesmo em meio a um povo pagão e, por causa da postura deles, o nome do Senhor foi glorificado.",
     stageLine: "Daniel e seus amigos ficam fiéis ao Senhor no meio de um povo pagão, e o nome do Senhor é glorificado.",
     refs: [ref("Dan", 1, 8), chapters("Dan", 2, 2), ref("Dan", 3, 12), ref("Dan", 6, 16)],
     itemIds: ["daniel"],
@@ -206,7 +206,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-daniel-visoes",
     week: 6,
-    text: "Depois o livro segue mostrando algumas visões que Daniel teve, e as descrições dessas visões são macabras, mas nenhuma sem sentido. Sua explicação mostrava os reinos que se levantariam: cada um daqueles animais revelava um reino ou império, mas o principal propósito dessas visões era mostrar que Deus controla a história. Grandes impérios são temporários. E, ao mostrar essa soberania do Senhor sobre os povos, encoraja o povo de Deus exilado à fidelidade em meio a impérios pagãos.",
+    text: "Depois o livro segue mostrando algumas visões que Daniel teve e as descrições dessas visões são macabras, mas nenhuma sem sentido. Sua explicação estava mostrando os reinos que se levantariam e, cada um daqueles animais, revelava um reino ou império, mas o principal propósito dessas visões era mostrar que Deus controla a história. Grandes impérios são temporários. E, ao mostrar essa soberania do Senhor sobre os povos, encoraja o povo de Deus exilado à fidelidade em meio a impérios pagãos.",
     stageLine: "As visões mostram que Deus controla a história: grandes impérios são temporários.",
     refs: [chapters("Dan", 7, 8)],
     itemIds: ["daniel"],
@@ -214,7 +214,7 @@ export const resumo06: ResumoExcerptInput[] = [
   {
     id: "r06-daniel-messias",
     week: 6,
-    text: "Próximo do fim do livro, uma grande revelação é feita, e agora o livro está falando de eternidade, e isso mostra o caráter de Deus: Ele controla o tempo. A revelação continua e aponta o Messias vindo com redenção e juízo.",
+    text: "Próximo do fim do livro, uma grande revelação é feita, e agora o livro está falando de eternidade e isso mostra o caráter de Deus: Ele controla o tempo. A revelação continua e aponta o Messias vindo com redenção e juízo (Dn 9:24-27).",
     stageLine: "Deus controla o tempo, e a revelação aponta o Messias, vindo com redenção e juízo.",
     refs: [ref("Dan", 9, 24, 27)],
     itemIds: ["daniel"],
