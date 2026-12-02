@@ -45,7 +45,7 @@ export function Finale({
       initial={fx.motion ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.8 }}
-      className="absolute inset-0 grid place-items-center bg-black/65 p-6 text-center"
+      className="absolute inset-0 z-30 grid place-items-center bg-black/65 p-6 text-center"
       role="status"
     >
       <div className="space-y-4">
