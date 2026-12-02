@@ -73,10 +73,12 @@ A estimativa caiu de **71 para cerca de 54 min** (164 cenas). Os jogos das etapa
 ## Imagens
 
 - [x] **Lote 1 (Etapa 1):** 28 imagens instaladas em 4/11 (créditos em `public/art/credits.json`).
-- [ ] **Lote 2 (etapas 2 a 11):** 22 imagens (cenas dos minijogos, relíquias, o cesto e Golias), com prompts na mesma página. Pode salvar sem renomear, na ordem da lista.
+- [ ] **Imagens da apresentação e dos jogos (119):** prompts e marcação na página “Imagens para gerar” (https://claude.ai/artifact/FN3asUfhacNHyLnoayapWv). Salve com o nome indicado em `public/art/` e me avise.
 - [ ] **Opcional:** gerar de novo “sol, lua e estrelas” **em pé** (9:16). A que veio tem faixas borradas em cima e embaixo; por enquanto o celular mostra a versão deitada inteira.
 
 ## Para conferir
+
+- [ ] **Semana 9 (Igreja):** o resumo entrou no painel (tópicos e “Aprofundar”), sem frase no telão. Onde ficam as cartas (Hebreus, Tiago, 1 e 2 Pedro, Judas)? Por ora estão no slide de Nero; o discipulado está no Concílio.
 
 - [x] **Revisar todos os textos da tela** na página “Revisão dos textos” (https://claude.ai/artifact/QaKbAT6P7JBbLnm7uLd5kU): feito em 11/11/2026 (194 aprovados, 12 mudanças já aplicadas).
 - [ ] **Diferenças na linha do tempo da escola** (datas de Isaque e Jacó trocadas, “Reinado de Davi 1406 a 1399”, Babilônia 529, Jesus “até 39 DC”): o app seguiu o texto bíblico e a sua linha do tempo. Detalhes no relatório, seção 9.

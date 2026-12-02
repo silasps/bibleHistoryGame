@@ -231,6 +231,7 @@ const ETAPAS = z.array(Etapa).parse([
     n: 15, id: "a-igreja", title: "A Igreja", color: "coral", status: "com_material",
     // Na ordem em que aparece em Atos (autor, 26/11/2026): a visão de Pedro (At 10) antes do ministério de Paulo (At 13).
     ordemManual: true,
+    intros: ["r09-ordenanca"],
     itemIds: ["pentecostes", "ministerio-pedro", "estevao", "conversao-paulo", "visao-pedro", "ministerio-paulo", "primeira-viagem", "concilio", "nero", "roma-queimada"],
     // O versículo da semana 9 (At 1:8) está na Etapa 14, antes da ascensão; a pista 9 vem depois de Pentecostes.
   },

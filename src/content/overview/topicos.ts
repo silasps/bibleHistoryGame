@@ -58,6 +58,43 @@ export const TOPICOS: Record<string, Topico[]> = {
     { de: "r08-fe", text: "Jesus chegou e apresentou um Reino eterno, que muda todas as expectativas" },
     { de: "r08-fe", text: "Ele chama a uma vida de fé, crendo no novo templo e no Reino, para tomar posse dele" },
   ],
+  // ── Semana 9 · Igreja (Etapa 15) ─────────────────────────────────────────
+  "etapa-15": [
+    { de: "r09-ordenanca", text: "Os evangelhos terminam com a ordenança: vão e façam discípulos de todas as nações (Mt 28:19; Mc 16:15)" },
+    { de: "r09-ordenanca", text: "Sobre o Cristo, Jesus edificaria a sua Igreja: a primeira vez que a palavra aparece no cânon (Mt 16:16–18)" },
+    { de: "r09-ordenanca", text: "“Permaneçam na cidade até que sejam revestidos do poder que vem do alto” (Lc 24:49)" },
+  ],
+  pentecostes: [
+    { de: "r09-espera", text: "Os discípulos obedeceram e continuaram em Jerusalém, aguardando o poder que viria do alto" },
+    { de: "r09-pentecostes", text: "Em Atos 2 a promessa se cumpre: o Espírito enche a casa onde os 120 estavam sentados (At 2:4)" },
+    { de: "r09-pentecostes", text: "Estavam sentados: não foi ação humana que fez o Espírito descer, foi obedecer a Jesus" },
+  ],
+  "ministerio-pedro": [
+    { de: "r09-igreja-cresce", text: "O evangelho se espalha, a igreja se forma e o Senhor acrescenta pessoas" },
+    { de: "r09-igreja-cresce", text: "Perseveravam na doutrina dos apóstolos, na comunhão, no partir do pão e nas orações (At 2:42–47)" },
+  ],
+  "conversao-paulo": [
+    { de: "r09-perseguidor", text: "Com o crescimento surgem perseguidores, e destaca-se Paulo" },
+    { de: "r09-perseguidor", text: "Um encontro com Jesus: de perseguidor a anunciador do evangelho (At 9:1–9)" },
+    { de: "r09-perseguidor", text: "Paulo conta o seu testemunho nas sinagogas, e os seguidores têm medo pela fama dele" },
+  ],
+  "visao-pedro": [
+    { de: "r09-visao-pedro", text: "Pedro, pregador para os judeus, vê animais impuros: não chame de impuro o que Deus purificou (At 10:15)" },
+    { de: "r09-visao-pedro", text: "Cornélio, seus parentes e amigos, gentios, recebem o Espírito Santo (At 10:44)" },
+  ],
+  "primeira-viagem": [
+    { de: "r09-gentios", text: "Paulo usa toda a narrativa bíblica para dizer que o Reino agora se expande aos gentios (At 13:46–47)" },
+  ],
+  concilio: [
+    { de: "r09-discipulado", text: "Com o crescimento vem a segunda necessidade: o discipulado" },
+    { de: "r09-discipulado", text: "Dois grupos: judeus que deixam os rituais e gentios que deixam as práticas pagãs" },
+  ],
+  nero: [
+    { de: "r09-hebreus", text: "Hebreus: Cristo acima dos anjos, de Moisés e da Lei (Hb 1:5; 3:3; 7:22)" },
+    { de: "r09-tiago", text: "Tiago: paciência na injustiça; a amizade do mundo é inimizade com Deus; fé com obras (Tg 4:4; 2:17)" },
+    { de: "r09-1pedro", text: "1 Pedro: perseguidos por serem cristãos, sigam o exemplo de Cristo (1Pe 4:16; 2:21–25)" },
+    { de: "r09-pedro-judas", text: "2 Pedro e Judas: contra os falsos mestres, o senhorio de Jesus e a fé entregue (2Pe 1:16–21; Jd 3)" },
+  ],
 }
 
 const MAX = 10

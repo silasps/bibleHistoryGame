@@ -189,4 +189,31 @@ export const contexto: ContextNoteInput[] = [
     itemIds: ["morte-ressurreicao"],
     source: "Bible Hub",
   },
+  // Semana 9 (Task 4, baixada em 01/12/2026).
+  {
+    id: "x09-sentados",
+    week: 9,
+    title: "Todos estavam sentados",
+    text: "Todos estavam sentados. Judeus costumavam orar em pé ou ajoelhados. O Autor mostra que eles “estavam sentados” de forma intencional para evidenciar que não foi por causa de um movimento que eles fizeram que Deus enviou seu Espírito. O Espírito Santo manifesta sua vontade e não as pessoas que determinam quando ele vem ou quando faz alguma coisa. A Igreja não determina como o Espírito se move. (Professor Ireu Barros) Entender isso é muito importante para entender que o Espírito de Deus não vem porque estamos clamando muito, ou porque a Igreja está jejuando, ou porque eu estou fazendo sacrifícios me abstendo de alguma coisa, Ele vem para que sua palavra e seus propósitos se cumpram.",
+    refs: [ref("Acts", 2, 2)],
+    itemIds: ["pentecostes"],
+    source: "Professor Ireu Barros",
+  },
+  {
+    id: "x09-anjos",
+    week: 9,
+    title: "A palavra falada por meio de anjos",
+    text: "Os judeus acreditavam muito na ideia de Anjos aparecendo para trazer uma mensagem de Deus, como era no Antigo Testamento, e o autor traz esse contraste: se eles ouviram anjos e receberam o correto castigo, como escaparemos nós, tendo visto a promessa se cumprindo e sendo confirmada através dos discípulos, testemunhas visuais de tudo o que aconteceu. Muito interessante ter essa noção de como o judeu pensava nesse tempo, porque alguém poderia tranquilamente falar que um anjo apareceu para ele e começar um novo ensinamento e os cristãos serem enganados por essa doutrina, mas o autor está chamando o público a olhar para Cristo, pois o que Ele ensinou é o que deve ser colocado em prática e ainda os chamando para ver em que posição Cristo está, que é acima de todos os anjos, ele é o Filho de Deus.",
+    refs: [ref("Heb", 2, 1, 4)],
+    itemIds: ["nero"],
+  },
+  {
+    id: "x09-melquisedeque",
+    week: 9,
+    title: "A ordem de Melquisedeque",
+    text: "A “ordem de Melquisedeque”, em Salmos 110:4, é explicada como significando “maneira” = semelhança em dignidade oficial igual a um rei e sacerdote. A relação entre Melquisedeque e Cristo como tipo e antítipo é estabelecida na Epístola aos Hebreus nos seguintes pontos: cada um era sacerdote, (1) não pertencente à tribo levítica; (2) superior a Abraão; (3) cujo início e fim são desconhecidos; (4) que não é apenas sacerdote, mas também rei de justiça e paz. (Bible Hub, Dicionário Bíblico de Smith) Isso ajuda a entender por que o autor de Hebreus compara Cristo com Melquisedeque, principalmente no que diz respeito a Cristo estar acima da Lei.",
+    refs: [ref("Heb", 7, 1, 3), ref("Ps", 110, 4)],
+    itemIds: ["nero"],
+    source: "Bible Hub (Dicionário Bíblico de Smith)",
+  },
 ]
