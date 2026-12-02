@@ -9,7 +9,7 @@ import { HAPTIC, vibrate } from "@/fx/haptics"
 import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
 import { Finale } from "./Finale"
-import { GAME_MS, GameHud, seeded, StepHint, useCountdown } from "./kit"
+import { GAME_MS, GameHud, StepHint, seeded, svgObject, useCountdown } from "./kit"
 
 // Mundo visto de cima, viewBox 100×150: o gigante entra no alto e desce até Davi.
 const TOP = 12
@@ -45,6 +45,8 @@ interface World {
 
 /** O gigante visto de cima: capacete, ombros largos e a lança. */
 function GiantTop({ fallen }: { fallen: boolean }) {
+  const img = svgObject("golias-de-cima", -11, -11, 22, 22)
+  if (img) return <g opacity={fallen ? 0.55 : 1}>{img}</g>
   return (
     <g opacity={fallen ? 0.55 : 1}>
       <ellipse cx="0" cy="2" rx="9" ry="5.5" fill="#5a4630" stroke="#2a1d10" strokeWidth="0.8" />

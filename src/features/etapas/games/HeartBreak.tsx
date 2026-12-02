@@ -10,7 +10,7 @@ import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
 import { Backdrop } from "../etapa-1/art"
 import { Finale } from "./Finale"
-import { GAME_MS, GameHud, seeded, StepHint, useCountdown } from "./kit"
+import { GAME_MS, GameHud, StepHint, seeded, svgObject, useCountdown } from "./kit"
 
 const HEART = "M50 88 C 18 66, 6 46, 14 28 C 22 10, 44 12, 50 28 C 56 12, 78 10, 86 28 C 94 46, 82 66, 50 88 Z"
 /** Rachaduras que aparecem conforme os toques (cada uma num limiar). */
@@ -118,18 +118,18 @@ export function HeartBreak({ game, onProgress, stopped }: { game: BreakGame; onP
             </radialGradient>
           </defs>
           {/* O coração de carne, por baixo. */}
-          <motion.path
-            d={HEART}
-            fill="url(#carne)"
+          <motion.g
             animate={broken && fx.motion ? { scale: [1, 1.08, 1, 1.05, 1] } : undefined}
             transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 0.2 }}
             style={{ transformOrigin: "50px 52px", filter: broken ? "drop-shadow(0 0 10px rgba(255,90,100,0.8))" : undefined }}
-          />
+          >
+            {svgObject("coracao-vivo", 6, 10, 88, 78) ?? <path d={HEART} fill="url(#carne)" />}
+          </motion.g>
           {/* A pedra, que racha e cai. */}
           <AnimatePresence>
             {!broken && (
               <motion.g key="pedra" exit={fx.motion ? { opacity: 0, scale: 1.25 } : { opacity: 0 }} transition={{ duration: 0.8 }} style={{ transformOrigin: "50px 52px" }}>
-                <path d={HEART} fill="url(#pedra)" stroke="#3a3832" strokeWidth="1.2" />
+                {svgObject("coracao-de-pedra", 6, 10, 88, 78) ?? <path d={HEART} fill="url(#pedra)" stroke="#3a3832" strokeWidth="1.2" />}
                 {/* Por baixo das rachaduras, a cor da carne começa a aparecer. */}
                 <path d={HEART} fill="#d8323c" opacity={share * 0.35} />
                 {CRACKS.slice(0, shown).map((d) => (

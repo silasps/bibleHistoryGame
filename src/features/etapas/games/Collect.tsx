@@ -1,5 +1,7 @@
 "use client"
 
+/* eslint-disable @next/next/no-img-element */
+
 import { AnimatePresence, motion } from "motion/react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { gameSecondsOf, type CollectGame, type CollectSession } from "@/content/etapas/jogos"
@@ -10,7 +12,7 @@ import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
 import { Backdrop } from "../etapa-1/art"
 import { Finale } from "./Finale"
-import { GameHud, Pops, seeded, StepHint, useCountdown, usePops } from "./kit"
+import { GameHud, Pops, StepHint, objectFile, seeded, useCountdown, usePops } from "./kit"
 
 interface Flake {
   key: number
@@ -33,6 +35,8 @@ const MEASURE: Record<CollectSession["piece"], string> = { mana: "Maná da manh�
 
 /** Codorniz desenhada (corpo marrom pintado, cabeça pequena): cai batendo as asas. */
 function Quail({ size, flap }: { size: number; flap: boolean }) {
+  const file = objectFile("codorniz")
+  if (file) return <img src={file} alt="" style={{ width: size * 1.3, height: size }} className="object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]" draggable={false} />
   return (
     <svg viewBox="0 0 40 32" width={size * 1.3} height={size} aria-hidden className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
       <motion.path
@@ -215,7 +219,11 @@ export function Collect({ game, onProgress, stopped }: { game: CollectGame; onPr
             {f.piece === "codorniz" ? (
               <Quail size={f.size} flap={fx.motion} />
             ) : (
-              <span className="block rounded-full bg-[#fffaf0] shadow-[0_0_14px_#ffffff]" style={{ width: f.size, height: f.size * 0.82 }} aria-hidden />
+              objectFile("mana") ? (
+                <img src={objectFile("mana")} alt="" style={{ width: f.size * 1.2, height: f.size }} className="object-contain drop-shadow-[0_0_14px_#ffffff]" draggable={false} />
+              ) : (
+                <span className="block rounded-full bg-[#fffaf0] shadow-[0_0_14px_#ffffff]" style={{ width: f.size, height: f.size * 0.82 }} aria-hidden />
+              )
             )}
           </motion.button>
         ))}

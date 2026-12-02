@@ -10,12 +10,14 @@ import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
 import { Backdrop } from "../etapa-1/art"
 import { Finale } from "./Finale"
-import { GAME_MS, GameHud, StepHint, useCountdown } from "./kit"
+import { GAME_MS, GameHud, StepHint, svgObject, useCountdown } from "./kit"
 
 type Phase = "cidade" | "rei" | "fim"
 
 /** Um grupo de moradores: roupas coloridas; depois, pano de saco (Jn 3:5). */
 function People({ sackcloth }: { sackcloth: boolean }) {
+  const img = svgObject(sackcloth ? "povo-pano-de-saco" : "povo-ninive", -8, -9, 16, 13)
+  if (img) return img
   return (
     <g>
       {[-5, 0, 5].map((dx, i) => (

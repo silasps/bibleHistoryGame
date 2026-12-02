@@ -88,8 +88,7 @@ export const TOPICOS: Record<string, Topico[]> = {
   concilio: [
     { de: "r09-discipulado", text: "Com o crescimento vem a segunda necessidade: o discipulado" },
     { de: "r09-discipulado", text: "Dois grupos: judeus que deixam os rituais e gentios que deixam as práticas pagãs" },
-  ],
-  nero: [
+    { de: "r09-discipulado", text: "A resposta: Pedro, Tiago, Judas e o escritor de Hebreus ensinam o verdadeiro evangelho" },
     { de: "r09-hebreus", text: "Hebreus: Cristo acima dos anjos, de Moisés e da Lei (Hb 1:5; 3:3; 7:22)" },
     { de: "r09-tiago", text: "Tiago: paciência na injustiça; a amizade do mundo é inimizade com Deus; fé com obras (Tg 4:4; 2:17)" },
     { de: "r09-1pedro", text: "1 Pedro: perseguidos por serem cristãos, sigam o exemplo de Cristo (1Pe 4:16; 2:21–25)" },

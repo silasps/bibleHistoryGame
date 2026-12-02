@@ -1,5 +1,7 @@
 "use client"
 
+/* eslint-disable @next/next/no-img-element */
+
 import { AnimatePresence, motion } from "motion/react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { gameSecondsOf, type MultiplyGame } from "@/content/etapas/jogos"
@@ -10,7 +12,7 @@ import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
 import { Backdrop } from "../etapa-1/art"
 import { Finale } from "./Finale"
-import { GameHud, seeded, StepHint, useCountdown, useLatest } from "./kit"
+import { GameHud, StepHint, objectFile, seeded, useCountdown, useLatest } from "./kit"
 
 interface Star {
   key: number
@@ -23,6 +25,8 @@ interface Star {
 const MAX_STARS = 36
 
 function StarGlyph({ size }: { size: number }) {
+  const file = objectFile("estrela")
+  if (file) return <img src={file} alt="" style={{ width: size, height: size }} className="object-contain drop-shadow-[0_0_10px_#f4d27a]" draggable={false} />
   return (
     <svg viewBox="0 0 24 24" style={{ width: size, height: size }} className="drop-shadow-[0_0_10px_#f4d27a]" aria-hidden>
       <path d="M12 2l2.6 6.9L22 9.3l-5.8 4.6L18.2 21 12 17l-6.2 4 2-7.1L2 9.3l7.4-.4z" fill="#fff1c4" />

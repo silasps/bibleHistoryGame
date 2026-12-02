@@ -10,7 +10,7 @@ import { useStinger } from "@/fx/useSound"
 import { Backdrop } from "../etapa-1/art"
 import { stagedConta, stagedScore } from "@/domain/score"
 import { Finale } from "./Finale"
-import { GAME_MS, GameHud, StepHint, useCountdown } from "./kit"
+import { GAME_MS, GameHud, StepHint, svgObject, useCountdown } from "./kit"
 
 // Coordenadas no viewBox 100×150 (celular em pé).
 const BINS = 8
@@ -342,6 +342,8 @@ export function Caulk({ game, onProgress, stopped }: { game: CaulkGame; onProgre
 
 /** O menino enrolado em panos, desenhado em volta do ponto (50, 74). */
 function Baby() {
+  const img = svgObject("bebe-moises", 28, 62, 44, 26)
+  if (img) return img
   return (
     <g>
       <ellipse cx="50" cy="76" rx="15" ry="7.5" fill="#efe6d2" stroke="#b9ab8c" strokeWidth="0.8" />
@@ -353,6 +355,8 @@ function Baby() {
 }
 
 function WovenBasket({ sealed = false }: { sealed?: boolean }) {
+  const img = svgObject(sealed ? "cesto-vedado" : "cesto", 6, 60, 88, 56)
+  if (img) return img
   return (
     <g>
       <path d={BASKET} fill={sealed ? "#5a3d1e" : "#a77b45"} stroke="#4a3018" strokeWidth="1.2" />
@@ -415,6 +419,8 @@ function Reeds() {
 
 /** A filha do faraó na margem: silhueta simples (linho, peruca e colar). */
 function Princess() {
+  const img = svgObject("filha-do-farao", -13, 0, 26, 52)
+  if (img) return <g transform="translate(74 22)">{img}</g>
   return (
     <g transform="translate(74 22)">
       <path d="M -9 50 L -6 20 Q 0 16 6 20 L 9 50 Z" fill="#efe6d2" stroke="#b9ab8c" strokeWidth="0.5" />

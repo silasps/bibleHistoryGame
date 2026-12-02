@@ -1,5 +1,7 @@
 "use client"
 
+/* eslint-disable @next/next/no-img-element */
+
 import { AnimatePresence, motion } from "motion/react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { ChooseGame } from "@/content/etapas/jogos"
@@ -10,7 +12,7 @@ import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
 import { Backdrop } from "../etapa-1/art"
 import { Finale } from "./Finale"
-import { GAME_MS, GameHud, Pops, seeded, StepHint, useCountdown, useLatest, usePops } from "./kit"
+import { GAME_MS, GameHud, Pops, StepHint, objectFile, seeded, useCountdown, useLatest, usePops } from "./kit"
 
 interface Piece {
   key: number
@@ -25,7 +27,28 @@ const VISIBLE = 6
 const LIFE_MS = 4200
 
 /** A arca, desenhada no pé da tela. */
+// Emojis da arca → imagens do autor em public/art/objetos/arca-<nome>.
+const ARCA: Record<string, string> = {
+  "🦁": "leao", "🐑": "ovelha", "🐘": "elefante", "🦒": "girafa", "🐎": "cavalo", "🐪": "dromedario", "🐄": "vaca", "🐇": "coelho", "🐻": "urso", "🦌": "cervo", "🐫": "camelo", "🦓": "zebra",
+  "📱": "celular", "🚗": "carro", "🎮": "videogame", "📺": "televisao", "💻": "notebook", "🛴": "patinete", "🎧": "fone", "⌚": "relogio",
+}
+
+/** Um animal (em par) ou um objeto de hoje: a imagem do autor, ou o emoji enquanto ela não chega. */
+function Glyph({ g, pair }: { g: string; pair: boolean }) {
+  const file = ARCA[g] ? objectFile(`arca-${ARCA[g]}`) : undefined
+  if (!file) return <span className="whitespace-nowrap text-4xl leading-none drop-shadow-[0_2px_6px_rgba(0,0,0,0.7)]">{pair ? `${g}${g}` : g}</span>
+  return (
+    <span className="flex">
+      {Array.from({ length: pair ? 2 : 1 }, (_, i) => (
+        <img key={i} src={file} alt="" className="size-12 object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.7)]" draggable={false} />
+      ))}
+    </span>
+  )
+}
+
 function Ark({ glow }: { glow: boolean }) {
+  const file = objectFile("arca-barco")
+  if (file) return <img src={file} alt="" className="pointer-events-none absolute inset-x-[8%] bottom-[2%] w-[84%] object-contain" draggable={false} />
   return (
     <svg viewBox="0 0 200 70" className="absolute inset-x-[8%] bottom-[2%] w-[84%]" aria-hidden>
       <path d="M8 34 H192 L172 64 H28 Z" fill="#6b4a2a" stroke="#2a1a0c" strokeWidth="3" />
@@ -151,7 +174,7 @@ export function Choose({ game, onProgress, stopped }: { game: ChooseGame; onProg
             exit={p.good && fx.motion ? { left: "50%", top: "88%", scale: 0.3, opacity: 0 } : { opacity: 0, scale: 0.6 }}
             transition={{ duration: 0.35 }}
           >
-            <span className="whitespace-nowrap text-4xl leading-none drop-shadow-[0_2px_6px_rgba(0,0,0,0.7)]">{p.good ? `${p.glyph}${p.glyph}` : p.glyph}</span>
+            <Glyph g={p.glyph} pair={p.good} />
           </motion.button>
         ))}
       </AnimatePresence>

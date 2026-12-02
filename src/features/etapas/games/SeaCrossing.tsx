@@ -9,7 +9,7 @@ import { HAPTIC, vibrate } from "@/fx/haptics"
 import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
 import { Finale } from "./Finale"
-import { GAME_MS, GameHud, StepHint, useCountdown } from "./kit"
+import { GAME_MS, GameHud, StepHint, svgObject, useCountdown } from "./kit"
 
 // Celular em pé, viewBox 100×150: margem do Egito embaixo, mar no meio, a outra margem em cima.
 const SEA_TOP = 40
@@ -25,6 +25,8 @@ const homeOf = (i: number, n: number): Pt => ({ x: 14 + (72 * i) / Math.max(1, n
 const safeOf = (i: number, n: number): Pt => ({ x: 14 + (72 * i) / Math.max(1, n - 1), y: 18 })
 
 function Group({ safe }: { safe: boolean }) {
+  const img = svgObject("povo-hebreus", -8, -9, 16, 14)
+  if (img) return <g opacity={safe ? 1 : 0.85}>{img}</g>
   return (
     <g>
       {[-4, 0, 4].map((dx, i) => (
@@ -38,6 +40,8 @@ function Group({ safe }: { safe: boolean }) {
 }
 
 function Chariot({ x, y }: { x: number; y: number }) {
+  const img = svgObject("carro-egipcio", -7, -9, 14, 15)
+  if (img) return <g transform={`translate(${x} ${y})`}>{img}</g>
   return (
     <g transform={`translate(${x} ${y})`}>
       <rect x="-5" y="-3" width="10" height="5" rx="1" fill="#7a1f25" stroke="#2a0a0c" strokeWidth="0.6" />

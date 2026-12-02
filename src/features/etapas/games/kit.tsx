@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
+import { artFile } from "@/components/art/art-files"
 import { GAME_SECONDS } from "@/content/etapas/jogos"
 import { cn } from "@/lib/utils"
 
@@ -118,4 +119,13 @@ export function seeded(seed: number) {
     s = (s * 1664525 + 1013904223) >>> 0
     return s / 2 ** 32
   }
+}
+
+/** Imagem do autor em public/art/objetos/<nome>; sem ela, cada jogo usa o próprio desenho. */
+export const objectFile = (name: string) => artFile("objetos", name)
+
+/** Dentro de um <svg>: a imagem do autor ocupa a caixa do desenho (x, y, largura, altura). Sem imagem, null. */
+export function svgObject(name: string, x: number, y: number, w: number, h: number) {
+  const file = artFile("objetos", name)
+  return file ? <image href={file} x={x} y={y} width={w} height={h} preserveAspectRatio="xMidYMid meet" /> : null
 }

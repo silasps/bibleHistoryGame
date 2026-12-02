@@ -5,8 +5,10 @@ import type { ResumoExcerptInput } from "../schema"
 // O versículo do plano é At 1:8, destacado em vermelho no resumo (já está na Etapa 14).
 // Como na semana 8: SEM `stageLine`, o telão continua com nome, data e referência.
 // Os pontos para o apresentador ficam em `../topicos.ts` (só no painel).
-// As cartas (Hebreus, Tiago, 1 e 2 Pedro, Judas) não têm slide na linha da escola:
-// por ora ficam no slide de Nero, à espera da decisão do autor.
+// As cartas (Hebreus, Tiago, 1 e 2 Pedro, Judas) não têm slide na linha da escola.
+// No resumo elas são a resposta à "segunda necessidade, o discipulado" (judeus e
+// gentios na Igreja), logo depois da entrada dos gentios: por isso ficam no
+// Concílio de Jerusalém (At 15), junto com o discipulado.
 export const resumo09: ResumoExcerptInput[] = [
   {
     id: "r09-ordenanca",
@@ -68,41 +70,41 @@ export const resumo09: ResumoExcerptInput[] = [
     week: 9,
     text: "O escritor de Hebreus vem trazer uma palavra diretamente para os judeus, os quais muitos estavam em situação de perseguição e crise de identidade religiosa. O autor traz a superioridade de Cristo em relação aos anjos, seres que os judeus consideravam mensageiros de Deus (Hb 1:5), sua superioridade em relação a Moisés e até a Lei (Hb 3:3, 7:22), pois ele havia cumprido toda a Lei. O autor também mostra o papel de Cristo como sumo sacerdote da ordem de Melquisedeque, um personagem que figurava Jesus: “Sem pai, sem mãe, sem genealogia, ele não teve princípio de dias nem fim de existência, mas, feito semelhante ao Filho de Deus, permanece sacerdote para sempre.” O autor vai seguir para o fim da epístola apresentando uma galeria de heróis da fé que creram em uma promessa, mas não a viram se cumprir, e conclui que toda essa nuvem de testemunhas deveria ser um incentivo para deixar todo peso e pecado e correr com perseverança olhando para o Autor e Consumador da fé, Jesus, que está sentado à direita do trono de Deus.",
     refs: [ref("Heb", 1, 5), ref("Heb", 3, 3), ref("Heb", 7, 22), ref("Heb", 7, 3)],
-    itemIds: ["nero"],
+    itemIds: ["concilio"],
   },
   {
     id: "r09-tiago",
     week: 9,
     text: "Os leitores da carta de Tiago estavam sendo oprimidos e injustiçados por ricos senhores de terras (Tg 5:4-6). Eles eram arrastados para os tribunais por pessoas abastadas (Tg 2:6), que ainda zombavam da sua fé (Tg 2:7). Em meio a tudo isso, Tiago exorta os leitores à paciência e lembra que a vinda do Senhor, o Juiz e Libertador, está próxima (Tg 5:7-11). Enquanto essa vinda não acontece, eles devem enfrentar as provações que estão sofrendo com firme perseverança. Assim o caráter cristão chega à plena maturidade e a recompensa deles fica assegurada (Tg 1:2-4, 12). A preocupação de Tiago é com o mundo que está entrando na Igreja. Ele adverte seus leitores que a amizade do mundo é inimizade com Deus (Tg 4:4). Enfatiza o guardar-se incontaminado do mundo, como um ingrediente chave da religião pura e sem mácula (Tg 1:27). Tiago ressalta também a necessidade de adicionar obras à fé para que ela seja, de fato, efetiva e viva (Tg 2:17).",
     refs: [ref("Jas", 5, 4, 6), ref("Jas", 2, 6, 7), ref("Jas", 5, 7, 11), ref("Jas", 1, 2, 4), ref("Jas", 1, 12), ref("Jas", 4, 4), ref("Jas", 1, 27), ref("Jas", 2, 17)],
-    itemIds: ["nero"],
+    itemIds: ["concilio"],
   },
   {
     id: "r09-1pedro",
     week: 9,
     text: "Pedro vai escrever para o mesmo público de Tiago, talvez com um pouco mais de gentios, por causa da linguagem utilizada, mas ainda com judeus envolvidos. Havia perseguição pelo simples fato de serem cristãos (1Pe 4:16). Havia tentação de voltar às velhas práticas (1Pe 4:3-4). Possivelmente, uma vida íntegra e separada poderia estar causando desconforto aos incrédulos como, por exemplo, deixar de cultuar os ídolos pagãos, inclusive o próprio imperador. Diante disso, Pedro os instrui a seguir o exemplo de Cristo e viver uma vida de santidade, como ele viveu (1Pe 2:21-25). A pressão externa poderia começar a causar comportamentos e conflitos internos (1Pe 2:1, 11, 16). Pedro os desafia a olhar para o cumprimento das profecias que eles estavam vivendo (1Pe 1:10-12) e para olharem para o Pai deles que é o Criador e Juiz do mundo (1Pe 1:17), pois sua identidade deveria estar firmada nEle.",
     refs: [ref("1Pet", 4, 16), ref("1Pet", 4, 3, 4), ref("1Pet", 2, 21, 25), ref("1Pet", 2, 1), ref("1Pet", 2, 11), ref("1Pet", 2, 16), ref("1Pet", 1, 10, 12), ref("1Pet", 1, 17)],
-    itemIds: ["nero"],
+    itemIds: ["concilio"],
   },
   {
     id: "r09-gnosticismo",
     week: 9,
     text: "Os livros de 2 Pedro e Judas vão ser direcionados para um público predominantemente gentio e que estava em um contexto de pré-gnosticismo (gnose = conhecimento): acreditava-se que existia uma força (éon) que vinha sobre o corpo e dava a capacidade de ter entendimento e vida. Eles criam que Jesus recebeu esse éon quando o Espírito desceu sobre ele, e que essa força o deixou na cruz quando ele morreu e disse: “Está consumado”. (Prof. Ireu) Esse público se dividia em dois: Ascetas e libertinos imorais. O primeiro, um grupo que tinha o flagelo como uma forma de amortecer os desejos da carne e o segundo, se entregava à libertinagem, pois Deus salvaria a alma, não o corpo.",
     refs: [],
-    itemIds: ["nero"],
+    itemIds: ["concilio"],
   },
   {
     id: "r09-falsos-mestres",
     week: 9,
     text: "Esse contexto no qual eles estavam vivendo começou a atingir o pensamento dos cristãos que começaram a negar o senhorio de Jesus (2Pe 2:1; Jd 4) e se tornar arrogantes e cínicos com o Senhor e com a liderança (Judas 8). Os falsos mestres distorciam tanto as Escrituras do Antigo Testamento quanto os ensinos do apóstolo Paulo (especialmente sobre a graça) para justificar seus próprios interesses e suas práticas imorais (2 Pedro 1:18-2:1; 3:15-16; Judas 4).",
     refs: [ref("2Pet", 2, 1), ref("Jude", 1, 4), ref("Jude", 1, 8), ref("2Pet", 3, 15, 16)],
-    itemIds: ["nero"],
+    itemIds: ["concilio"],
   },
   {
     id: "r09-pedro-judas",
     week: 9,
     text: "Pedro responde a isso reafirmando o senhorio de Jesus (2Pe 1:16-21) e desafiando o povo a manter-se na esperança da segunda vinda de Cristo. Já Judas desafia a igreja a não cair nas tentações das ideias dos falsos profetas desafiando-os a lutar pela fé entregue a eles (Jd 3). Por fim, Judas destaca três verdades para os cristãos manterem a fé sem vacilar: relembrar quem deu a palavra (Jd 17); relembrar o que foi dito para eles (Jd 18); relembrar por que foi dito (Jd 19).",
     refs: [ref("2Pet", 1, 16, 21), ref("Jude", 1, 3), ref("Jude", 1, 17, 19)],
-    itemIds: ["nero"],
+    itemIds: ["concilio"],
   },
 ]

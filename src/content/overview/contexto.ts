@@ -205,7 +205,7 @@ export const contexto: ContextNoteInput[] = [
     title: "A palavra falada por meio de anjos",
     text: "Os judeus acreditavam muito na ideia de Anjos aparecendo para trazer uma mensagem de Deus, como era no Antigo Testamento, e o autor traz esse contraste: se eles ouviram anjos e receberam o correto castigo, como escaparemos nós, tendo visto a promessa se cumprindo e sendo confirmada através dos discípulos, testemunhas visuais de tudo o que aconteceu. Muito interessante ter essa noção de como o judeu pensava nesse tempo, porque alguém poderia tranquilamente falar que um anjo apareceu para ele e começar um novo ensinamento e os cristãos serem enganados por essa doutrina, mas o autor está chamando o público a olhar para Cristo, pois o que Ele ensinou é o que deve ser colocado em prática e ainda os chamando para ver em que posição Cristo está, que é acima de todos os anjos, ele é o Filho de Deus.",
     refs: [ref("Heb", 2, 1, 4)],
-    itemIds: ["nero"],
+    itemIds: ["concilio"],
   },
   {
     id: "x09-melquisedeque",
@@ -213,7 +213,7 @@ export const contexto: ContextNoteInput[] = [
     title: "A ordem de Melquisedeque",
     text: "A “ordem de Melquisedeque”, em Salmos 110:4, é explicada como significando “maneira” = semelhança em dignidade oficial igual a um rei e sacerdote. A relação entre Melquisedeque e Cristo como tipo e antítipo é estabelecida na Epístola aos Hebreus nos seguintes pontos: cada um era sacerdote, (1) não pertencente à tribo levítica; (2) superior a Abraão; (3) cujo início e fim são desconhecidos; (4) que não é apenas sacerdote, mas também rei de justiça e paz. (Bible Hub, Dicionário Bíblico de Smith) Isso ajuda a entender por que o autor de Hebreus compara Cristo com Melquisedeque, principalmente no que diz respeito a Cristo estar acima da Lei.",
     refs: [ref("Heb", 7, 1, 3), ref("Ps", 110, 4)],
-    itemIds: ["nero"],
+    itemIds: ["concilio"],
     source: "Bible Hub (Dicionário Bíblico de Smith)",
   },
 ]

@@ -10,7 +10,7 @@ import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
 import { Backdrop } from "../etapa-1/art"
 import { Finale } from "./Finale"
-import { GAME_MS, GameHud, seeded, StepHint, useCountdown } from "./kit"
+import { GAME_MS, GameHud, StepHint, seeded, svgObject, useCountdown } from "./kit"
 
 // viewBox 100×150 (celular em pé). O altar fica no meio, com a valeta em volta.
 type Pt = { x: number; y: number }
@@ -22,7 +22,7 @@ const SNAP = 8
 const HOLD_MS = 1800
 
 function Stone({ placed }: { placed: boolean }) {
-  return <rect x="-5.6" y="-4" width="11.2" height="8" rx="1.6" fill={placed ? "#9a8a6a" : "#b0a080"} stroke="#4a3e2a" strokeWidth="0.7" />
+  return svgObject("pedra-altar", -5.6, -4, 11.2, 8) ?? <rect x="-5.6" y="-4" width="11.2" height="8" rx="1.6" fill={placed ? "#9a8a6a" : "#b0a080"} stroke="#4a3e2a" strokeWidth="0.7" />
 }
 
 /**
@@ -208,13 +208,16 @@ export function AltarBuild({ game, onProgress, stopped }: { game: AltarGame; onP
           <>
             {woodOn ? null : <circle cx={TOP_OF_ALTAR.x} cy={TOP_OF_ALTAR.y} r="10" fill="none" stroke="#f4d27a" strokeOpacity="0.6" strokeDasharray="2 2" strokeWidth="0.6" />}
             <motion.g animate={{ x: wood.x, y: wood.y }} transition={drag?.kind === "wood" ? { duration: 0 } : { type: "spring", stiffness: 180, damping: 18 }} opacity={burning ? 0.35 : 1}>
-              {[-4, 0, 4].map((dy) => (
-                <rect key={dy} x="-13" y={dy - 1.4} width="26" height="2.8" rx="1.2" fill="#7a5530" stroke="#3a2414" strokeWidth="0.4" />
-              ))}
+              {svgObject("lenha", -13, -6, 26, 12) ??
+                [-4, 0, 4].map((dy) => <rect key={dy} x="-13" y={dy - 1.4} width="26" height="2.8" rx="1.2" fill="#7a5530" stroke="#3a2414" strokeWidth="0.4" />)}
             </motion.g>
             <motion.g animate={{ x: bull.x, y: bull.y }} transition={drag?.kind === "bull" ? { duration: 0 } : { type: "spring", stiffness: 180, damping: 18 }} opacity={burning ? 0.3 : 1}>
-              <ellipse cx="0" cy="0" rx="9" ry="4.5" fill="#9a4a32" stroke="#4a1a0e" strokeWidth="0.6" />
-              <ellipse cx="-4" cy="0" rx="2" ry="1.6" fill="#e8d0b8" opacity="0.6" />
+              {svgObject("novilho", -10, -6, 20, 12) ?? (
+                <>
+                  <ellipse cx="0" cy="0" rx="9" ry="4.5" fill="#9a4a32" stroke="#4a1a0e" strokeWidth="0.6" />
+                  <ellipse cx="-4" cy="0" rx="2" ry="1.6" fill="#e8d0b8" opacity="0.6" />
+                </>
+              )}
             </motion.g>
           </>
         )}

@@ -1,5 +1,7 @@
 "use client"
 
+/* eslint-disable @next/next/no-img-element */
+
 import { AnimatePresence, motion } from "motion/react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { CircleGame } from "@/content/etapas/jogos"
@@ -11,13 +13,15 @@ import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
 import { Backdrop } from "../etapa-1/art"
 import { Finale } from "./Finale"
-import { GAME_MS, GameHud, StepHint, useCountdown } from "./kit"
+import { GAME_MS, GameHud, StepHint, objectFile, useCountdown } from "./kit"
 
 type Phase = "dias" | "setimo" | "gritar" | "caindo" | "fim"
 
 /** A cidade murada, vista de cima. */
 function City({ falling }: { falling: boolean }) {
   const fx = useFx()
+  const file = objectFile(falling ? "jerico-caida" : "jerico-muralhas")
+  if (file) return <img src={file} alt="" className="h-full w-full object-contain" draggable={false} />
   return (
     <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden>
       <motion.circle cx="50" cy="50" r="26" fill="#9a7448" stroke="#4a3018" strokeWidth="2" animate={falling && fx.motion ? { r: [26, 28, 30], opacity: [1, 0.7, 0.35] } : undefined} transition={{ duration: 1.2 }} />
