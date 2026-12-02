@@ -32,6 +32,9 @@ const BIBLIA_ARA = "A Bíblia sobre Arã (pedido do autor, 26/11/2026)"
 const RESUMO = (w: number) => `Seu resumo (semana ${w})`
 const LINHA = (w: number) => `Sua linha do tempo (semana ${w})`
 const BRIEFING = "Seu briefing (16/11/2026)"
+const AULA_8 = "Classes da semana 8 (Jesus)"
+const AULA_ATOS = "Classes da semana 9 (Atos)"
+const BIBLIA = "Relato bíblico (o resumo não fala deste slide)"
 
 const l = (text: string, refs: Ref[], fonte: string, kind: Linha["kind"] = "narracao"): Linha => ({ text, refs, kind, fonte })
 
@@ -254,6 +257,40 @@ Object.assign(APROFUNDAR, {
   herodes: {
     principal: ctx("Herodes, o Grande, aliado de Roma, reina na Judeia e amplia o templo.", [ref("Matt", 2, 1)]),
     passos: [ctx("No meio de tudo isso, o povo continua esperando o Messias prometido.", [ref("Mal", 3, 1)])],
+  },
+  // ── Semanas 8 e 9: slides que o resumo não cobre (01/12/2026) ────────────
+  "herodes-antipas": {
+    principal: l("Com a morte de Herodes, o Grande, o reino é dividido, e Herodes Antipas fica com a Galileia, onde Jesus cresce e ensina.", [ref("Luke", 3, 1), ref("Luke", 2, 39, 40)], AULA_8),
+    passos: [
+      l("Herodes Antipas manda degolar João Batista na prisão.", [ref("Mark", 6, 27, 28)], BIBLIA),
+      l("No julgamento, Pilatos envia Jesus a Herodes, que zomba dele e o devolve.", [ref("Luke", 23, 7, 11)], BIBLIA),
+    ],
+  },
+  pilatos: {
+    principal: l("Com Pôncio Pilatos governando a Judeia, a palavra de Deus vem a João, no deserto, para preparar o caminho do Senhor.", [ref("Luke", 3, 1, 4)], BIBLIA),
+    passos: [l("Pilatos não encontra culpa em Jesus, mas o entrega para ser crucificado.", [ref("Luke", 23, 4), ref("Luke", 23, 24, 25)], BIBLIA)],
+  },
+  estevao: {
+    principal: l("A oposição chega a um auge na morte do primeiro mártir, Estêvão, e uma onda de perseguição se segue.", [ref("Acts", 7, 59, 60), ref("Acts", 8, 1)], AULA_ATOS),
+    passos: [
+      l("Enquanto é apedrejado, Estêvão pede que o Senhor não leve em conta aquele pecado.", [ref("Acts", 7, 60)], BIBLIA),
+      l("Saulo, o futuro Paulo, aprovava a morte de Estêvão.", [ref("Acts", 8, 1)], BIBLIA),
+    ],
+  },
+  "ministerio-paulo": {
+    principal: l("Na segunda metade de Atos, Paulo é o grande protagonista: o Espírito o separa, com Barnabé, para a obra.", [ref("Acts", 13, 2)], AULA_ATOS),
+    passos: [l("Paulo segue um caminho difícil, convicto de que era a vontade de Deus.", [ref("Acts", 20, 22, 24)], AULA_ATOS)],
+  },
+  concilio: {
+    passos: [l("Em Jerusalém, apóstolos e presbíteros decidem não impor aos gentios o peso da lei de Moisés.", [ref("Acts", 15, 19, 20), ref("Acts", 15, 28)], BIBLIA)],
+  },
+  nero: {
+    principal: l("Paulo apela para César: é o tempo de Nero, que governa Roma de 54 a 68 d.C.", [ref("Acts", 25, 11, 12)], AULA_ATOS),
+    passos: [l("Com Nero, o governo romano passa a ver o cristianismo separado do judaísmo.", [ref("Acts", 25, 11)], AULA_ATOS, "contexto")],
+  },
+  "roma-queimada": {
+    principal: l("Em 64 d.C., Roma é quase toda destruída pelo fogo; Nero põe a culpa nos cristãos, e começa a perseguição.", [ref("1Pet", 4, 16)], AULA_ATOS, "contexto"),
+    passos: [l("O judaísmo era religião aceita por Roma: na perseguição de Nero, só os cristãos eram perseguidos.", [ref("1Pet", 4, 16)], AULA_ATOS, "contexto")],
   },
 } satisfies Record<string, Aprofundamento>)
 

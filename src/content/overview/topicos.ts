@@ -86,7 +86,7 @@ export const TOPICOS: Record<string, Topico[]> = {
     { de: "r09-gentios", text: "Paulo usa toda a narrativa bíblica para dizer que o Reino agora se expande aos gentios (At 13:46–47)" },
   ],
   concilio: [
-    { de: "r09-discipulado", text: "Com o crescimento vem a segunda necessidade: o discipulado" },
+    { de: "r09-discipulado", text: "Depois da pregação, o discipulado: como Jesus tinha predito que aconteceria" },
     { de: "r09-discipulado", text: "Dois grupos: judeus que deixam os rituais e gentios que deixam as práticas pagãs" },
     { de: "r09-discipulado", text: "A resposta: Pedro, Tiago, Judas e o escritor de Hebreus ensinam o verdadeiro evangelho" },
     { de: "r09-hebreus", text: "Hebreus: Cristo acima dos anjos, de Moisés e da Lei (Hb 1:5; 3:3; 7:22)" },

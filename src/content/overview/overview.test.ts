@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { allWeekConnections } from "../released/overview"
 import { sequenceScenes } from "@/content"
+import { getEtapa } from "../etapas"
+import { slideLineFor } from "./sequence"
 import { topicosDaCena, validateTopicos } from "./topicos"
 import {
   excerpts,
@@ -89,10 +91,12 @@ describe("tópicos para falar (só no painel)", () => {
     expect(validateTopicos(new Set(items.map((i) => i.id)), openingIds)).toEqual([])
   })
 
-  it("semana 8: o resumo entra no painel, mas o telão continua só com nome, data e referência", () => {
+  it("semanas 8 e 9: todo slide tem frase no telão, e o versículo do plano não vira frase", () => {
     const week8 = excerpts.filter((e) => e.week === 8)
     expect(week8.length).toBeGreaterThan(10)
-    for (const e of week8) expect(e.stageLine, e.id).toBeUndefined()
+    for (const id of [...getEtapa(14)!.itemIds, ...getEtapa(15)!.itemIds]) expect(slideLineFor(id), id).toBeTruthy()
+    const frases = excerpts.filter((e) => e.week >= 8).map((e) => e.stageLine ?? "")
+    expect(frases.some((f) => /ressuscitou, como tinha dito|receberão poder/i.test(f))).toBe(false)
     const jesus = scenes.find((s) => s.id === "item-jesus")!
     const t = topicosDaCena(jesus)
     expect(t.proprios).toBe(true)
