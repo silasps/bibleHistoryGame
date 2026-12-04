@@ -5,7 +5,11 @@ import { useMemo } from "react"
 import { ITEM_COLORS, ItemArt } from "@/components/art/ItemArt"
 import { ContextMap } from "@/components/art/maps/ContextMap"
 import { getCharacter } from "@/content/characters"
-import { getEtapa, prdMoments, type Etapa } from "@/content/etapas"
+import { etapaOfItem, getBeat, getEtapa, prdMoments, type Etapa } from "@/content/etapas"
+import { getEnfase, TEMA_ENFASE, type Enfase } from "@/content/etapas/enfases"
+import { getFechamento } from "@/content/overview/fechamento"
+import { pontosItens } from "@/content/overview/linha"
+import { getSlot, type CnAtributo } from "@/content/reflections"
 import { formatSpan, getItem, getWeek, reinoLabel, type TimelineItem } from "@/content/overview"
 import type { TimelineWeek } from "@/content/overview/schema"
 import { formatRef, formatRefs } from "@/content/refs"
@@ -15,7 +19,8 @@ import { ParticleField } from "@/fx/ParticleField"
 import { SplitReveal } from "@/fx/SplitReveal"
 import { useFx } from "@/fx/useFx"
 import { BibleTimeline, EtapaStrip } from "../timeline/BibleTimeline"
-import { BeatStage } from "./BeatCard"
+import { LinhaUnica } from "../timeline/LinhaUnica"
+import { BeatStage, CnSeal } from "./BeatCard"
 import { PlanThread } from "./PlanThread"
 
 /**
@@ -46,12 +51,24 @@ export function OverviewStage({ overview, game, hideVerse = false }: { overview:
   const also = (overview.alsoItemIds ?? []).map((id) => getItem(id)).filter((i) => i !== undefined)
   const mapa = overview.mapa
   const skin = item?.characterId && overview.spotlightSkinId ? getCharacter(item.characterId)?.skin.find((s) => s.id === overview.spotlightSkinId) : undefined
+  // Ênfase para jovens (Rodada 6): os primeiros passos do "Aprofundar" são os dela.
+  const enfase = overview.enfaseId ? getEnfase(overview.enfaseId) : undefined
+  const passos = enfase && overview.depth.length <= enfase.passos.length ? enfase.passos.slice(0, overview.depth.length) : []
+  const shownLine = passos.length ? undefined : line
+
+  // A linha do tempo inteira em destaque: vazia no começo; até hoje no fechamento.
+  if (overview.role === "linha" && overview.linha) {
+    return <LinhaUnica variant={overview.linha} pontos={overview.pontos} depth={overview.depth} />
+  }
+  if (overview.role === "fechamento" && overview.fechamentoId) {
+    return <FechamentoStage id={overview.fechamentoId} line={overview.stageLine} depth={overview.depth.length} />
+  }
 
   // Jogos da Etapa 1: o jogo é a própria cena. Os das etapas 2–11 rodam por cima do tópico (cartão no canto).
   if (game && !game.startable) {
     return (
       <div className="absolute inset-0 overflow-hidden bg-night">
-        <GameStage game={game} line={overview.stageLine} />
+        <GameStage game={game} line={line} />
         <div className="absolute inset-x-[3cqw] top-[1.6cqh]">
           <EtapaStrip current={overview.etapa} />
         </div>
@@ -104,7 +121,7 @@ export function OverviewStage({ overview, game, hideVerse = false }: { overview:
                 </motion.div>
               )}
               <div className="space-y-[2cqh]">
-                <SplitReveal key={item.id} text={item.label} as="h2" by="words" className={`font-display leading-[1.02] [text-wrap:balance] ${mapa ? "text-[4.2cqw]" : "text-[6cqw]"}`} />
+                <SplitReveal key={item.id} text={item.label} as="h2" by="words" className={`font-display leading-[1.02] [text-wrap:balance] transition-[font-size] duration-500 ${mapa || passos.length ? "text-[4.2cqw]" : "text-[6cqw]"}`} />
                 {also.length > 0 && (
                   <div>
                     <p className="font-display text-[2.6cqw] leading-tight text-parchment/80">{alsoLine(also).names}</p>
@@ -115,19 +132,25 @@ export function OverviewStage({ overview, game, hideVerse = false }: { overview:
                   {[reinoLabel(item.reino) ?? item.sub, formatSpan(item)].filter(Boolean).join(" · ")}
                 </p>
                 {/* Sem frase do resumo (ex.: Novo Testamento, até chegar o material): a referência bíblica. */}
+                {enfase?.idade && (
+                  <p className="inline-flex items-center gap-[0.8cqw] rounded-full border border-gold/50 bg-gold/10 px-[1.4cqw] py-[0.6cqh] text-[1.7cqw] font-semibold text-gold-bright">
+                    {enfase.idade.texto} <span className="font-normal text-sand">· {formatRef(enfase.idade.ref, "short")}</span>
+                  </p>
+                )}
                 {!line && item.refs.length > 0 && <p className="text-[2.2cqw] text-sand">{formatRefs(item.refs, "long")}</p>}
                 {!line && item.refs.length === 0 && item.historico && <p className="text-[1.8cqw] text-mist">Fonte: {item.historico}</p>}
+                {passos.length > 0 && <EnfasePassos enfase={enfase!} count={passos.length} narrow={!!mapa} />}
                 <AnimatePresence mode="wait">
-                  {line && (
+                  {shownLine && (
                     <motion.p
-                      key={line}
+                      key={shownLine}
                       initial={fx.motion ? { opacity: 0, y: 12 } : false}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -8 }}
                       transition={{ duration: 0.5, delay: overview.depth.length ? 0 : 0.6 }}
                       className={`font-display leading-snug text-parchment/95 ${mapa ? "max-w-[36cqw] text-[2.4cqw]" : "max-w-[46cqw] text-[2.9cqw]"}`}
                     >
-                      {line}
+                      {shownLine}
                     </motion.p>
                   )}
                 </AnimatePresence>
@@ -178,9 +201,13 @@ export function OverviewStage({ overview, game, hideVerse = false }: { overview:
 
       {overview.role === "beat" && overview.beatId && <BeatStage beatId={overview.beatId} line={line} />}
 
+      {enfase && (overview.role === "item" || overview.role === "beat") && <EnfaseFrame contraexemplo={enfase.contraexemplo} />}
+
+      {overview.role === "reflexao" && overview.pontos && <CnTrecho pontos={overview.pontos} slotId={overview.slotId} />}
+
       {overview.role === "versiculo" && week && <StageVerse week={week} refIndex={overview.refIndex ?? 0} etapa={etapa} knot={overview.knot} hidden={hideVerse} />}
 
-      {(overview.role === "reflexao" || overview.role === "conclusao") && (
+      {((overview.role === "reflexao" && !overview.pontos) || overview.role === "conclusao") && (
         <div className="absolute inset-0 grid place-items-center px-[10cqw] text-center">
           {line ? (
             <SplitReveal key={line} text={line} as="p" by="words" className="font-display text-[4cqw] leading-tight text-gold-bright [text-shadow:0_0_3cqw_rgba(0,0,0,0.8)]" />
@@ -212,6 +239,122 @@ function StageVerse({ week, refIndex, etapa, knot, hidden }: { week: TimelineWee
         </figcaption>
       </motion.figure>
       {knot && <PlanThread current={knot} total={prdMoments.length} className="w-[56cqw]" />}
+    </div>
+  )
+}
+
+/** Moldura dourada e etiqueta do tema nos slides com ênfase para jovens (Rodada 6). */
+function EnfaseFrame({ contraexemplo }: { contraexemplo: boolean }) {
+  const fx = useFx()
+  return (
+    <>
+      <motion.div
+        aria-hidden
+        className={`pointer-events-none absolute inset-[1.2cqw] rounded-[1.6cqw] border-2 ${contraexemplo ? "border-[#ff9d7a]/45" : "border-gold/55"}`}
+        style={{ boxShadow: contraexemplo ? "inset 0 0 4cqw rgba(255,140,100,0.12)" : "inset 0 0 4cqw rgba(216,169,72,0.16), 0 0 2cqw rgba(216,169,72,0.18)" }}
+        initial={fx.motion ? { opacity: 0 } : false}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.8 }}
+      />
+      <p className="absolute left-1/2 top-[5.6cqh] -translate-x-1/2 whitespace-nowrap rounded-full border border-gold/45 bg-night/80 px-[1.6cqw] py-[0.5cqh] text-[1.4cqw] font-semibold uppercase tracking-[0.25em] text-gold-bright">
+        ✦ {TEMA_ENFASE}
+      </p>
+    </>
+  )
+}
+
+/** Os passos da ênfase revelados até aqui: "A direção", "O que não sabia", "A resposta". */
+function EnfasePassos({ enfase, count, narrow }: { enfase: Enfase; count: number; narrow: boolean }) {
+  const fx = useFx()
+  return (
+    <ol className={`space-y-[1.1cqh] ${narrow ? "max-w-[36cqw]" : "max-w-[46cqw]"}`}>
+      {enfase.passos.slice(0, count).map((p, i) => {
+        const current = i === count - 1
+        return (
+          <motion.li key={p.text} initial={fx.motion ? { opacity: 0, y: 10 } : false} animate={{ opacity: current ? 1 : 0.62, y: 0 }} transition={{ duration: 0.45 }}>
+            <p className={`text-[1.15cqw] font-semibold uppercase tracking-[0.22em] ${enfase.contraexemplo && i === enfase.passos.length - 1 ? "text-[#ffb98a]" : "text-gold"}`}>
+              {p.rotulo} <span className="font-normal normal-case tracking-normal text-mist">· {formatRefs(p.refs, "short")}</span>
+            </p>
+            <p className={`font-display leading-snug text-parchment ${current ? (narrow ? "text-[2.1cqw]" : "text-[2.35cqw]") : narrow ? "text-[1.6cqw]" : "text-[1.75cqw]"}`}>{p.text}</p>
+          </motion.li>
+        )
+      })}
+    </ol>
+  )
+}
+
+/** Etapas de um trecho, para o título da linha da semana: "O começo" ou "De “A” a “B”". */
+function trechoTitle(ids: readonly string[]): string | undefined {
+  const ns = [...new Set(ids.map((id) => (id.startsWith("m-") ? getBeat(id.slice(2))?.etapa : etapaOfItem(id)?.n)).filter((n): n is number => n !== undefined))]
+  const first = ns.length ? getEtapa(Math.min(...ns)) : undefined
+  const last = ns.length ? getEtapa(Math.max(...ns)) : undefined
+  if (!first || !last) return undefined
+  return first.n === last.n ? first.title : `De “${first.title}” a “${last.title}”`
+}
+
+/** C&N no fim da semana (Rodada 6): a linha de tudo o que foi apresentado no trecho, em destaque, com o selo do atributo que o autor disser. */
+function CnTrecho({ pontos, slotId }: { pontos: readonly string[]; slotId?: string }) {
+  const fx = useFx()
+  const items = useMemo(() => pontosItens(pontos), [pontos])
+  const cn: CnAtributo[] = (slotId ? getSlot(slotId)?.cn : undefined) ?? []
+  return (
+    <>
+      <motion.div className="absolute inset-x-0 bottom-0 top-[13cqh]" initial={fx.motion ? { opacity: 0, y: 20 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
+        <BibleTimeline items={items} title={trechoTitle(pontos)} />
+      </motion.div>
+      <div className="absolute inset-x-0 top-[6.4cqh] flex justify-center gap-[1.2cqw]">
+        {cn.length > 0 ? (
+          cn.map((a) => (
+            <motion.span key={a.nome} initial={fx.motion ? { opacity: 0, scale: 0.9 } : false} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.6 }}>
+              <CnSeal text={a.nome} prefix={a.tipo === "natureza" ? "Natureza de Deus" : "Caráter de Deus"} refs={a.refs.length ? formatRefs(a.refs) : undefined} className="px-[1.6cqw] py-[0.8cqh] text-[1.4cqw]" />
+            </motion.span>
+          ))
+        ) : (
+          <span aria-hidden className="inline-flex items-center rounded-full border border-dashed border-gold/35 px-[2.4cqw] py-[0.8cqh] text-[1.4cqw] text-gold/40">
+            ✦
+          </span>
+        )}
+      </div>
+    </>
+  )
+}
+
+/** Fechamento (Rodada 6): o futuro, a nossa responsabilidade e o que já temos em Cristo. */
+function FechamentoStage({ id, line, depth }: { id: string; line?: string; depth: number }) {
+  const fx = useFx()
+  const f = getFechamento(id)
+  if (!f) return null
+  const week = f.versiculoDaSemana ? getWeek(f.versiculoDaSemana) : undefined
+  const quotes = [
+    ...(week?.memoryVerseText?.[0] ? [{ text: week.memoryVerseText[0], ref: formatRef(week.memoryVerse[0], "long") }] : []),
+    ...f.citacoes.slice(0, depth + 1).map((c) => ({ text: c.text, ref: formatRefs(c.refs, "long") })),
+  ]
+  return (
+    <div className="absolute inset-0 overflow-hidden bg-night">
+      <div className="stage-glow absolute inset-0" style={{ ["--illumination" as string]: 0.35 }} />
+      <ParticleField preset="stars" density={0.4} intensity={0.3} />
+      <div className="absolute inset-x-[8cqw] bottom-[6cqh] top-[7cqh] flex flex-col items-center justify-center gap-[2.6cqh] text-center">
+        <p className="text-[1.5cqw] font-semibold uppercase tracking-[0.4em] text-gold">{f.rotulo}</p>
+        {f.pergunta && <p className="font-display text-[2.6cqw] italic text-sand">{TEMA_ENFASE}</p>}
+        {line && (
+          <SplitReveal key={line} text={line} as="p" by="words" className="max-w-[76cqw] font-display text-[3.6cqw] leading-tight text-gold-bright [text-wrap:balance] [text-shadow:0_0_3cqw_rgba(0,0,0,0.8)]" />
+        )}
+        <div className="space-y-[2cqh]">
+          <AnimatePresence>
+            {quotes.map((q, i) => {
+              const current = i === quotes.length - 1
+              return (
+                <motion.figure key={q.ref} initial={fx.motion ? { opacity: 0, y: 14 } : false} animate={{ opacity: current ? 1 : 0.6, y: 0 }} transition={{ duration: 0.6, delay: line && i === 0 ? 0.8 : 0 }}>
+                  <blockquote className={`mx-auto max-w-[78cqw] font-display leading-snug text-parchment [text-wrap:balance] ${current ? (q.text.length > 120 ? "text-[2.5cqw]" : "text-[2.9cqw]") : "text-[1.9cqw]"}`}>“{q.text}”</blockquote>
+                  <figcaption className="mt-[0.6cqh] text-[1.7cqw] text-gold-bright">
+                    {q.ref} <span className="text-mist">(NAA)</span>
+                  </figcaption>
+                </motion.figure>
+              )
+            })}
+          </AnimatePresence>
+        </div>
+      </div>
     </div>
   )
 }

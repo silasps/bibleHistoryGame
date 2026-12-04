@@ -40,6 +40,26 @@ export function layoutEtapa(etapa: number, baseWidth = 11): TimelineLayout {
   return layoutItems(itemsOfEtapa(etapa), baseWidth)
 }
 
+/**
+ * Layout de uma lista de pontos pela ORDEM em que foram apresentados (a linha
+ * da semana no C&N, Rodada 6): espaço igual entre os cartões, que se alternam
+ * acima e abaixo do eixo, em duas faixas de cada lado. A escala dos anos
+ * espremeria os trechos curtos (40 anos de deserto ao lado de 2000 de Gênesis);
+ * as datas continuam escritas em cada cartão.
+ */
+export function layoutPoints(items: TimelineItem[], baseWidth = 11): TimelineLayout {
+  const n = items.length
+  const step = n > 0 ? (RIGHT - LEFT) / n : 0
+  const cardWidth = Math.min(baseWidth * 1.15, n > 0 ? step * (n > 6 ? 3.6 : 1.6) : baseWidth)
+  const cards: TimelineCard[] = items.map((item, i) => {
+    const x = LEFT + step * (i + 0.5)
+    const side: TimelineCard["side"] = i % 2 === 0 ? "acima" : "abaixo"
+    const lane: TimelineCard["lane"] = n > 6 && Math.floor(i / 2) % 2 === 1 ? 1 : 0
+    return { item: item.kind === "tema" ? { ...item, kind: "evento" } : item, side, lane, x, anchorX: x }
+  })
+  return { cards, ticks: [], cardWidth }
+}
+
 function layoutItems(items: TimelineItem[], baseWidth: number): TimelineLayout {
   const years = items.flatMap((i) => [i.from, i.to]).filter((y): y is number => y !== undefined)
   let min = Math.min(...years)

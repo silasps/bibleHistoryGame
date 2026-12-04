@@ -19,7 +19,10 @@ const PARTS = 4
 const SLOTS: Pt[] = [100, 91, 82].flatMap((y) => [32, 44, 56, 68].map((x) => ({ x, y })))
 const TOP_OF_ALTAR = { x: 50, y: 72 }
 const SNAP = 8
-const HOLD_MS = 1800
+// Rodada 6 (jogo de 15 s): orar segurando por 1,2 s; tocar numa pedra já a coloca; cada toque derrama uma rodada de talhas.
+const HOLD_MS = 1200
+/** Movimento menor que isto (no viewBox) conta como toque, não como arrasto. */
+const TAP = 3
 
 function Stone({ placed }: { placed: boolean }) {
   return svgObject("pedra-altar", -5.6, -4, 11.2, 8) ?? <rect x="-5.6" y="-4" width="11.2" height="8" rx="1.6" fill={placed ? "#9a8a6a" : "#b0a080"} stroke="#4a3e2a" strokeWidth="0.7" />
@@ -53,6 +56,7 @@ export function AltarBuild({ game, onProgress, stopped }: { game: AltarGame; onP
   const [prayed, setPrayed] = useState(0)
   const [errors, setErrors] = useState(0)
   const [drag, setDrag] = useState<{ kind: "stone"; i: number } | { kind: "wood" | "bull" } | null>(null)
+  const dragFrom = useRef<Pt | null>(null)
   const [final, setFinal] = useState<number | null>(null)
   const totalPours = game.jars.reduce((a, b) => a + b, 0)
   const placed = stones.filter((s) => s.slot !== null).length
@@ -91,7 +95,10 @@ export function AltarBuild({ game, onProgress, stopped }: { game: AltarGame; onP
     e.currentTarget.setPointerCapture(e.pointerId)
     if (phase === "pedras") {
       const i = stones.findIndex((s) => s.slot === null && Math.hypot(s.at.x - p.x, s.at.y - p.y) < 8)
-      if (i >= 0) setDrag({ kind: "stone", i })
+      if (i >= 0) {
+        dragFrom.current = stones[i].at
+        setDrag({ kind: "stone", i })
+      }
     } else if (phase === "oferta") {
       if (!woodOn && Math.hypot(wood.x - p.x, wood.y - p.y) < 10) setDrag({ kind: "wood" })
       else if (woodOn && !bullOn && Math.hypot(bull.x - p.x, bull.y - p.y) < 10) setDrag({ kind: "bull" })
@@ -110,8 +117,11 @@ export function AltarBuild({ game, onProgress, stopped }: { game: AltarGame; onP
     if (drag.kind === "stone") {
       const s = stones[drag.i]
       const free = SLOTS.map((slot, k) => ({ slot, k })).filter(({ k }) => !stones.some((x) => x.slot === k))
-      const near = free.sort((a, b) => Math.hypot(a.slot.x - s.at.x, a.slot.y - s.at.y) - Math.hypot(b.slot.x - s.at.x, b.slot.y - s.at.y))[0]
-      if (near && Math.hypot(near.slot.x - s.at.x, near.slot.y - s.at.y) < SNAP) {
+      // Toque (sem arrastar): a pedra vai para o próximo lugar livre do altar.
+      const tapped = !!dragFrom.current && Math.hypot(dragFrom.current.x - s.at.x, dragFrom.current.y - s.at.y) < TAP
+      dragFrom.current = null
+      const near = tapped ? free[0] : free.sort((a, b) => Math.hypot(a.slot.x - s.at.x, a.slot.y - s.at.y) - Math.hypot(b.slot.x - s.at.x, b.slot.y - s.at.y))[0]
+      if (near && (tapped || Math.hypot(near.slot.x - s.at.x, near.slot.y - s.at.y) < SNAP)) {
         const next = stones.map((x, j) => (j === drag.i ? { at: near.slot, slot: near.k } : x))
         setStones(next)
         vibrate(HAPTIC.vote)
@@ -149,7 +159,10 @@ export function AltarBuild({ game, onProgress, stopped }: { game: AltarGame; onP
 
   const pour = () => {
     if (phase !== "agua") return
-    const n = pours + 1
+    // Cada toque derrama uma rodada inteira (quatro talhas), três vezes (1Rs 18:33–34).
+    let done = 0
+    const round = game.jars.findIndex((j) => (done += j) > pours)
+    const n = Math.min(totalPours, pours + (game.jars[round] ?? 1))
     setPours(n)
     vibrate(HAPTIC.vote)
     stinger("tap", n / totalPours)
@@ -248,7 +261,7 @@ export function AltarBuild({ game, onProgress, stopped }: { game: AltarGame; onP
       {errors > 0 && phase !== "fim" && <p className="pointer-events-none absolute right-3 top-[4.6rem] z-10 rounded-full bg-black/60 px-2 py-0.5 text-xs text-[#ffb98a]">fora do lugar: −{errors * 10}</p>}
 
       {phase === "agua" && (
-        <motion.button type="button" whileTap={{ scale: 0.9 }} onClick={pour} className="absolute bottom-6 right-5 z-10 grid size-20 place-items-center rounded-full border-2 border-sky-200/70 bg-sky-900/70 text-4xl" aria-label="Derramar uma talha de água">
+        <motion.button type="button" whileTap={{ scale: 0.9 }} onClick={pour} className="absolute bottom-6 right-5 z-10 grid size-20 place-items-center rounded-full border-2 border-sky-200/70 bg-sky-900/70 text-4xl" aria-label="Derramar quatro talhas de água">
           🏺
         </motion.button>
       )}

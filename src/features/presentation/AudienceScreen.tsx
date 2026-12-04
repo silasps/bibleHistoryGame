@@ -9,6 +9,7 @@ import { DemoBadge } from "@/components/story/DemoBadge"
 import { Button } from "@/components/ui/button"
 import type { AudienceRoomApi, RoomMode } from "@/data/ports"
 import { phoneFocus, type PhoneAction } from "@/domain/phone-action"
+import { PONTOS_TEXTOS } from "@/content/etapas/pontos"
 import type { ClueView, JourneyPoints } from "@/domain/projection"
 import { SEAL_TAPS, sealGameId } from "@/domain/session"
 import { HAPTIC, vibrate } from "@/fx/haptics"
@@ -294,11 +295,35 @@ function PhoneRest({ paused, points }: { paused: boolean; points?: JourneyPoints
   )
 }
 
-/** Os pontos da pessoa somados ao longo da apresentação e a colocação no placar geral. */
+/**
+ * Os pontos da pessoa somados ao longo da apresentação e a colocação no placar
+ * geral. Rodada 6 (ideia do autor): ∞ depois da Criação; 0 depois do fruto, com
+ * a meta impossível para vencer (a lei); ∞ de novo para quem tocou na cruz.
+ */
 function JourneyBadge({ points }: { points: JourneyPoints }) {
+  const meta = points.meta && points.estado !== "restaurado" && (
+    <span className="mt-0.5 block text-xs font-semibold tabular-nums text-[#ffb98a]">{PONTOS_TEXTOS.metaCurta}</span>
+  )
+  if (points.estado === "infinito" || points.estado === "restaurado") {
+    return (
+      <p className="rounded-2xl border border-gold/60 bg-gold/15 px-4 py-1.5 text-center text-sm text-sand shadow-[0_0_24px_rgba(216,169,72,0.35)]">
+        Seus pontos: <span className="font-display text-xl font-semibold text-gold-bright">∞</span>
+        {points.estado === "restaurado" && <span className="mt-0.5 block text-xs font-semibold uppercase tracking-[0.15em] text-sage">{PONTOS_TEXTOS.metaAlcancada}</span>}
+      </p>
+    )
+  }
+  if (points.estado === "zerado") {
+    return (
+      <p className="rounded-2xl border border-white/20 bg-night/70 px-4 py-1.5 text-center text-sm text-mist">
+        Seus pontos: <span className="text-lg font-semibold tabular-nums text-parchment">0</span>
+        {meta}
+      </p>
+    )
+  }
   return (
-    <p className="rounded-full border border-gold/50 bg-gold/10 px-4 py-1.5 text-sm text-sand">
+    <p className="rounded-2xl border border-gold/50 bg-gold/10 px-4 py-1.5 text-center text-sm text-sand">
       Seus pontos: <span className="font-semibold tabular-nums text-gold-bright">{points.total.toLocaleString("pt-BR")}</span> · {points.place}º de {points.players} no placar geral
+      {meta}
     </p>
   )
 }

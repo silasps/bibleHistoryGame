@@ -228,7 +228,18 @@ export const Scene = z
     /** Cena da visão geral (linha do tempo + resumo do autor). */
     overview: z
       .object({
-        role: z.enum(["abertura", "item", "jogo", "beat", "versiculo", "pista", "reflexao", "conclusao"]),
+        role: z.enum(["abertura", "item", "jogo", "beat", "versiculo", "pista", "reflexao", "conclusao", "linha", "fechamento"]),
+        /** Linha do tempo em destaque (Rodada 6): vazia no começo, inteira até hoje no fim. */
+        linha: z.enum(["vazia", "final"]).optional(),
+        /**
+         * Pontos da linha em destaque: no C&N, os tópicos apresentados desde o C&N
+         * anterior; na linha final, todos. Ids de item ou `m-<momento>`.
+         */
+        pontos: z.array(z.string()).optional(),
+        /** Ênfase para jovens neste slide (src/content/etapas/enfases.ts). */
+        enfaseId: z.string().optional(),
+        /** Slide do fechamento (src/content/overview/fechamento.ts). */
+        fechamentoId: z.string().optional(),
         week: z.number().int().optional(),
         /** Etapa da história (é o que aparece na tela; a semana fica interna). */
         etapa: z.number().int().optional(),
@@ -261,6 +272,8 @@ export const Scene = z
         max: z.number().int().min(0).default(0),
         /** Só roda quando o apresentador aperta "Jogar agora" (etapas 2–11). */
         startable: z.boolean().default(false),
+        /** Criação: todos ganham ∞; fruto: todos perdem tudo (src/content/etapas/index.ts). */
+        pontos: z.enum(["infinito", "zera", "restaura"]).optional(),
       })
       .optional(),
     /** Cena que o apresentador pode pular quando faltar tempo (ex.: minijogos das etapas 2–11). */

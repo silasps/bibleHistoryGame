@@ -52,14 +52,20 @@ const AUTHOR_FOLD: Record<string, string> = {
   debora: "periodo-juizes",
 }
 
+/**
+ * Itens do autor FORA da lista da escola que ganham slide próprio (Rodada 6,
+ * ênfases para jovens): Ester deixa o slide do Segundo Retorno.
+ */
+export const AUTHOR_SLIDES = new Set<string>(["ester"])
+
 export const isSchoolItem = (id: string) => SCHOOL.has(id)
 
-/** Item que vira slide próprio: está na lista da escola e o autor não o juntou a outro slide. */
-export const isSlideItem = (id: string) => SCHOOL.has(id) && !AUTHOR_FOLD[id]
+/** Item que vira slide próprio: está na lista da escola (ou é slide do autor) e não foi juntado a outro slide. */
+export const isSlideItem = (id: string) => (SCHOOL.has(id) || AUTHOR_SLIDES.has(id)) && !AUTHOR_FOLD[id]
 
 /** Slide que recebe um item sem slide próprio (o tema entra no item-âncora). */
 export function schoolHostOf(id: string): string | undefined {
   if (AUTHOR_FOLD[id]) return AUTHOR_FOLD[id]
-  if (SCHOOL.has(id)) return undefined
+  if (SCHOOL.has(id) || AUTHOR_SLIDES.has(id)) return undefined
   return HOST_OF[id] ?? getItem(id)?.anchor
 }

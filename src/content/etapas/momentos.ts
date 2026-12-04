@@ -14,6 +14,8 @@ export interface Momento {
 
 const AULA_PENTATEUCO = "Aula Pentateuco (semana 2)"
 const RESUMO_6 = "Seu resumo (semana 6, Prof. Diego)"
+/** Rodada 6: momentos que o autor escolheu como ênfase para os jovens (NAA conferida em 03/12/2026). */
+const ESCOLHA = "Sua escolha de ênfase (03/12/2026)"
 
 export const MOMENTOS: Record<string, Momento> = {
   // Briefing, item 5 (Êx 32).
@@ -37,6 +39,30 @@ export const MOMENTOS: Record<string, Momento> = {
   },
   // Briefing, item 3: o autor vai mandar o material de Jó. Até lá, só a imagem.
   jo: { passos: [] },
+  // Rodada 6 (ênfases para jovens): três momentos do ministério de Jesus, na ordem da Bíblia.
+  "nao-se-preocupem": {
+    principal: { text: "Jesus ensina: não se preocupem com a sua vida, com o que irão comer ou beber.", refs: [ref("Matt", 6, 25)], kind: "parafrase", fonte: ESCOLHA },
+    passos: [
+      { text: "Observem as aves do céu: não semeiam nem colhem, e o Pai celeste as alimenta.", refs: [ref("Matt", 6, 26)], kind: "parafrase", fonte: ESCOLHA },
+      { text: "Busquem em primeiro lugar o Reino de Deus, e todas estas coisas lhes serão acrescentadas.", refs: [ref("Matt", 6, 33)], kind: "parafrase", fonte: ESCOLHA },
+      { text: "Portanto, não se preocupem com o dia de amanhã.", refs: [ref("Matt", 6, 34)], kind: "parafrase", fonte: ESCOLHA },
+    ],
+  },
+  "cinco-paes": {
+    principal: { text: "Diante de uma multidão com fome, aparece um menino com cinco pães e dois peixinhos.", refs: [ref("John", 6, 9)], kind: "narracao", fonte: ESCOLHA },
+    passos: [
+      { text: "André pergunta: mas o que é isto para tanta gente?", refs: [ref("John", 6, 8, 9)], kind: "parafrase", fonte: ESCOLHA },
+      { text: "Jesus dá graças e reparte, e todos comem quanto querem.", refs: [ref("John", 6, 11)], kind: "narracao", fonte: ESCOLHA },
+      { text: "Ainda sobram doze cestos cheios.", refs: [ref("John", 6, 13)], kind: "narracao", fonte: ESCOLHA },
+    ],
+  },
+  "jovem-rico": {
+    principal: { text: "Um jovem diz a Jesus: tudo isso tenho observado. O que me falta ainda?", refs: [ref("Matt", 19, 20)], kind: "parafrase", fonte: ESCOLHA },
+    passos: [
+      { text: "Jesus responde: venda os seus bens, dê aos pobres, e venha e siga-me.", refs: [ref("Matt", 19, 21)], kind: "parafrase", fonte: ESCOLHA },
+      { text: "Mas o jovem retirou-se triste, porque era dono de muitas propriedades.", refs: [ref("Matt", 19, 22)], kind: "parafrase", fonte: ESCOLHA },
+    ],
+  },
   // Complemento do briefing (item 6): fecho do Antigo Testamento. Jesus é dito por extenso só aqui (decisão do autor).
   plenitude: {
     principal: { text: "Reinos se levantaram. Impérios caíram. Gerações passaram. Mas Deus não havia esquecido sua promessa.", refs: [ref("Gal", 4, 4)], kind: "interpretacao", fonte: "Seu briefing (complemento, 16/11/2026)" },

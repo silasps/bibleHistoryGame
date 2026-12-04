@@ -3,6 +3,7 @@
 import { motion } from "motion/react"
 import { useCallback, useEffect, useState } from "react"
 import type { GameResults, PodiumEntry } from "@/domain/projection"
+import { PONTOS_TEXTOS } from "@/content/etapas/pontos"
 import { useFx } from "@/fx/useFx"
 import { cn } from "@/lib/utils"
 
@@ -141,6 +142,8 @@ export function ResultsStage({ results }: { results: GameResults }) {
           ))}
         </div>
       )}
+      {/* Rodada 6: depois do fruto, a meta impossível (a lei). */}
+      {results.meta && <p className="text-[1.5cqw] font-semibold tabular-nums text-[#ffb98a]">{PONTOS_TEXTOS.metaCurta}</p>}
     </motion.div>
   )
 }
@@ -177,11 +180,12 @@ export function ResultsPhone({ results, onClose }: { results: GameResults; onClo
       ) : (
         <p className="text-sm text-mist">Você não pontuou neste jogo.</p>
       )}
-      {results.meOverall && (
+      {results.meOverall && results.meOverall.place > 0 && (
         <p className="text-sm text-sand">
           No placar geral: <span className="font-semibold text-parchment">{results.meOverall.place}º de {results.meOverall.players}</span> · {results.meOverall.total.toLocaleString("pt-BR")} pts
         </p>
       )}
+      {results.meta && <p className="text-sm font-semibold tabular-nums text-[#ffb98a]">{PONTOS_TEXTOS.metaCurta}</p>}
       <p className="text-xs text-mist">Toque para fechar</p>
     </motion.button>
   )

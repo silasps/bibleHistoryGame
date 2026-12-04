@@ -8,6 +8,8 @@ export const GAME_KINDS = [
   "queda",
   "vestes",
   "fora",
+  // Etapa 14: a cruz (Rodada 6), onde os pontos voltam
+  "cruz",
   // Etapas 2–11
   "arca",
   "estrelas",

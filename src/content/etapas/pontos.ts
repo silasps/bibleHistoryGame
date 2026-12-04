@@ -1,0 +1,51 @@
+import { ref } from "../refs"
+
+// A história dos PONTOS ao longo da apresentação (ideia do autor, Rodada 6):
+// - na Criação, todos ganham pontos infinitos;
+// - no fruto, todos perdem tudo, e a meta para vencer fica impossível de
+//   alcançar (a lei: por mais esforço que se faça, não se chega lá);
+// - na cruz, quem aceita recebe tudo de volta e alcança a meta.
+// As frases marcadas "autor" são dele (03/12/2026); as outras são rascunho
+// para a revisão dele.
+
+/** A meta impossível: os 10 jogos somam no máximo 10.000 pontos. */
+export const META_PONTOS = 1_000_000
+
+const fmt = (n: number) => n.toLocaleString("pt-BR")
+
+export const PONTOS_TEXTOS = {
+  /** Celular, ao terminar a Criação (autor). */
+  infinito: "Você tem pontos infinitos!",
+  /** Telão, ao terminar a Criação (o mesmo, para a sala). */
+  infinitoSala: "Vocês têm pontos infinitos!",
+  /** Celular, ao terminar o jogo do fruto (autor). */
+  perdeu: "Você perdeu todos os pontos.",
+  /** Telão, quando a sala inteira terminou o jogo do fruto. */
+  perdeuSala: "Vocês perderam todos os pontos.",
+  /** A meta, logo depois do fruto (autor). */
+  meta: `Para vencer o jogo, você precisa alcançar ${fmt(META_PONTOS)} pontos.`,
+  /** A meta, curta (selo de pontos, pódio e telão). */
+  metaCurta: `Para vencer: ${fmt(META_PONTOS)} pontos`,
+  /** Depois da cruz (rascunho). */
+  recuperou: "Você recuperou todos os pontos!",
+  /** Depois da cruz, a meta (rascunho). */
+  metaAlcancada: "Meta alcançada pela cruz",
+} as const
+
+/** O convite da cruz, no celular (autor) e o versículo (NAA conferida em 03/12/2026). */
+export const CRUZ = {
+  convite: "Você quer a salvação que Jesus conquistou por você?",
+  acao: "Toque na cruz para receber",
+  /** Telão: quantos já receberam. */
+  receberam: (n: number, total: number) => `${n} de ${total} ${n === 1 ? "recebeu" : "receberam"}`,
+  versiculo: {
+    text: "Cancelando o escrito de dívida que era contra nós e que constava de ordenanças, o qual nos era prejudicial, removeu-o inteiramente, cravando-o na cruz.",
+    ref: ref("Col", 2, 14),
+    quoteVerified: true,
+  },
+} as const
+
+/** "1.240 de 1.000.000" em porcentagem, para a barra da meta (sempre quase vazia). */
+export function metaShare(total: number): number {
+  return Math.max(0, Math.min(1, total / META_PONTOS))
+}

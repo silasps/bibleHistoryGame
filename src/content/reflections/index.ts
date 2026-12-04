@@ -10,6 +10,11 @@ export * from "./schema"
 // ║  As notas faladas (privadas) ficam em src/content/private/reflections. ║
 // ╚══════════════════════════════════════════════════════════════════════╝
 
+// Caráter e Natureza (Rodada 6): o slide fica no fim do trecho de cada semana, com a
+// linha do tempo do trecho em destaque. O atributo é o que VOCÊ identificar e disser;
+// ele entra em `cn`, por exemplo:
+//   cn: [{ tipo: "carater", nome: "Fiel", refs: [ref("Josh", 21, 45)] }]
+// Enquanto `cn` estiver vazio, o selo aparece apagado.
 const semana = (week: number): ReflectionSlotInput[] => [
   {
     id: `s${week}-carater-natureza`,

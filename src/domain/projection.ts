@@ -10,6 +10,7 @@ import type {
   VisualId,
 } from "@/content/schema"
 import { tally, type PollStatus, type TallyRow } from "./poll"
+import { META_PONTOS } from "@/content/etapas/pontos"
 import { gamePoints } from "./score"
 import { sealGameId, type CueKind, type MomentKind, type PlayResult, type SessionNarrative, type SessionState } from "./session"
 
@@ -30,7 +31,7 @@ export interface PollView {
 
 /** Cena da visão geral no telão/celular: só dados públicos do material do autor. */
 export interface OverviewView {
-  role: "abertura" | "item" | "jogo" | "beat" | "versiculo" | "pista" | "reflexao" | "conclusao"
+  role: "abertura" | "item" | "jogo" | "beat" | "versiculo" | "pista" | "reflexao" | "conclusao" | "linha" | "fechamento"
   week?: number
   etapa?: number
   itemId?: string
@@ -50,6 +51,14 @@ export interface OverviewView {
   revealedItemIds: string[]
   /** Objeto da skin em destaque (id dentro da ficha do personagem do item). */
   spotlightSkinId?: string
+  /** Linha do tempo em destaque: vazia (começo) ou inteira até hoje (fechamento). */
+  linha?: "vazia" | "final"
+  /** Pontos da linha em destaque (C&N da semana e linha final): ids de item ou `m-<momento>`. */
+  pontos?: string[]
+  /** Ênfase para jovens no slide (conteúdo público em src/content/etapas/enfases.ts). */
+  enfaseId?: string
+  /** Slide do fechamento (src/content/overview/fechamento.ts). */
+  fechamentoId?: string
 }
 
 /** Um lugar no pódio. Só o apelido (ou "Jogador N"), nunca o id. */
@@ -75,6 +84,8 @@ export interface GameResults {
   overall: PodiumEntry[]
   /** Só no celular: a colocação de quem está vendo no placar geral. */
   meOverall?: JourneyPoints
+  /** Depois do fruto: a meta impossível para vencer o jogo. */
+  meta?: number
 }
 
 /** Pontos somados de todos os jogos até aqui e a colocação no placar geral. */
@@ -82,6 +93,14 @@ export interface JourneyPoints {
   total: number
   place: number
   players: number
+  /**
+   * Ideia do autor (Rodada 6): "infinito" depois da Criação (todos ganham tudo);
+   * "zerado" depois do jogo do fruto, até o primeiro ponto da Etapa 2 (o pecado tirou tudo);
+   * "restaurado" depois que a pessoa toca na cruz (recebe tudo de volta e alcança a meta).
+   */
+  estado?: "infinito" | "zerado" | "restaurado"
+  /** Depois do fruto: a meta impossível para vencer o jogo (a lei). */
+  meta?: number
 }
 
 /** Minijogo da cena: o telão vê a soma da sala; o celular, o próprio resultado. */
@@ -103,6 +122,8 @@ export interface GameView {
   phase: "parado" | "on" | "podio"
   /** Início do jogo (relógio do painel e do telão). */
   startedAt?: number
+  /** Criação (∞ para todos) e fruto (todos perdem tudo). */
+  pontos?: "infinito" | "zera" | "restaura"
 }
 
 export interface ProjectorView {
@@ -141,6 +162,8 @@ export interface ProjectorView {
     game?: GameView
   }
   results?: GameResults
+  /** Pontos da sala na Etapa 1: ∞ depois da Criação, 0 depois do fruto (Rodada 6). */
+  journey?: "infinito" | "zerado"
 }
 
 /** Posição de uma pista no trilho da sequência (1ª, 2ª…). */
@@ -227,6 +250,10 @@ function overviewView(state: SessionState, narrative: SessionNarrative): Overvie
     depth: (scene.steps ?? []).slice(0, state.step).map((st) => st.text),
     revealedItemIds,
     spotlightSkinId: state.spotlight ?? undefined,
+    linha: o.linha,
+    pontos: o.pontos,
+    enfaseId: o.enfaseId,
+    fechamentoId: o.fechamentoId,
   }
 }
 
@@ -245,13 +272,27 @@ function top3(state: SessionState, ranked: ReturnType<typeof ranking>): PodiumEn
   })
 }
 
+/** Onde ficam, na sequência, o jogo que dá ∞ (Criação), o que zera (fruto) e o que restaura (cruz). */
+function fallMarks(narrative: SessionNarrative) {
+  const at = (p: "infinito" | "zera" | "restaura") => {
+    const i = narrative.scenes.findIndex((s) => s.game?.pontos === p)
+    return i < 0 ? undefined : { index: i, gameId: narrative.scenes[i].game!.id }
+  }
+  return { inf: at("infinito"), zera: at("zera"), cruz: at("restaura") }
+}
+
 /**
  * Placar geral: cada pessoa soma os pontos de todos os jogos da sequência
  * (os da Etapa 1 viram a proporção de 1000). Empate: quem entrou primeiro.
+ * Rodada 6: o que se ganhou até o jogo do fruto se perde nele; a soma recomeça depois.
  */
 export function journeyRanking(state: SessionState, narrative: SessionNarrative) {
   const games = new Map<string, number>()
-  for (const sc of narrative.scenes) if (sc.game && sc.game.max > 0) games.set(sc.game.id, sc.game.max)
+  const from = fallMarks(narrative).zera?.index ?? -1
+  narrative.scenes.forEach((sc, i) => {
+    // A cruz não soma pontos por desempenho: ela restaura (veja journeyPointsFor).
+    if (i > from && sc.game && sc.game.max > 0 && sc.game.pontos !== "restaura") games.set(sc.game.id, sc.game.max)
+  })
   const totals = new Map<string, number>()
   for (const [gid, max] of games)
     for (const [pid, r] of Object.entries(state.plays?.[gid] ?? {})) if (state.participants[pid]) totals.set(pid, (totals.get(pid) ?? 0) + gamePoints(r.value, max))
@@ -266,11 +307,48 @@ function journeyOf(ranked: ReturnType<typeof journeyRanking>, pid: string): Jour
   return r ? { total: r.total, place: r.place, players: ranked.length } : undefined
 }
 
+/**
+ * Pontos da pessoa, com o ∞ e o 0 da Etapa 1: ∞ quando termina a Criação (ou a
+ * sala passa dela); 0 quando termina o jogo do fruto (ou a sala passa dele),
+ * até a pessoa marcar o primeiro ponto depois disso.
+ */
+function journeyPointsFor(state: SessionState, narrative: SessionNarrative, pid: string): JourneyPoints | undefined {
+  const ranked = journeyRanking(state, narrative)
+  const mine = journeyOf(ranked, pid)
+  const { inf, zera, cruz } = fallMarks(narrative)
+  const players = Object.keys(state.participants).length
+  const tapped = (m?: { index: number; gameId: string }) => !!m && !!state.plays?.[m.gameId]?.[pid]?.done
+  const done = (m?: { index: number; gameId: string }) => !!m && (state.index > m.index || tapped(m))
+  // Na cruz, só quem toca recebe: tudo de volta (∞) e a meta alcançada.
+  if (tapped(cruz)) return { total: mine?.total ?? 0, place: mine?.place ?? 0, players, estado: "restaurado", meta: META_PONTOS }
+  if (mine) return done(zera) ? { ...mine, meta: META_PONTOS } : mine
+  if (done(zera)) return { total: 0, place: 0, players, estado: "zerado", meta: META_PONTOS }
+  if (done(inf)) return { total: 0, place: 0, players, estado: "infinito" }
+  return undefined
+}
+
+/** Pontos da sala no telão durante a Etapa 1: ∞ depois da Criação; 0 depois do fruto, até o fim da etapa. */
+function roomJourney(state: SessionState, narrative: SessionNarrative): ProjectorView["journey"] {
+  const { inf, zera } = fallMarks(narrative)
+  const scene = narrative.scenes[state.index]
+  if (!inf || !zera || !scene) return undefined
+  if (state.index > inf.index && state.index < zera.index) return "infinito"
+  if (state.index === zera.index) {
+    // O telão zera quando todos na sala chegaram ao fruto.
+    const pids = Object.keys(state.participants)
+    return pids.length > 0 && pids.every((pid) => state.plays?.[zera.gameId]?.[pid]?.done) ? "zerado" : "infinito"
+  }
+  if (state.index > zera.index && scene.overview?.etapa === narrative.scenes[zera.index].overview?.etapa) return "zerado"
+  return undefined
+}
+
 /** Pódio do jogo do slide atual: aparece quando o apresentador aperta Próximo e fica até ele avançar. */
 function resultsView(state: SessionState, narrative: SessionNarrative, participantId?: string | null): GameResults | undefined {
   const live = state.gameLive
   const scene = narrative.scenes[state.index]
   if (live?.phase !== "podio" || !scene?.game || scene.game.id !== live.id) return undefined
+  // A cruz não tem pódio: ela não é disputa.
+  if (scene.game.pontos === "restaura") return undefined
   const ranked = ranking(state, live.id)
   const mine = participantId ? ranked.find((r) => r.pid === participantId) : undefined
   const at = live.podiumAt ?? live.startedAt
@@ -287,7 +365,8 @@ function resultsView(state: SessionState, narrative: SessionNarrative, participa
       const p = state.participants[pid]
       return { place, name: p.nickname || `Jogador ${p.order + 1}`, value: total, done: true }
     }),
-    meOverall: participantId ? journeyOf(overall, participantId) : undefined,
+    meOverall: participantId ? journeyPointsFor(state, narrative, participantId) : undefined,
+    meta: (fallMarks(narrative).zera?.index ?? Infinity) < state.index ? META_PONTOS : undefined,
   }
 }
 
@@ -304,11 +383,12 @@ function gameView(state: SessionState, narrative: SessionNarrative, participantI
     total: results.reduce((n, [, r]) => n + r.value, 0),
     done: results.filter(([, r]) => r.done).length,
     mine: participantId ? state.plays?.[game.id]?.[participantId] : undefined,
-    top: withTop && game.max > 0 ? top3(state, ranking(state, game.id)) : undefined,
+    top: withTop && game.max > 0 && game.pontos !== "restaura" ? top3(state, ranking(state, game.id)) : undefined,
     startable: game.startable ?? false,
     // Jogos da Etapa 1 (sem "Jogar agora") estão sempre rodando até o pódio.
     phase: live ? live.phase : game.startable ? "parado" : "on",
     startedAt: live?.startedAt,
+    pontos: game.pontos,
   }
 }
 
@@ -383,6 +463,7 @@ export function toProjectorView(
       game: gameView(state, narrative, null, true),
     },
     results: resultsView(state, narrative),
+    journey: roomJourney(state, narrative),
   }
 }
 
@@ -452,7 +533,7 @@ export function toAudienceView(
     paused: state.paused,
     moment: state.moment ? { ...state.moment, myOrder: participant?.order ?? 0, total } : null,
     me: participant
-      ? { id: participant.id, nickname: participant.nickname, lit: !!state.lights[participant.id], points: journeyOf(journeyRanking(state, narrative), participant.id) }
+      ? { id: participant.id, nickname: participant.nickname, lit: !!state.lights[participant.id], points: journeyPointsFor(state, narrative, participant.id) }
       : null,
     scene: scene
       ? {

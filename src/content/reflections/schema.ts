@@ -1,4 +1,16 @@
 import { z } from "zod"
+import { BibleRef } from "../schema"
+
+/**
+ * Caráter e/ou natureza de Deus que o AUTOR identificou no trecho (Rodada 6).
+ * Só ele escolhe o atributo; o app nunca sugere. Aparece como selo no telão.
+ */
+export const CnAtributo = z.object({
+  tipo: z.enum(["carater", "natureza"]),
+  nome: z.string().min(1).max(40),
+  refs: z.array(BibleRef).default([]),
+})
+export type CnAtributo = z.infer<typeof CnAtributo>
 
 // Espaços de pausa para o AUTOR escrever (perguntas, Caráter e Natureza de
 // Deus, revelação pessoal, aplicação). O app só cria os espaços: o conteúdo é
@@ -20,10 +32,12 @@ export const ReflectionSlot = z.object({
   textoSolo: z.array(z.string().min(1)).default([]),
   /** Conexão com a vida. */
   aplicacao: z.string().optional(),
+  /** Só nos espaços de Caráter e Natureza: o atributo que o autor disser (até 2). */
+  cn: z.array(CnAtributo).max(2).default([]),
 })
 export type ReflectionSlot = z.infer<typeof ReflectionSlot>
 export type ReflectionSlotInput = z.input<typeof ReflectionSlot>
 
 export function isFilled(slot: ReflectionSlot): boolean {
-  return !!(slot.pergunta?.trim() || slot.textoSolo.length || slot.aplicacao?.trim())
+  return !!(slot.pergunta?.trim() || slot.textoSolo.length || slot.aplicacao?.trim() || slot.cn.length)
 }

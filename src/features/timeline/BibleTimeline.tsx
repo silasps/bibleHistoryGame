@@ -5,10 +5,10 @@ import { motion } from "motion/react"
 import { useMemo } from "react"
 import { ITEM_COLORS, ItemArt } from "@/components/art/ItemArt"
 import { etapas, getEtapa } from "@/content/etapas"
-import { formatSpan, formatYear, getWeek } from "@/content/overview"
+import { formatSpan, formatYear, getWeek, type TimelineItem } from "@/content/overview"
 import { useFx } from "@/fx/useFx"
 import { cn } from "@/lib/utils"
-import { layoutEtapa, layoutWeek, type TimelineCard } from "./layout"
+import { layoutEtapa, layoutPoints, layoutWeek, type TimelineCard } from "./layout"
 
 // Linha do tempo de uma semana ou de uma etapa, no estilo das linhas do tempo do autor:
 // eixo com anos, cartões com ilustração, rótulo e data na cor do item,
@@ -21,6 +21,10 @@ interface Props {
   /** Trecho da linha do tempo: uma etapa (apresentação) ou uma semana (jogo). */
   week?: number
   etapa?: number
+  /** Lista de pontos (a linha da semana em destaque, no C&N). Tem prioridade sobre `etapa` e `week`. */
+  items?: TimelineItem[]
+  /** Título no lugar do nome da etapa ou da semana. */
+  title?: string
   variant?: "stage" | "trail"
   /** Item em destaque (brilha; os demais esmaecem). */
   focusId?: string
@@ -35,10 +39,13 @@ interface Props {
   className?: string
 }
 
-export function BibleTimeline({ week, etapa, variant = "stage", focusId, revealed, spotlightId, visited, onSelect, showTitle = true, className }: Props) {
+export function BibleTimeline({ week, etapa, items, title: titleProp, variant = "stage", focusId, revealed, spotlightId, visited, onSelect, showTitle = true, className }: Props) {
   const base = variant === "trail" ? 12 : 11
-  const layout = useMemo(() => (etapa !== undefined ? layoutEtapa(etapa, base) : layoutWeek(week ?? 1, base)), [etapa, week, base])
-  const title = etapa !== undefined ? getEtapa(etapa)?.title : getWeek(week ?? 1)?.title
+  const layout = useMemo(
+    () => (items ? layoutPoints(items, base) : etapa !== undefined ? layoutEtapa(etapa, base) : layoutWeek(week ?? 1, base)),
+    [items, etapa, week, base],
+  )
+  const title = titleProp ?? (etapa !== undefined ? getEtapa(etapa)?.title : getWeek(week ?? 1)?.title)
   const fx = useFx()
   const W = layout.cardWidth
 

@@ -141,20 +141,45 @@ describe("placar geral da apresentação", () => {
   const play = (s: SessionState, pid: string, gameId: string, value: number, done: boolean, now: number) =>
     reduceAudience(s, { type: "play", participantId: pid, gameId, value, done }, { now, narrative: { scenes } }).state
 
-  it("soma os pontos de todos os jogos (Etapa 1 em proporção de 1000) e mostra no pódio e no celular", () => {
+  it("Rodada 6: ∞ ao terminar a Criação, 0 ao terminar o fruto; a soma recomeça nos jogos da Etapa 2", () => {
     let s = roomAt("item-criacao")
     s = play(s, "p1", "criacao", 3, false, 2000)
     s = play(s, "p2", "criacao", 8, true, 3000)
+    // Quem terminou a Criação já tem ∞; quem ainda raspa, ainda não.
+    expect(toAudienceView(s, { scenes }, getEvidence, "p2", {}).me?.points).toEqual({ total: 0, place: 0, players: 2, estado: "infinito" })
+    expect(toAudienceView(s, { scenes }, getEvidence, "p1", {}).me?.points).toBeUndefined()
+    // A sala passa da Criação: todos com ∞, e o telão mostra ∞.
+    s = reduceHost(s, { type: "goto", index: at("item-adao-eva") }, ctx).state
+    expect(toAudienceView(s, { scenes }, getEvidence, "p1", {}).me?.points?.estado).toBe("infinito")
+    expect(toProjectorView(s, { scenes }, getEvidence).journey).toBe("infinito")
+    // O jogo do fruto: quem termina perde tudo; o telão zera quando todos terminam.
+    s = reduceHost(s, { type: "goto", index: at("jogo-arvore") }, ctx).state
+    s = play(s, "p1", "arvore", 4, true, 3500)
+    expect(toAudienceView(s, { scenes }, getEvidence, "p1", {}).me?.points).toEqual({ total: 0, place: 0, players: 2, estado: "zerado", meta: 1_000_000 })
+    expect(toAudienceView(s, { scenes }, getEvidence, "p2", {}).me?.points?.estado).toBe("infinito")
+    expect(toProjectorView(s, { scenes }, getEvidence).journey).toBe("infinito")
+    s = play(s, "p2", "arvore", 6, true, 3600)
+    expect(toProjectorView(s, { scenes }, getEvidence).journey).toBe("zerado")
+    // Os pontos da Etapa 1 não contam: a soma recomeça na arca.
     s = reduceHost(s, { type: "goto", index: at("item-noe") }, ctx).state
+    expect(toProjectorView(s, { scenes }, getEvidence).journey).toBeUndefined()
+    expect(toAudienceView(s, { scenes }, getEvidence, "p2", {}).me?.points?.estado).toBe("zerado")
     s = reduceHost(s, { type: "game_start" }, { now: 4000, narrative: { scenes } }).state
     s = play(s, "p1", "arca", 900, false, 5000)
     s = reduceHost(s, { type: "podium" }, { now: 9000, narrative: { scenes } }).state
     const results = toProjectorView(s, { scenes }, getEvidence).results
-    expect(results?.overall.map((e) => [e.place, e.name, e.value])).toEqual([
-      [1, "Jogador 1", 1275],
-      [2, "Jogador 2", 1000],
-    ])
-    expect(toAudienceView(s, { scenes }, getEvidence, "p2", {}).results?.meOverall).toEqual({ total: 1000, place: 2, players: 2 })
-    expect(toAudienceView(s, { scenes }, getEvidence, "p1", {}).me?.points).toEqual({ total: 1275, place: 1, players: 2 })
+    expect(results?.overall.map((e) => [e.place, e.name, e.value])).toEqual([[1, "Jogador 1", 900]])
+    // Depois do fruto, a meta impossível (a lei) aparece no pódio e no celular.
+    expect(results?.meta).toBe(1_000_000)
+    expect(toAudienceView(s, { scenes }, getEvidence, "p1", {}).me?.points).toEqual({ total: 900, place: 1, players: 1, meta: 1_000_000 })
+    // Na cruz, quem toca recebe tudo de volta e alcança a meta; quem não tocou continua com os seus pontos e a meta.
+    s = reduceHost(s, { type: "goto", index: at("item-morte-ressurreicao") }, ctx).state
+    expect(toProjectorView(s, { scenes }, getEvidence).scene?.game).toMatchObject({ kind: "cruz", top: undefined })
+    s = play(s, "p2", "cruz", 1, true, 20_000)
+    expect(toAudienceView(s, { scenes }, getEvidence, "p2", {}).me?.points).toMatchObject({ estado: "restaurado" })
+    expect(toAudienceView(s, { scenes }, getEvidence, "p1", {}).me?.points).toEqual({ total: 900, place: 1, players: 1, meta: 1_000_000 })
+    // A cruz não vale pontos no placar e não tem pódio.
+    s = reduceHost(s, { type: "podium" }, { now: 21_000, narrative: { scenes } }).state
+    expect(toProjectorView(s, { scenes }, getEvidence).results).toBeUndefined()
   })
 })

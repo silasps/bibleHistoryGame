@@ -1,12 +1,33 @@
 # O que falta você fazer
 
-Lista para lembrar, atualizada em 23 de novembro de 2026. O estado ao vivo de cada item fica na **Área de preparação** (`/presenter/prep`), na folha de notas.
+Lista para lembrar, atualizada em 3 de dezembro de 2026. O estado ao vivo de cada item fica na **Área de preparação** (`/presenter/prep`), na folha de notas.
+
+## Rodada 6: “Como vai ser o meu futuro?” (3/12/2026)
+
+Entrou no app: 20 ênfases para jovens nos slides da história, a linha do tempo em destaque (vazia no começo, a do trecho no C&N de cada semana e a linha inteira até “Hoje · 2026” no fim), o fechamento (Ap 22:20, 1Jo 2:16–17, Ef 1:10 e 2:10), os jogos como parada de uns 20 s e os pontos ∞ e 0 da Etapa 1. Os slides de revelação pessoal saíram: a revelação pessoal fica junto do C&N, no fim de cada semana (25 s). Os pontos contam a história: ∞ na Criação, 0 no fruto com a meta impossível de 1.000.000 pontos (a lei) e, na cruz, quem toca recupera tudo. O roteiro fica em cerca de **41 min** sem jogos ao vivo e **44 min** com os 10 jogos (folga pequena).
+
+- [ ] **Atributo de C&N de cada semana (11):** você identifica o caráter e/ou a natureza de Deus de cada trecho e me diz; entra em `cn` no espaço `sN-carater-natureza`. Até lá, o selo aparece apagado e o painel avisa.
+- [ ] **Revisar os rascunhos da Rodada 6** na Área de preparação (cada cena mostra o texto, a referência e a fonte): os passos das 20 ênfases, os 3 momentos novos de Jesus, as 3 frases da linha final e os 3 slides do fechamento. As citações do fechamento foram conferidas na NAA.
+- [ ] **Etiqueta do tema:** confirmar “Como vai ser o meu futuro?” e dizer se ela entra também na sua abertura.
+- [x] **Revelação pessoal:** fica junto do C&N de cada semana (3/12/2026).
+- [x] **1Jo 2:15** entrou no slide da responsabilidade (3/12/2026).
+- [ ] **Textos dos pontos e da cruz** (`src/content/etapas/pontos.ts`): os seus (“Você tem pontos infinitos!”, “Você perdeu todos os pontos.”, “Para vencer o jogo, você precisa alcançar 1.000.000 pontos.”, “Você quer a salvação que Jesus conquistou por você?”, “Toque na cruz para receber”) e os rascunhos para aprovar: “Vocês têm pontos infinitos!” e “Vocês perderam todos os pontos.” (telão), “Você recuperou todos os pontos!” e “Meta alcançada pela cruz” (depois da cruz). Cl 2:14 conferido na NAA.
+- [ ] **Aviso da cruz:** na cena da cruz, o aviso geral diz “Olhe o seu celular · Hora do jogo”. Quer outra palavra ali (por exemplo, “Hora de receber”)?
+- [ ] **Quem não toca na cruz** continua com os pontos e a meta (só recebe quem aceita). Confirma?
+- [ ] **Jo 6:9:** a NAA diz “um menino”, por isso o slide se chama “O menino dos cinco pães”.
+- [ ] **Imagens novas:** `public/art/items/nao-se-preocupem.webp`, `cinco-paes.webp` e `jovem-rico.webp`. Até chegarem, os três usam o ícone do Ministério de Jesus.
+- [ ] **Jogo do altar:** para caber em 15 s, tocar numa pedra já a coloca, e cada toque derrama as quatro talhas. Mudaram duas instruções, que aparecem no celular durante o jogo (arquivo `src/content/etapas/jogos.ts`, jogo “altar”):
+  - antes “Arraste as doze pedras para reconstruir o altar”, agora “Toque nas doze pedras para reconstruir o altar”;
+  - antes “Derrame a água: quatro talhas, três vezes”, agora “Toque três vezes: quatro talhas de água em cada vez”.
+- [x] **Imagens de 2/12** (27 instaladas em 3/12/2026, com créditos): Samuel, Saul, Davi ungido, Reinado de Davi, Aliança Davídica, Salomão, Templo, Roboão, Divisão do Reino, Jeroboão, Arã, Acabe, Elias, Eliseu, Assíria, Queda de Samaria, os fundos do Carmelo e do Vale de Elá, a funda e o fogo (relíquias), e as peças do altar, Golias e Jericó caída.
+- [ ] **Conferir 3 imagens:** “Exílio Sob o Fogo da Cidade Antiga” foi para a **Queda de Samaria** (pela ordem em que você gerou); o Golias está de frente, e o prompt pedia visto de cima; “Profeta em Trajes Bíblicos Dramáticos” foi para **Eliseu**. Sobraram 4 versões repetidas (uma funda, um bezerro, um Davi e um Samuel).
+- [ ] **Ensaiar com os jogos de 15 s** e dizer se algum ficou curto demais.
 
 ## Para a nota (folha de notas do Manual, p. 14 e 18)
 
 - [ ] **Introdução** (3 pontos): precisa mencionar a finalidade de mostrar o PRD. Espaço `abertura` em `src/content/reflections/index.ts`; as notas faladas vão em `src/content/private/reflections.ts`.
 - [ ] **Conclusão** (2 pontos): espaço `conclusao`.
-- [ ] **Caráter e Natureza de Deus**, semanas 1 a 7 (10 pontos, ao longo da apresentação): espaços `s1-carater-natureza` a `s7-carater-natureza`. Material que você já tem na Task 3:
+- [ ] **Caráter e Natureza de Deus**, semanas 1 a 7 (10 pontos, ao longo da apresentação): espaços `s1-carater-natureza` a `s7-carater-natureza`. Rodada 6: o atributo é o que você identificar no trecho e me disser (não precisa ser o da Task 3). Para consulta, o que está na sua Task 3:
   - Semana 1: Criativo; Dá vida (Gn 2:7)
   - Semana 2: Sério (Lv 10:3); Santo (Lv 19:2)
   - Semana 3: Fiel mesmo quando não somos (Jz 2:1–2); Inclui na sua herança todo o que nele crê (Js 2:9–14)

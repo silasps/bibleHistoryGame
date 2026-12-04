@@ -33,6 +33,8 @@ import { getEvidence, sequenceScenes } from "@/content"
 import { getCharacter } from "@/content/characters"
 import { getEtapa } from "@/content/etapas"
 import { getItem, getWeek } from "@/content/overview"
+import { enfaseSeconds, getEnfase } from "@/content/etapas/enfases"
+import { getSlot } from "@/content/reflections"
 import { formatRef } from "@/content/refs"
 import { ConfirmDialog } from "@/components/app/ConfirmDialog"
 import { ExitLink } from "@/components/app/ExitLink"
@@ -113,6 +115,9 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete }
   const counts = poll ? tally(pollState?.votes ?? {}, poll) : null
   const participants = state ? Object.keys(state.participants).length : 0
   const itemCharacter = scene?.overview?.itemId ? getCharacter(getItem(scene.overview.itemId)?.characterId ?? "") : undefined
+  // Rodada 6: ênfase para jovens (mais tempo; a sua revelação pessoal da semana cabe aqui) e C&N sem o seu atributo.
+  const enfase = scene?.overview?.enfaseId ? getEnfase(scene.overview.enfaseId) : undefined
+  const cnSlot = scene?.overview?.role === "reflexao" && scene.overview.pontos && scene.overview.slotId ? getSlot(scene.overview.slotId) : undefined
   const verse = useMemo(() => {
     const o = scene?.overview
     if (o?.role !== "versiculo" || !o.week) return null
@@ -283,6 +288,20 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete }
                   </p>
                   <h1 className="mt-1 font-display text-3xl">{scene.title}</h1>
                   {next && <p className="mt-1 text-sm text-mist">A seguir: {next.title}</p>}
+                  {enfase && (
+                    <p className="mt-2 inline-flex flex-wrap items-center gap-x-2 rounded-xl border border-gold/50 bg-gold/10 px-3 py-1.5 text-sm text-sand">
+                      <span className="font-semibold text-gold-bright">✦ Ênfase · {enfaseSeconds(enfase)} s</span>
+                      {enfase.passos.length > 0 && <span>{enfase.passos.length} passos no Aprofundar</span>}
+                    </p>
+                  )}
+                  {cnSlot && (
+                    <p className="mt-2 rounded-xl border border-gold/50 bg-gold/10 px-3 py-1.5 text-sm text-sand">
+                      <span className="font-semibold text-gold-bright">Caráter e Natureza · 25 s</span> · junto, a sua revelação pessoal da semana {scene.overview?.week}
+                    </p>
+                  )}
+                  {cnSlot && cnSlot.cn.length === 0 && (
+                    <p className="mt-2 rounded-xl border border-ember/60 bg-ember/15 px-3 py-1.5 text-sm text-[#f6c3ad]">Falta o atributo desta semana: diga qual caráter ou natureza de Deus entra aqui.</p>
+                  )}
                 </div>
                 <div className="flex gap-2">
                   <Button

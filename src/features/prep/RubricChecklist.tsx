@@ -56,7 +56,7 @@ export function RubricChecklist() {
       stories: has && etapas.length > 0,
       verse: !!w.memoryVerseText?.length,
       prd: (getWeekConnection(w.week)?.blocks.length ?? 0) > 0,
-      character: written(slot(`s${w.week}-carater-natureza`)),
+      character: written(slot(`s${w.week}-carater-natureza`)) || (slot(`s${w.week}-carater-natureza`)?.cn.length ?? 0) > 0,
       personal: written(slot(`s${w.week}-revelacao-pessoal`)),
       task: tasks[String(w.week)]?.carater,
     }
@@ -72,14 +72,18 @@ export function RubricChecklist() {
       status: withMaterial.every((r) => r.stories && r.verse && r.prd) ? "ok" : "falta",
       note: `Semanas com material: ${withMaterial.map((r) => r.week.week).join(", ")}. As semanas 7 a 11 aguardam material.`,
     },
-    { ...RUBRIC.personal, status: personalDone > 0 ? "ok" : "falta", note: `${personalDone} de ${withMaterial.length} espaços de revelação pessoal preenchidos.` },
+    {
+      ...RUBRIC.personal,
+      status: personalDone > 0 ? "ok" : "lembrete",
+      note: `Rodada 6: a revelação pessoal fica junto do C&N, no fim de cada semana (o slide de C&N tem 25 s). ${personalDone} de ${withMaterial.length} espaços com notas suas.`,
+    },
     { ...RUBRIC.character, status: characterDone === withMaterial.length ? "ok" : "falta", note: `${characterDone} de ${withMaterial.length} espaços de C&N preenchidos.` },
     { ...RUBRIC.conclusion, status: written(slot("conclusao")) ? "ok" : "falta", note: written(slot("conclusao")) ? "Espaço da conclusão preenchido." : "Falta o seu texto no espaço “conclusão”." },
     { ...RUBRIC.timeline, status: "ok", note: "A faixa da linha do tempo fica visível em todas as etapas." },
     {
       ...RUBRIC.time,
       status: minutes <= referenceSoFar ? "ok" : "falta",
-      note: `Estimativa atual: ${minutes} min só com as semanas 1–${lastWeek}, sem contar os jogos (cada jogo ao vivo soma uns 75 s; marque abaixo)${optionalMinutes ? `, mais ${optionalMinutes} min de cenas opcionais` : ""}. Pela referência do Manual, até a semana ${lastWeek} são ${referenceSoFar} min, e a apresentação inteira (11 semanas) tem no máximo ${PRESENTATION_MAX_MINUTES} min.`,
+      note: `Estimativa atual: ${minutes} min só com as semanas 1–${lastWeek}, sem contar os jogos (cada jogo ao vivo é uma parada de uns 20 s; marque abaixo)${optionalMinutes ? `, mais ${optionalMinutes} min de cenas opcionais` : ""}. Pela referência do Manual, até a semana ${lastWeek} são ${referenceSoFar} min, e a apresentação inteira (11 semanas) tem no máximo ${PRESENTATION_MAX_MINUTES} min.`,
     },
     { ...RUBRIC.guests, status: "lembrete", note: "Convide com antecedência." },
   ]

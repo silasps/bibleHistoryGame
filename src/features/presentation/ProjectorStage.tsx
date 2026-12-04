@@ -2,7 +2,8 @@
 
 import { Pause } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
-import { useEffect, useMemo, useRef } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { PONTOS_TEXTOS } from "@/content/etapas/pontos"
 import type { ProjectorView } from "@/domain/projection"
 import { stagePhoneAction } from "@/domain/phone-action"
 import { SplitReveal } from "@/fx/SplitReveal"
@@ -30,6 +31,49 @@ interface Props {
   audible?: boolean
   /** Identifica o palco na página (a miniatura do próximo slide usa "proximo"). */
   surface?: string
+}
+
+/** Papéis da visão geral que o OverviewStage desenha (os outros usam o fundo genérico). */
+const OVERVIEW_ROLES = ["abertura", "item", "jogo", "beat", "versiculo", "reflexao", "conclusao", "linha", "fechamento"]
+
+/**
+ * Pontos da sala na Etapa 1 (ideia do autor): ∞ depois da Criação; 0 depois do
+ * fruto, com a meta impossível. A frase aparece por alguns segundos e o selo fica.
+ */
+function RoomJourney({ estado }: { estado: "infinito" | "zerado" }) {
+  const fx = useFx()
+  const zero = estado === "zerado"
+  const [frase, setFrase] = useState(true)
+  useEffect(() => {
+    const t = setTimeout(() => setFrase(false), 8000)
+    return () => clearTimeout(t)
+  }, [])
+  return (
+    <motion.div
+      className={cn(
+        "absolute right-[3cqw] top-[5.4cqh] z-10 max-w-[30cqw] rounded-[1.4cqw] border px-[1.6cqw] py-[0.6cqh] text-right backdrop-blur",
+        zero ? "border-white/20 bg-night/85 text-mist" : "border-gold/60 bg-gold/15 text-gold-bright shadow-[0_0_3cqw_rgba(216,169,72,0.35)]",
+      )}
+      initial={fx.motion ? (zero ? { opacity: 0, scale: 1.4, filter: "blur(6px)" } : { opacity: 0, scale: 0.6 }) : false}
+      animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+      exit={{ opacity: 0, scale: zero ? 0.8 : 1.6, filter: "blur(8px)" }}
+      transition={{ duration: fx.motion ? 0.9 : 0 }}
+      aria-label={zero ? "Pontos: zero" : "Pontos: infinito"}
+    >
+      <p className="flex items-baseline justify-end gap-[0.6cqw]">
+        <span className={cn("leading-none tabular-nums", zero ? "font-sans text-[3cqw] font-semibold" : "font-display text-[3.4cqw]")}>{zero ? "0" : "∞"}</span>
+        <span className="text-[1.3cqw] uppercase tracking-[0.2em]">pontos</span>
+      </p>
+      <AnimatePresence initial={false}>
+        {frase && (
+          <motion.p key="frase" className="font-display text-[1.9cqw] leading-tight text-parchment" exit={{ opacity: 0, height: 0 }}>
+            {zero ? PONTOS_TEXTOS.perdeuSala : PONTOS_TEXTOS.infinitoSala}
+          </motion.p>
+        )}
+      </AnimatePresence>
+      {zero && <p className="text-[1.4cqw] font-semibold tabular-nums text-[#ffb98a]">{PONTOS_TEXTOS.metaCurta}</p>}
+    </motion.div>
+  )
 }
 
 /**
@@ -89,11 +133,11 @@ export function ProjectorStage({ view, joinUrl, className, preview = false, audi
         </div>
       )}
 
-      {view?.status === "running" && scene?.overview && ["abertura", "item", "jogo", "beat", "versiculo", "reflexao", "conclusao"].includes(scene.overview.role) && (
+      {view?.status === "running" && scene?.overview && OVERVIEW_ROLES.includes(scene.overview.role) && (
         <OverviewStage overview={scene.overview} game={scene.game} hideVerse={preview} />
       )}
 
-      {view?.status === "running" && scene && !(scene.overview && ["abertura", "item", "jogo", "beat", "versiculo", "reflexao", "conclusao"].includes(scene.overview.role)) && (
+      {view?.status === "running" && scene && !(scene.overview && OVERVIEW_ROLES.includes(scene.overview.role)) && (
         <>
           <StageBackground scene={scene} visual={visual} className="absolute inset-0" />
           {view.lightsCount > 0 && <LightsSky count={view.lightsCount} className="absolute inset-x-0 top-0 h-2/3" />}
@@ -158,6 +202,8 @@ export function ProjectorStage({ view, joinUrl, className, preview = false, audi
 
       {view?.status === "running" && !scene?.game?.startable && scene?.game?.phase === "on" && scene.game.top && scene.game.top.length > 0 && <LivePodium entries={scene.game.top} max={scene.game.max} />}
       {view?.status === "running" && scene?.game?.startable && scene.game.phase === "on" && <LiveGameCard game={scene.game} />}
+      {/* Rodada 6: os pontos da sala na Etapa 1. ∞ depois da Criação; 0 depois do fruto. */}
+      <AnimatePresence>{view?.status === "running" && view.journey && <RoomJourney key={view.journey} estado={view.journey} />}</AnimatePresence>
 
       <AnimatePresence>
         {counting && <Counting key="contando" size="stage" />}

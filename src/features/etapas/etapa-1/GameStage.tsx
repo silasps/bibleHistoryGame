@@ -6,7 +6,9 @@ import { CREATION, FORBIDDEN_FRUIT, GARDEN_TARGETS } from "@/content/etapas/etap
 import { formatRef } from "@/content/refs"
 import type { GameView } from "@/domain/projection"
 import { useFx } from "@/fx/useFx"
+import { CRUZ, PONTOS_TEXTOS } from "@/content/etapas/pontos"
 import { AfterFallStage } from "./AfterFall"
+import { CrossMark } from "./PhoneGame"
 import { Backdrop, Fruit, Serpent } from "./art"
 import { GardenWalk } from "./GardenWalk"
 
@@ -28,6 +30,8 @@ export function GameStage({ game, line }: { game: GameView; line?: string }) {
     case "vestes":
     case "fora":
       return <AfterFallStage kind={game.kind} line={line} />
+    case "cruz":
+      return <CrossStage game={game} line={line} />
     // Os jogos das etapas 2–11 rodam por cima do slide do tópico (LiveGameCard).
     default:
       return null
@@ -80,6 +84,20 @@ function CreationGallery({ game, line }: { game: GameView; line?: string }) {
       <p className="absolute right-[4cqw] top-[3.6cqh] text-[1.5cqw] tabular-nums text-sand">
         {game.players > 0 ? `${game.players} ${game.players === 1 ? "pessoa criando" : "pessoas criando"}` : ""}
       </p>
+      {/* Rodada 6 (ideia do autor): terminada a Criação, todos ganham ∞ pontos. */}
+      {game.pontos === "infinito" && revealed >= game.max && (
+        <motion.p
+          className="absolute left-1/2 top-[1.6cqh] flex -translate-x-1/2 items-baseline gap-[0.8cqw] rounded-full border border-gold/60 bg-gold/15 px-[2cqw] py-[0.4cqh] text-gold-bright shadow-[0_0_4cqw_rgba(216,169,72,0.45)]"
+          initial={fx.motion ? { opacity: 0, scale: 0.5 } : false}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ type: "spring", stiffness: 200, damping: 12 }}
+          aria-label="Pontos: infinito"
+        >
+          <span className="font-display text-[4cqw] leading-none">∞</span>
+          <span className="text-[1.4cqw] uppercase tracking-[0.2em]">pontos</span>
+          <span className="ml-[0.6cqw] font-display text-[2cqw] normal-case tracking-normal text-parchment">{PONTOS_TEXTOS.infinitoSala}</span>
+        </motion.p>
+      )}
       {line && <StageLine line={line} />}
     </div>
   )
@@ -124,6 +142,45 @@ function TreeStage({ game }: { game: GameView }) {
         <p className="text-[2.2cqw] tabular-nums text-[#ffb98a]">
           {game.players > 0 ? `${game.done} de ${game.players} chegaram ao fruto` : FORBIDDEN_FRUIT.label} · {formatRef(FORBIDDEN_FRUIT.ref, "long")}
         </p>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * A cruz no telão (Rodada 6): a frase do resumo do autor, a cruz e quantos já
+ * receberam pelo celular. Quando alguém recebe, aparece Cl 2:14 (NAA conferida).
+ */
+function CrossStage({ game, line }: { game: GameView; line?: string }) {
+  const fx = useFx()
+  const [shown, setShown] = useState(false)
+  // Sem ninguém na sala (ensaio), o versículo aparece sozinho depois de alguns segundos.
+  useEffect(() => {
+    if (game.players > 0) return
+    const t = setTimeout(() => setShown(true), fx.motion ? 6000 : 0)
+    return () => clearTimeout(t)
+  }, [game.players, fx.motion])
+  const verse = shown || game.done > 0
+  return (
+    <div className="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_42%,#2a2010,#05070d)]">
+      {/* A frase fica abaixo do aviso "Olhe o seu celular", que aparece no alto do telão. */}
+      {line && <p className="absolute inset-x-[12cqw] top-[15cqh] text-center font-display text-[2.2cqw] leading-snug text-parchment/90 [text-wrap:balance]">{line}</p>}
+      <motion.div
+        className="absolute left-1/2 top-[45%] -translate-x-1/2 -translate-y-1/2"
+        animate={fx.motion ? { scale: [1, 1.03, 1] } : undefined}
+        transition={{ duration: 3, repeat: Infinity }}
+      >
+        <CrossMark className="h-[28cqh] w-auto" lit={verse} />
+      </motion.div>
+      <div className="absolute inset-x-[8cqw] bottom-[5cqh] space-y-[1cqh] text-center">
+        <p className="font-display text-[2.4cqw] text-gold-bright">{CRUZ.convite}</p>
+        {game.players > 0 && <p className="text-[1.7cqw] tabular-nums text-sand">{CRUZ.receberam(game.done, game.players)}</p>}
+        {verse && (
+          <motion.figure initial={fx.motion ? { opacity: 0, y: 10 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
+            <blockquote className="mx-auto max-w-[76cqw] font-display text-[2.1cqw] leading-snug text-parchment">“{CRUZ.versiculo.text}”</blockquote>
+            <figcaption className="mt-[0.4cqh] text-[1.5cqw] text-sand">{formatRef(CRUZ.versiculo.ref, "long")} (NAA)</figcaption>
+          </motion.figure>
+        )}
       </div>
     </div>
   )

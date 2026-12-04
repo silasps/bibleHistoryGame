@@ -14,5 +14,5 @@ export function clearedFraction(alpha: ArrayLike<number>, width: number, height:
   return total ? clear / total : 0
 }
 
-/** O dia se revela quando boa parte da tela foi raspada. */
-export const SCRATCH_DONE = 0.55
+/** O dia se revela quando parte da tela foi raspada (Rodada 6: os 8 dias cabem na parada de ~20 s). */
+export const SCRATCH_DONE = 0.35

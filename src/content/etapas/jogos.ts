@@ -13,8 +13,14 @@ type Ref = ReturnType<typeof ref>
 
 /** Teto de pontos de todo minijogo das etapas 2–11. */
 export const GAME_POINTS = 1000
-/** Tempo de cada jogo (60–90 s, decisão do autor). */
-export const GAME_SECONDS = 75
+/**
+ * Tempo de cada jogo. Rodada 6 (autor, 02/12/2026): o jogo é uma PARADA de uns
+ * 20 s (no teste, quem jogava não conseguia ouvir a fala): ~5 s de "Como jogar"
+ * e 15 s de jogo. As metas foram reduzidas para caber.
+ */
+export const GAME_SECONDS = 15
+/** A parada inteira de um jogo ao vivo no roteiro ("Como jogar" + jogo). */
+export const GAME_STOP_SECONDS = 20
 
 export interface EtapaRelic {
   id: string
@@ -148,7 +154,7 @@ export const ROOM_GAMES: EtapaRoomGame[] = [
     scoring: "+100 por par · −50 por objeto errado · bônus pelo tempo que sobrar",
     ref: ref("Gen", 7, 8, 9),
     art: "arca", palette: ["#cfe0f0", "#5c7e9c", "#1c2a3a"],
-    pairs: 7,
+    pairs: 4,
     animals: ["🦁", "🐑", "🐘", "🦒", "🐎", "🐪", "🐄", "🐇", "🐻", "🦌", "🐫", "🦓"],
     wrong: ["📱", "🚗", "🎮", "📺", "💻", "🛴", "🎧", "⌚"],
     finale: { label: "O Senhor fecha a porta da arca", ref: ref("Gen", 7, 16) },
@@ -187,7 +193,7 @@ export const ROOM_GAMES: EtapaRoomGame[] = [
     crossHint: "Arraste cada grupo para o outro lado antes do exército chegar",
     lose: "O exército alcançou o povo. Tente de novo!",
     scoring: "+60 por grupo · bônus pelo tempo que sobrar · menos pontos a cada nova tentativa",
-    groups: 6, crossSeconds: 25,
+    groups: 3, crossSeconds: 10,
     ref: ref("Exod", 14, 16, 22),
     art: "mar-aberto", palette: ["#bfe0f5", "#2f6fa0", "#0a1f3a"],
     finale: { label: "O mar volta e cobre o exército; o Senhor livra Israel", ref: ref("Exod", 14, 28, 30) },
@@ -195,17 +201,16 @@ export const ROOM_GAMES: EtapaRoomGame[] = [
   },
   {
     id: "mana", kind: "mana", etapa: 6, itemId: "peregrinacao", mechanic: "juntar", gesture: "tocar",
-    // Pedido do autor (26/11/2026): maná e codornizes intercalados, em sessões, e 30 segundos.
+    // Pedido do autor (26/11/2026): maná e codornizes intercalados, em sessões. Rodada 6: 15 s, porções menores.
     title: "O maná e as codornizes",
     instruction: "Pela manhã, junte o maná; à tarde, as codornizes",
     scoring: "+20 por porção · −20 se guardar maná demais · quanto mais rápido, mais dias",
     ref: ref("Exod", 16, 13, 18),
     art: "deserto", palette: ["#f5e2b8", "#c9a066", "#3a2a1a"],
-    seconds: 30,
     sessions: [1, 2, 3, 4, 5, 6].flatMap((d) => [
       // No sexto dia, o dobro do maná (Êx 16:22).
-      { piece: "mana" as const, count: d === 6 ? 6 : 3, label: `Dia ${d} · manhã` },
-      { piece: "codorniz" as const, count: 2, label: `Dia ${d} · tarde` },
+      { piece: "mana" as const, count: d === 6 ? 4 : 2, label: `Dia ${d} · manhã` },
+      { piece: "codorniz" as const, count: 1, label: `Dia ${d} · tarde` },
     ]),
     announce: {
       mana: { label: "Pela manhã, o maná", ref: ref("Exod", 16, 14, 15) },
@@ -247,9 +252,9 @@ export const ROOM_GAMES: EtapaRoomGame[] = [
     scoring: "Cada parte vale pontos · peça fora do lugar perde pontos · bônus pelo tempo",
     stones: 12, jars: [4, 4, 4],
     steps: {
-      stones: "Arraste as doze pedras para reconstruir o altar",
+      stones: "Toque nas doze pedras para reconstruir o altar",
       wood: "Coloque a lenha e o novilho sobre o altar",
-      water: "Derrame a água: quatro talhas, três vezes",
+      water: "Toque três vezes: quatro talhas de água em cada vez",
       pray: "Segure para Elias orar",
       prayer: { label: "Elias ora: que todos saibam que o Senhor é Deus em Israel", ref: ref("1Kgs", 18, 36, 37) },
     },
@@ -267,9 +272,7 @@ export const ROOM_GAMES: EtapaRoomGame[] = [
     places: [
       { id: "porta", label: "A porta da cidade", x: 16, y: 82 },
       { id: "mercado", label: "O mercado", x: 34, y: 60 },
-      { id: "casas", label: "As casas", x: 70, y: 72 },
-      { id: "praca", label: "A praça", x: 22, y: 36 },
-      { id: "torres", label: "As muralhas", x: 78, y: 42 },
+      { id: "casas", label: "As casas", x: 74, y: 52 },
       { id: "palacio", label: "O palácio do rei", x: 50, y: 16 },
     ],
     king: { label: "O rei se veste de pano de saco e manda todos se voltarem para Deus", ref: ref("Jonah", 3, 6, 9) },
@@ -283,7 +286,7 @@ export const ROOM_GAMES: EtapaRoomGame[] = [
     title: "Um coração novo",
     instruction: "Toque no coração de pedra até ele se quebrar",
     scoring: "Quanto mais rápido quebrar, mais pontos",
-    taps: 36,
+    taps: 24,
     ref: ref("Ezek", 36, 26),
     art: "coracao", palette: ["#ffd8c8", "#c0504a", "#3a1414"],
     finale: { label: "Deus dá um coração novo", ref: ref("Ezek", 36, 26) },

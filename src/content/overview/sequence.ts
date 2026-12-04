@@ -1,11 +1,13 @@
 import { guestsOf, presentableEtapas, prdMoments, slideItemsOfEtapa, type Etapa } from "../etapas"
 import { beatContent } from "../etapas/beat-content"
+import { enfaseDoItem, enfaseDoMomento, enfaseSeconds } from "../etapas/enfases"
 import { FALAS } from "../etapas/falas"
 import { isFilled, reflectionSlots, type ReflectionSlot } from "../reflections"
 import { formatRef, formatRefs } from "../refs"
 import type { EpisodeInput, EvidenceInput, SceneInput } from "../schema"
 import { excerpts, excerptsForItem, getItem, getWeek, stageLineForItem, weeks, type ResumoExcerpt } from "."
 import { aprofundarDe } from "./aprofundar"
+import { FECHAMENTO, LINHA_FINAL, LINHA_INICIO } from "./fechamento"
 import { mapaDoItem } from "./mapas"
 
 // Monta a apresentação "Visão Geral da Bíblia" a partir APENAS do material do
@@ -96,6 +98,7 @@ function beatScene(b: Etapa["beats"][number], extra: Etapa["beats"], week: numbe
   const c = beatContent(b)
   const own = c.steps.map((text, i) => ({ id: `${b.id}-${i + 1}`, label: c.origem === "fala" ? "Da sua fala" : "Aprofundar", text }))
   const steps = [...own, ...extra.flatMap(beatSteps)]
+  const enfase = enfaseDoMomento(b.id)
   return {
     id: `momento-${b.id}`,
     type: b.pause ? "presenter_pause" : "historical_context",
@@ -103,10 +106,11 @@ function beatScene(b: Etapa["beats"][number], extra: Etapa["beats"], week: numbe
     perspective: "historical_observer",
     visual: "timeline",
     illumination: b.pause ? 0.35 : 0.55,
-    overview: { role: "beat", week, etapa: etapaN, beatId: b.id, stageLine: c.stageLine },
+    overview: { role: "beat", week, etapa: etapaN, beatId: b.id, stageLine: c.stageLine, enfaseId: enfase?.id },
     steps: steps.length ? steps : undefined,
     presenterCue: b.pause ? "pausa" : "historia",
-    estimatedSeconds: b.pause ? 45 : 15,
+    // Rodada 6: slide comum ~10 s; ênfase para jovens, o tempo da ênfase.
+    estimatedSeconds: enfase ? enfaseSeconds(enfase) : b.pause ? 45 : 10,
   }
 }
 
@@ -125,12 +129,16 @@ function slotScene(slot: ReflectionSlot, week?: number, etapa?: number): SceneIn
     reflection: { prompts: [slot.pergunta ?? "Pausa"] },
     overview: { role, week, etapa, slotId: slot.id, stageLine: slot.pergunta },
     presenterCue: "pausa",
-    estimatedSeconds: 30,
+    // Rodada 6: abertura e conclusão (textos do autor) 45 s. O C&N fica com a linha do trecho em destaque
+    // e, junto dele, a revelação pessoal da semana (autor, 03/12/2026): 25 s.
+    estimatedSeconds: role === "reflexao" ? 25 : 45,
   }
 }
 
+// Rodada 6: os slides de revelação pessoal saem da apresentação (o autor fala dela nas ênfases).
+// Os espaços continuam para a Área de preparação e a folha de notas.
 const slotFor = (pred: (s: ReflectionSlot) => boolean) =>
-  reflectionSlots.filter((s) => s.scope !== "jogo" && pred(s))
+  reflectionSlots.filter((s) => s.scope !== "jogo" && !(s.position.kind === "semana" && s.position.moment === "revelação-pessoal") && pred(s))
 
 /** A ordem das pistas no fio do plano (uma por semana, depois do último versículo dela). */
 const clueOrder = [...new Set(prdMoments.filter((p) => p.refIndex === getWeek(p.week)!.memoryVerse.length - 1).map((p) => p.week))]
@@ -149,7 +157,7 @@ function verseScene(week: number, refIndex: number, etapa: number, knot: number)
     audiencePrompt: "Guarde este versículo.",
     overview: { role: "versiculo", week, refIndex, etapa, knot },
     presenterCue: "conexao",
-    estimatedSeconds: 35,
+    estimatedSeconds: 20,
   }
 }
 
@@ -192,7 +200,7 @@ function etapaScenes(etapa: Etapa): SceneInput[] {
     steps: depthSteps(intro.filter((e) => e !== lead)),
     presenterCue: "historia",
     // Roteiro de 45 min: a abertura é só a transição de etapa.
-    estimatedSeconds: 10,
+    estimatedSeconds: 5,
   }
 
   const scenes: SceneInput[] = [opening]
@@ -224,6 +232,9 @@ function etapaScenes(etapa: Etapa): SceneInput[] {
         .filter((e, i, all) => e.id !== mainId && !MAIN_LINES.has(e.id) && all.findIndex((x) => x.id === e.id) === i)
       const game = etapa.games.find((g) => group.includes(g.itemId) && g.on === "item")
       const mapa = mapaDoItem(item.id)
+      // Ênfase para jovens: os passos dela vêm antes dos outros "Aprofundar", e o slide ganha o tempo da ênfase.
+      const enfase = group.map(enfaseDoItem).find((e) => e !== undefined)
+      const enfaseSteps = (enfase?.passos ?? []).map((p, i) => ({ id: `${enfase!.id}-enfase-${i + 1}`, label: `Ênfase · ${p.rotulo}`, text: p.text }))
       scenes.push({
         id: `item-${item.id}`,
         type: "historical_context",
@@ -231,13 +242,14 @@ function etapaScenes(etapa: Etapa): SceneInput[] {
         perspective: "historical_observer",
         visual: "timeline",
         illumination: 0.55,
-        overview: { role: "item", week: item.week, etapa: etapa.n, itemId: item.id, alsoItemIds: also.length + guests.length ? [...also, ...guests] : undefined, mapa, stageLine: mainLine },
+        overview: { role: "item", week: item.week, etapa: etapa.n, itemId: item.id, alsoItemIds: also.length + guests.length ? [...also, ...guests] : undefined, mapa, stageLine: mainLine, enfaseId: enfase?.id },
         // Os momentos (suas falas e os rascunhos) viram linhas do "Aprofundar" do tópico: você toca no assunto se quiser.
-        steps: [...depthSteps(others), ...group.flatMap(extraSteps), ...itemBeats.flatMap(beatSteps)],
-        game: game && { id: game.id, kind: game.kind, max: game.max, startable: game.aoVivo },
+        steps: [...enfaseSteps, ...depthSteps(others), ...group.flatMap(extraSteps), ...itemBeats.flatMap(beatSteps)],
+        game: game && { id: game.id, kind: game.kind, max: game.max, startable: game.aoVivo, pontos: game.pontos },
         presenterCue: "historia",
         // Jogo ao vivo: a estimativa só soma quando o apresentador marca "vou jogar ao vivo" (Área de preparação).
-        estimatedSeconds: game && !game.aoVivo ? game.seconds : 15,
+        // Rodada 6: slide comum ~10 s; ênfase, o tempo dela; jogos da Etapa 1, a parada de ~20 s.
+        estimatedSeconds: game && !game.aoVivo ? game.seconds : enfase ? enfaseSeconds(enfase) : 10,
       })
       for (const { beat, extra } of slideBeats) scenes.push(beatScene(beat, extra, item.week, etapa.n))
     }
@@ -260,7 +272,7 @@ function etapaScenes(etapa: Etapa): SceneInput[] {
         visual: "timeline",
         illumination: 0.5,
         overview: { role: "jogo", week: item.week, etapa: etapa.n, stageLine: g.fala && FALAS[g.fala].stageLine },
-        game: { id: g.id, kind: g.kind, max: g.max, startable: false },
+        game: { id: g.id, kind: g.kind, max: g.max, startable: false, pontos: g.pontos },
         optional: g.optional,
         presenterCue: "historia",
         estimatedSeconds: g.seconds,
@@ -275,11 +287,91 @@ function etapaScenes(etapa: Etapa): SceneInput[] {
   return [...scenes, ...pauses]
 }
 
-const scenes: SceneInput[] = [
+/** A linha do tempo vazia, em destaque, antes de a história começar (Rodada 6). Sem texto no telão. */
+const linhaInicio: SceneInput = {
+  id: "linha-inicio",
+  type: "cinematic_intro",
+  title: "A linha do tempo",
+  perspective: "historical_observer",
+  visual: "timeline",
+  illumination: 0.3,
+  overview: { role: "linha", linha: "vazia" },
+  presenterCue: "historia",
+  estimatedSeconds: LINHA_INICIO.seconds,
+}
+
+/** A linha inteira até hoje, abrindo o fechamento: todos os pontos, Jesus em destaque e "Hoje · 2026". */
+const linhaFinal: SceneInput = {
+  id: "linha-final",
+  type: "cinematic_intro",
+  title: "A linha do tempo até hoje",
+  perspective: "historical_observer",
+  visual: "timeline",
+  illumination: 0.45,
+  overview: { role: "linha", linha: "final" },
+  steps: LINHA_FINAL.passos.map((l, i) => ({ id: `linha-final-${i + 1}`, label: "Da sua fala", text: l.text })),
+  presenterCue: "conexao",
+  estimatedSeconds: LINHA_FINAL.seconds,
+}
+
+/** Fechamento: o futuro, a nossa responsabilidade e o que já temos em Cristo (Rodada 6). */
+const fechamento: SceneInput[] = FECHAMENTO.map((f) => ({
+  id: `fechamento-${f.id}`,
+  type: "presenter_pause",
+  title: f.rotulo,
+  perspective: "investigator",
+  visual: "seed-thread",
+  illumination: 0.4,
+  overview: { role: "fechamento", fechamentoId: f.id, stageLine: f.frase?.text },
+  // A primeira citação já aparece; as outras, com "Aprofundar". No painel, só a referência (o texto está na prévia).
+  steps: f.citacoes.slice(1).map((c, i) => ({ id: `fechamento-${f.id}-${i + 2}`, label: "Aprofundar", text: formatRefs(c.refs, "long") })),
+  presenterCue: "conexao",
+  estimatedSeconds: f.seconds,
+}))
+
+/**
+ * Pontos da linha em destaque no C&N de cada semana: os tópicos apresentados
+ * desde o C&N anterior (a referência é a apresentação, não a linha do tempo
+ * antiga). Quando dois C&N vêm juntos, o trecho se divide na pista de cada semana.
+ */
+function withPontos(list: SceneInput[]): SceneInput[] {
+  const out = list.map((s) => ({ ...s, overview: s.overview && { ...s.overview } }))
+  const all: string[] = []
+  let pending: string[] = []
+  const cut = new Map<number, number>()
+  const isCn = (s?: SceneInput) => s?.overview?.role === "reflexao" && /-carater-natureza$/.test(s.overview.slotId ?? "")
+  out.forEach((s, i) => {
+    const o = s.overview
+    if (o?.role === "item" && o.itemId) pending.push(o.itemId, ...(o.alsoItemIds ?? []))
+    if (o?.role === "beat" && o.beatId) pending.push(`m-${o.beatId}`)
+    if (o?.role === "pista" && o.week) cut.set(o.week, pending.length)
+    if (!isCn(s) || isCn(out[i - 1])) return
+    // Bloco de C&N seguidos: cada um fica com o trecho até a pista da sua semana; o último, com o resto.
+    const block: SceneInput[] = []
+    for (let j = i; isCn(out[j]); j++) block.push(out[j])
+    let from = 0
+    block.forEach((b, k) => {
+      const to = k === block.length - 1 ? pending.length : Math.max(from, cut.get(b.overview!.week ?? 0) ?? pending.length)
+      b.overview!.pontos = pending.slice(from, to)
+      from = to
+    })
+    all.push(...pending)
+    pending = []
+    cut.clear()
+  })
+  all.push(...pending)
+  for (const s of out) if (s.overview?.role === "linha" && s.overview.linha === "final") s.overview.pontos = [...new Set(all)]
+  return out
+}
+
+const scenes: SceneInput[] = withPontos([
   ...slotFor((s) => s.position.kind === "abertura").map((s) => slotScene(s)),
+  linhaInicio,
   ...presentableEtapas.flatMap(etapaScenes),
+  linhaFinal,
+  ...fechamento,
   ...slotFor((s) => s.position.kind === "conclusao").map((s) => slotScene(s)),
-]
+])
 
 const presentableWeeks = weeks.filter((w) => w.status === "com_material")
 

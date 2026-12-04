@@ -15,6 +15,9 @@ import { APOIO } from "@/content/etapas/apoio"
 import { MOMENTOS } from "@/content/etapas/momentos"
 import { aprofundarDe } from "@/content/overview/aprofundar"
 import { FALAS } from "@/content/etapas/falas"
+import { enfaseSeconds, getEnfase, TEMA_ENFASE } from "@/content/etapas/enfases"
+import { getFechamento, LINHA_FINAL } from "@/content/overview/fechamento"
+import { formatRef } from "@/content/refs"
 import { RubricChecklist } from "@/features/prep/RubricChecklist"
 import { authorTaskLinks } from "@/lib/author-sources"
 import { presenterUnlocked } from "@/lib/presenter-access"
@@ -138,6 +141,66 @@ export default async function PrepPage({ searchParams }: Props) {
                 )
               })()}
               {(() => {
+                // Rodada 6: ênfase para jovens, linha final e fechamento. Tudo em rascunho, com a fonte, para a sua revisão.
+                const enfase = scene.overview?.enfaseId ? getEnfase(scene.overview.enfaseId) : undefined
+                const fech = scene.overview?.fechamentoId ? getFechamento(scene.overview.fechamentoId) : undefined
+                const linhaFinal = scene.overview?.role === "linha" && scene.overview.linha === "final"
+                if (!enfase && !fech && !linhaFinal) return null
+                return (
+                  <div className="mt-3 space-y-2 rounded-xl border border-gold/40 bg-night/50 p-4 text-sm">
+                    {enfase && (
+                      <>
+                        <p className="text-xs uppercase tracking-[0.25em] text-gold">
+                          Ênfase para jovens · {enfase.nivel} · {enfaseSeconds(enfase)} s · etiqueta “{TEMA_ENFASE}” · {enfase.status}
+                        </p>
+                        {enfase.contraexemplo && <p className="text-mist">Exemplo ruim: o último passo é o que a pessoa escolheu.</p>}
+                        {enfase.idade && <p className="text-parchment/90">Idade no telão: {enfase.idade.texto} · {formatRef(enfase.idade.ref, "long")}</p>}
+                        {enfase.passos.length === 0 && <p className="text-parchment/90">Os passos são os do momento (acima).</p>}
+                        <ol className="space-y-2">
+                          {enfase.passos.map((p) => (
+                            <li key={p.text} className="rounded-lg border border-gold/25 p-3 text-parchment/90">
+                              <span className="mr-2 text-[0.65rem] uppercase tracking-widest text-gold">Rascunho · {p.rotulo}</span>
+                              {p.text}
+                              <span className="mt-1 block text-xs text-mist">
+                                {formatRefs(p.refs, "long")} · {p.kind === "interpretacao" ? "interpretação" : p.kind === "parafrase" ? "paráfrase da NAA" : "narração"} · {p.fonte}
+                              </span>
+                            </li>
+                          ))}
+                        </ol>
+                      </>
+                    )}
+                    {linhaFinal && (
+                      <>
+                        <p className="text-xs uppercase tracking-[0.25em] text-gold">Linha final · {LINHA_FINAL.hoje} · {LINHA_FINAL.antes} · {LINHA_FINAL.depois}</p>
+                        {LINHA_FINAL.passos.map((l) => (
+                          <p key={l.text} className="rounded-lg border border-gold/25 p-3 text-parchment/90">
+                            <span className="mr-2 text-[0.65rem] uppercase tracking-widest text-gold">Rascunho · interpretação</span>
+                            {l.text} <span className="block text-xs text-mist">{l.label}</span>
+                          </p>
+                        ))}
+                      </>
+                    )}
+                    {fech && (
+                      <>
+                        <p className="text-xs uppercase tracking-[0.25em] text-gold">Fechamento · {fech.rotulo}{fech.pergunta ? ` · pergunta do tema: “${TEMA_ENFASE}”` : ""}</p>
+                        {fech.frase && (
+                          <p className="rounded-lg border border-gold/25 p-3 text-parchment/90">
+                            <span className="mr-2 text-[0.65rem] uppercase tracking-widest text-gold">Rascunho · interpretação</span>
+                            {fech.frase.text} <span className="block text-xs text-mist">{formatRefs(fech.frase.refs, "long")} · {fech.frase.label}</span>
+                          </p>
+                        )}
+                        {fech.versiculoDaSemana && <p className="text-mist">Retoma o versículo do plano da semana {fech.versiculoDaSemana} (texto da NAA já conferido).</p>}
+                        {fech.citacoes.map((c) => (
+                          <p key={c.text} className="rounded-lg border border-border p-3 font-display text-lg text-parchment">
+                            “{c.text}” <span className="block font-sans text-xs text-mist">{formatRefs(c.refs, "long")} · NAA conferida em 03/12/2026</span>
+                          </p>
+                        ))}
+                      </>
+                    )}
+                  </div>
+                )
+              })()}
+              {(() => {
                 // A fala do autor deste momento (texto completo, para ensaiar).
                 const id = scene.overview?.beatId ? getBeat(scene.overview.beatId)?.fala : getEtapaById("o-comeco")?.games.find((g) => `jogo-${g.id}` === scene.id)?.fala
                 const fala = id ? FALAS[id] : undefined
@@ -164,6 +227,11 @@ export default async function PrepPage({ searchParams }: Props) {
                 return (
                   <div className="mt-3 space-y-2 rounded-xl border border-dashed border-gold/40 p-4 text-sm">
                     <p className="text-xs uppercase tracking-[0.25em] text-gold">Espaço do autor · {slot && isFilled(slot) ? "preenchido" : "vazio (pausa só com imagem)"}</p>
+                    {scene.overview.pontos && (
+                      <p className="text-parchment/90">
+                        Caráter e Natureza: {slot?.cn.length ? slot.cn.map((a) => `${a.tipo === "natureza" ? "natureza" : "caráter"} · ${a.nome}${a.refs.length ? ` (${formatRefs(a.refs, "long")})` : ""}`).join("; ") : "falta o atributo que você vai dizer"}. A linha do telão mostra {scene.overview.pontos.length} tópicos deste trecho. A sua revelação pessoal da semana entra aqui, junto do C&N.
+                      </p>
+                    )}
                     {slot?.pergunta && <p className="font-display text-xl text-parchment">{slot.pergunta}</p>}
                     {notes.map((n, i) => <p key={i} className="text-parchment/90">{n}</p>)}
                     {links && (

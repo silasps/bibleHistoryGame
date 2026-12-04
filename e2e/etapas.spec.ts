@@ -24,11 +24,12 @@ test("Etapa 2 no solo: o jogo da arca fica no slide de Noé, antes do Dilúvio, 
   await page.waitForURL(/\/solo\/etapa\/2$/)
   await untilGame(page)
   await expect(page.getByRole("heading", { name: "Noé", exact: true })).toBeVisible()
-  await expect(page.getByText(/75 segundos/)).toBeVisible()
+  // Rodada 6: o jogo é uma parada curta (15 s) e a arca tem 4 pares.
+  await expect(page.getByText(/15 segundos/)).toBeVisible()
   await play(page)
-  for (let i = 0; i < 7; i++) await page.getByRole("button", { name: "Par de animais" }).first().click()
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Par de animais" }).first().click()
   await expect(page.getByText("O Senhor fecha a porta da arca")).toBeVisible()
-  await expect(page.getByText(/Você fez \d/)).toBeVisible()
+  await expect(page.getByText(/Você fez \d|^Total$/).first()).toBeVisible()
   await expect(page.getByText(/Relíquia: O arco-íris/)).toBeVisible()
   await page.getByRole("button", { name: /Continuar/ }).click()
   // Depois do jogo, o Dilúvio.
@@ -46,7 +47,7 @@ test("todos os minijogos das etapas 3 a 11 chegam ao desfecho, com pontos e rel�
     // Estrelas: conta até o tempo acabar.
     3: ["Uma descendência que não se pode contar", async () => {
       await tap("Contar estrela", 6)
-      await page.clock.runFor(76_000)
+      await page.clock.runFor(16_000)
     }],
     4: ["A filha do faraó encontra o menino", async () => {
       await tap("Vedar uma fresta", 5)
@@ -58,10 +59,10 @@ test("todos os minijogos das etapas 3 a 11 chegam ao desfecho, com pontos e rel�
     }],
     5: ["O mar volta e cobre o exército; o Senhor livra Israel", async () => {
       await tap("Estender o cajado", 1)
-      await tap("Atravessar um grupo", 6)
+      await tap("Atravessar um grupo", 3)
       await page.clock.runFor(3_000)
     }],
-    // Maná e codornizes (30 s): junta o que estiver caindo; termina ao completar os seis dias ou quando o tempo acaba, no mesmo desfecho.
+    // Maná e codornizes (15 s): junta o que estiver caindo; termina ao completar os seis dias ou quando o tempo acaba, no mesmo desfecho.
     6: ["No sétimo dia, descanso", async () => {
       const finale = page.getByText("No sétimo dia, descanso")
       for (let k = 0; k < 120 && !(await finale.isVisible()); k++) {
@@ -78,25 +79,25 @@ test("todos os minijogos das etapas 3 a 11 chegam ao desfecho, com pontos e rel�
     }],
     8: ["Davi vence com uma funda e uma pedra", async () => {
       await tap("Lançar", 1)
-      await page.clock.runFor(76_000)
+      await page.clock.runFor(16_000)
     }],
     9: ["O fogo do Senhor cai e consome tudo", async () => {
       await tap("Colocar pedra", 12)
       await tap("Colocar a lenha", 1)
       await tap("Colocar o novilho", 1)
-      await tap("Derramar uma talha de água", 12)
+      await tap("Derramar quatro talhas de água", 3)
       await tap(/Segure para orar/, 1)
       await page.clock.runFor(5_000)
     }],
     10: ["Nínive se arrepende, e Deus tem compaixão", async () => {
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 3; i++) {
         await tap("Próximo lugar", 1)
         await page.clock.runFor(2_000)
       }
       await page.clock.runFor(4_000)
     }],
     11: ["Deus dá um coração novo", async () => {
-      await tap("Tocar no coração de pedra", 36)
+      await tap("Tocar no coração de pedra", 24)
       await page.clock.runFor(3_000)
     }],
   }
@@ -106,7 +107,7 @@ test("todos os minijogos das etapas 3 a 11 chegam ao desfecho, com pontos e rel�
     await play(page)
     await run()
     await expect(page.getByText(finale).first(), `etapa ${n}`).toBeVisible({ timeout: 10_000 })
-    await expect(page.getByText(/Você fez \d/), `etapa ${n}`).toBeVisible()
+    await expect(page.getByText(/Você fez \d|^Total$/).first(), `etapa ${n}`).toBeVisible()
     await expect(page.getByText(/Relíquia:/).first(), `etapa ${n}`).toBeVisible()
   }
 })

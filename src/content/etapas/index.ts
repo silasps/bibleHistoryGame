@@ -5,7 +5,7 @@ import { ItemColor } from "../overview/schema"
 import { weekBudgetMinutes } from "../rubric"
 import { FALAS, type FalaId } from "./falas"
 import { gameMax, gameSecondsOf, ROOM_GAMES } from "./jogos"
-import { isSchoolItem, isSlideItem, schoolHostOf } from "./escola"
+import { AUTHOR_SLIDES, isSchoolItem, isSlideItem, schoolHostOf } from "./escola"
 import { MOMENTOS } from "./momentos"
 
 // A história contada por ETAPAS (não por semanas). As semanas continuam nos
@@ -43,6 +43,13 @@ export const EtapaGame = z.object({
   /** Jogo das etapas 2–11: roda no slide do tópico só quando o apresentador aperta "Jogar agora". */
   aoVivo: z.boolean().default(false),
   seconds: z.number().int().positive(),
+  /**
+   * Ideia do autor (Rodada 6): ao terminar a Criação, todos ganham ∞ pontos;
+   * ao terminar o jogo do fruto, perdem tudo (o pecado tirou tudo do homem).
+   * A soma da jornada recomeça do zero depois do jogo que zera, com uma meta
+   * impossível (a lei). Na cruz ("restaura"), quem toca recebe tudo de volta.
+   */
+  pontos: z.enum(["infinito", "zera", "restaura"]).optional(),
 })
 export type EtapaGame = z.infer<typeof EtapaGame>
 
@@ -98,12 +105,13 @@ const ETAPAS = z.array(Etapa).parse([
     // Gn 3:15 é dito antes das vestes (3:21) e da expulsão (3:23): vem logo depois da Queda (autor, 26/11/2026).
     prd: [{ week: 1, afterItemId: "queda" }],
     games: [
-      { id: "criacao", kind: "criacao", max: 8, itemId: "criacao", on: "item", seconds: 75 },
-      { id: "jardim", kind: "jardim", itemId: "adao-eva", on: "item", seconds: 45 },
-      { id: "arvore", kind: "arvore", max: 6, itemId: "adao-eva", on: "depois", title: "Diante da árvore", seconds: 45 },
-      { id: "queda", kind: "queda", itemId: "queda", on: "item", seconds: 35 },
-      { id: "vestes", kind: "vestes", itemId: "queda", on: "depois", title: "Deus veste o homem", fala: "vestes", seconds: 40 },
-      { id: "fora", kind: "fora", itemId: "queda", on: "depois", title: "Fora do jardim", fala: "fora", seconds: 35 },
+      // Rodada 6: cada jogo é uma parada de ~20 s (no teste, quem jogava não ouvia a fala); as cenas da Queda, ~10 s.
+      { id: "criacao", kind: "criacao", max: 8, itemId: "criacao", on: "item", seconds: 20, pontos: "infinito" },
+      { id: "jardim", kind: "jardim", itemId: "adao-eva", on: "item", seconds: 20 },
+      { id: "arvore", kind: "arvore", max: 6, itemId: "adao-eva", on: "depois", title: "Diante da árvore", seconds: 20, pontos: "zera" },
+      { id: "queda", kind: "queda", itemId: "queda", on: "item", seconds: 10 },
+      { id: "vestes", kind: "vestes", itemId: "queda", on: "depois", title: "Deus veste o homem", fala: "vestes", seconds: 10 },
+      { id: "fora", kind: "fora", itemId: "queda", on: "depois", title: "Fora do jardim", fala: "fora", seconds: 10 },
     ],
   },
   {
@@ -221,6 +229,16 @@ const ETAPAS = z.array(Etapa).parse([
     intros: ["r08-chegou"],
     itemIds: ["augusto", "nascimento-jesus", "jesus", "herodes-antipas", "pilatos", "ministerio-jesus", "morte-ressurreicao", "ascensao"],
     ordemManual: true,
+    // Rodada 6 (autor, 03/12/2026): na morte de Jesus, o jogo da cruz. Sem esforço e sem pontuação:
+    // quem toca na cruz recebe todos os pontos de volta e alcança a meta (src/content/etapas/pontos.ts).
+    games: [{ id: "cruz", kind: "cruz", max: 1, itemId: "morte-ressurreicao", on: "item", seconds: 20, pontos: "restaura" }],
+    // Rodada 6 (ênfases para jovens): três momentos do ministério, com slide próprio, na ordem da Bíblia (Mt 6, Jo 6, Mt 19).
+    // Até chegarem as imagens (public/art/items/<id do momento>.webp), usam o ícone do Ministério de Jesus.
+    beats: [
+      { id: "nao-se-preocupem", afterItemId: "ministerio-jesus", label: "Não se preocupem com o amanhã", momento: "nao-se-preocupem", art: "ministerio-jesus", slide: true },
+      { id: "cinco-paes", afterItemId: "ministerio-jesus", label: "O menino dos cinco pães", momento: "cinco-paes", art: "ministerio-jesus", slide: true },
+      { id: "jovem-rico", afterItemId: "ministerio-jesus", label: "O jovem rico", momento: "jovem-rico", art: "ministerio-jesus", slide: true },
+    ],
     prd: [
       { week: 8, afterItemId: "morte-ressurreicao" },
       // At 1:8 é dito antes da ascensão (At 1:8–9); a pista 9 e as pausas da semana 9 ficam depois de Pentecostes (autor, 26/11/2026).
@@ -343,7 +361,7 @@ export function validateEtapas(): string[] {
     }
     for (const id of e.semSlide) if (!e.itemIds.includes(id)) issues.push(`etapa ${e.n}: ${id} sem slide, mas fora da etapa`)
     // Fora da lista da escola: precisa de um slide da escola na mesma etapa para entrar.
-    for (const id of e.itemIds.filter((id) => !isSchoolItem(id))) {
+    for (const id of e.itemIds.filter((id) => !isSchoolItem(id) && !AUTHOR_SLIDES.has(id))) {
       const host = schoolHostOf(id)
       if (!host || !e.itemIds.includes(host) || !isSchoolItem(host)) issues.push(`etapa ${e.n}: ${id} está fora da lista da escola e sem slide da escola para entrar`)
     }

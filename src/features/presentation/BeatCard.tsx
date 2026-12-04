@@ -10,10 +10,11 @@ import { useFx } from "@/fx/useFx"
 import { cn } from "@/lib/utils"
 
 /** Selo do Caráter e Natureza de Deus que o autor destaca no momento. */
-export function CnSeal({ text, className }: { text: string; className?: string }) {
+export function CnSeal({ text, prefix = "Caráter de Deus", refs, className }: { text: string; prefix?: string; refs?: string; className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2 rounded-full border border-gold/60 bg-gold/15 font-semibold uppercase tracking-[0.2em] text-gold-bright", className)}>
-      ✦ Caráter de Deus · {text}
+      ✦ {prefix} · {text}
+      {refs && <span className="font-normal normal-case tracking-normal text-sand">{refs}</span>}
     </span>
   )
 }

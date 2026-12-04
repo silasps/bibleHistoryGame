@@ -3,7 +3,7 @@ import { sequenceScenes } from "@/content"
 import { items, weeks } from "../overview"
 import { getBook } from "../books"
 import { PRESENTATION_MAX_MINUTES } from "../rubric"
-import { isSchoolItem } from "./escola"
+import { AUTHOR_SLIDES, isSchoolItem } from "./escola"
 import { ROOM_GAMES } from "./jogos"
 import { ALL_RELICS } from "./relics"
 import { etapaBudgetSeconds, etapaOfItem, etapas, itemsOfEtapa, prdMoments, presentableEtapas, validateEtapas } from "."
@@ -122,8 +122,11 @@ describe("roteiro do briefing (16/11/2026)", () => {
     expect(ids.indexOf("versiculo-03-1")).toBe(ids.indexOf("item-josue") + 1)
     expect(ids.indexOf("item-conquista-canaa")).toBeGreaterThan(ids.indexOf("versiculo-03-1"))
     expect(ids.indexOf("versiculo-05")).toBe(ids.indexOf("item-isaias") + 1)
-    // Roteiro de 45 min: só o arco-íris (pedido do autor) vira slide próprio, logo depois do Dilúvio.
-    expect(ids.filter((id) => id.startsWith("momento-"))).toEqual(["momento-arco-iris"])
+    // Roteiro de 45 min: só o arco-íris (pedido do autor) vira slide próprio, logo depois do Dilúvio,
+    // e os três momentos do ministério de Jesus escolhidos como ênfase (Rodada 6), na ordem da Bíblia.
+    expect(ids.filter((id) => id.startsWith("momento-"))).toEqual(["momento-arco-iris", "momento-nao-se-preocupem", "momento-cinco-paes", "momento-jovem-rico"])
+    expect(ids.indexOf("momento-nao-se-preocupem")).toBe(ids.indexOf("item-ministerio-jesus") + 1)
+    expect(ids.indexOf("momento-jovem-rico")).toBeLessThan(ids.indexOf("item-morte-ressurreicao"))
     expect(ids.indexOf("momento-arco-iris")).toBe(ids.indexOf("item-diluvio") + 1)
     const steps = (id: string) => (scenes.find((s) => s.id === id)?.steps ?? []).map((st) => st.text)
     expect(scenes.find((s) => s.id === "momento-arco-iris")?.overview?.stageLine).toMatch(/sinal da aliança com Noé/)
@@ -136,7 +139,10 @@ describe("roteiro do briefing (16/11/2026)", () => {
 
   it("roteiro de 45 min: só os itens da escola viram slide; os outros entram no tópico ao lado", () => {
     const slides = scenes.filter((s) => s.overview?.role === "item")
-    for (const s of slides) expect(isSchoolItem(s.overview!.itemId!), s.id).toBe(true)
+    for (const s of slides) expect(isSchoolItem(s.overview!.itemId!) || AUTHOR_SLIDES.has(s.overview!.itemId!), s.id).toBe(true)
+    // Rodada 6: Ester ganha slide próprio e sai do slide do Segundo Retorno.
+    expect(ids).toContain("item-ester")
+    expect(scenes.find((s) => s.id === "item-segundo-retorno")?.overview?.alsoItemIds ?? []).not.toContain("ester")
     const queda = scenes.find((s) => s.id === "item-queda-samaria")
     expect(queda?.overview?.alsoItemIds).toEqual(expect.arrayContaining(["amos", "oseias", "jonas"]))
     expect(queda?.game?.id).toBe("ninive")
@@ -169,11 +175,12 @@ describe("roteiro do briefing (16/11/2026)", () => {
 })
 
 describe("duração dos jogos", () => {
-  it("estrelas (Abraão) 15 s, maná 30 s; os outros, 75 s", async () => {
-    const { gameSecondsOf, getRoomGame, ROOM_GAMES } = await import("./jogos")
-    expect(gameSecondsOf(getRoomGame("estrelas"))).toBe(15)
-    expect(gameSecondsOf(getRoomGame("mana"))).toBe(30)
-    for (const g of ROOM_GAMES.filter((g) => g.id !== "estrelas" && g.id !== "mana")) expect(gameSecondsOf(g), g.id).toBe(75)
+  it("Rodada 6: todo jogo é uma parada de ~20 s (15 s de jogo); os da Etapa 1, 20 s no roteiro", async () => {
+    const { GAME_STOP_SECONDS, gameSecondsOf, ROOM_GAMES } = await import("./jogos")
+    expect(GAME_STOP_SECONDS).toBe(20)
+    for (const g of ROOM_GAMES) expect(gameSecondsOf(g), g.id).toBe(15)
+    const e1 = etapas.find((e) => e.n === 1)!.games
+    for (const id of ["criacao", "jardim", "arvore"]) expect(e1.find((g) => g.id === id)?.seconds, id).toBe(20)
   })
 
   it("maná e codornizes intercalados: manhã maná, tarde codornizes; no sexto dia, o dobro do maná", async () => {
@@ -182,5 +189,86 @@ describe("duração dos jogos", () => {
     if (mana?.mechanic !== "juntar") throw new Error("maná sem a mecânica de juntar")
     expect(mana.sessions.map((s) => s.piece).slice(0, 4)).toEqual(["mana", "codorniz", "mana", "codorniz"])
     expect(mana.sessions.find((s) => s.label === "Dia 6 · manhã")?.count).toBe(2 * mana.sessions[0].count)
+  })
+})
+
+describe("Rodada 6: ênfases para jovens, linha em destaque e fechamento", () => {
+  const scenes = sequenceScenes("visao-geral")
+  const ids = scenes.map((s) => s.id)
+  const pointsOf = (s: (typeof scenes)[number]) =>
+    s.overview?.role === "item" && s.overview.itemId ? [s.overview.itemId, ...(s.overview.alsoItemIds ?? [])] : s.overview?.role === "beat" && s.overview.beatId ? [`m-${s.overview.beatId}`] : []
+
+  it("o roteiro inteiro cabe em 45 min, contando todos os jogos ao vivo como parada", async () => {
+    const { GAME_STOP_SECONDS, ROOM_GAMES } = await import("./jogos")
+    const seconds = scenes.reduce((n, s) => n + s.estimatedSeconds, 0) + ROOM_GAMES.length * GAME_STOP_SECONDS
+    expect(seconds / 60).toBeLessThanOrEqual(PRESENTATION_MAX_MINUTES)
+  })
+
+  it("os slides de revelação pessoal saíram; os de C&N continuam, um por semana, com a revelação pessoal junto (25 s)", () => {
+    expect(ids.some((id) => /revelacao-pessoal/.test(id))).toBe(false)
+    const cn = scenes.filter((s) => /^pausa-s\d+-carater-natureza$/.test(s.id))
+    expect(cn).toHaveLength(11)
+    for (const s of cn) expect(s.estimatedSeconds, s.id).toBe(25)
+  })
+
+  it("cada ênfase está num slide da história, ganha o tempo dela e segue a ordem da Bíblia", async () => {
+    const { ENFASES, enfaseSeconds } = await import("./enfases")
+    const order = ENFASES.map((e) => scenes.findIndex((s) => s.overview?.enfaseId === e.id))
+    for (const [i, e] of ENFASES.entries()) {
+      const s = scenes[order[i]]
+      expect(s, e.id).toBeDefined()
+      expect(s.estimatedSeconds, e.id).toBe(enfaseSeconds(e))
+      if (e.itemId) expect([s.overview?.itemId, ...(s.overview?.alsoItemIds ?? [])], e.id).toContain(e.itemId)
+      // Os passos da ênfase são os primeiros do "Aprofundar".
+      e.passos.forEach((p, k) => expect(s.steps?.[k]?.text, e.id).toBe(p.text))
+    }
+    expect([...order].sort((a, b) => a - b)).toEqual(order)
+  })
+
+  it("a linha vazia abre a história; a linha final abre o fechamento, que vem antes da conclusão", () => {
+    expect(ids.indexOf("linha-inicio")).toBe(ids.indexOf("pausa-abertura") + 1)
+    expect(ids.indexOf("etapa-01")).toBe(ids.indexOf("linha-inicio") + 1)
+    expect(scenes.find((s) => s.id === "linha-inicio")?.steps).toBeUndefined()
+    const lastEtapa = scenes.map((s) => s.overview?.etapa).lastIndexOf(17)
+    expect(ids.indexOf("linha-final")).toBe(lastEtapa + 1)
+    expect(ids.slice(ids.indexOf("linha-final"), ids.length)).toEqual(["linha-final", "fechamento-futuro", "fechamento-responsabilidade", "fechamento-em-cristo", "pausa-conclusao"])
+  })
+
+  it("no C&N de cada semana, a linha mostra exatamente os tópicos apresentados desde o C&N anterior", () => {
+    const cn = scenes.filter((s) => /-carater-natureza$/.test(s.id))
+    const shown = cn.flatMap((s) => s.overview?.pontos ?? [])
+    const lastCn = ids.indexOf(cn.at(-1)!.id)
+    const presented = scenes.slice(0, lastCn).flatMap(pointsOf)
+    expect(shown).toEqual(presented)
+    for (const s of cn) expect(s.overview?.pontos?.length, s.id).toBeGreaterThan(0)
+    // Ester entra na linha da semana em que ela aparece.
+    expect(shown).toContain("ester")
+    // Antes do fecho do AT (Gl 4:4), nenhum ponto da linha diz Jesus.
+    const fecho = ids.indexOf("item-herodes")
+    for (const s of cn.filter((s) => ids.indexOf(s.id) < fecho)) {
+      for (const id of s.overview!.pontos!) expect(id, s.id).not.toMatch(/jesus/)
+    }
+  })
+
+  it("na Morte e Ressurreição de Jesus, o jogo da cruz restaura os pontos (sem pódio)", () => {
+    const cruz = scenes.find((s) => s.id === "item-morte-ressurreicao")
+    expect(cruz?.game).toMatchObject({ id: "cruz", kind: "cruz", startable: false, pontos: "restaura" })
+    expect(ids.indexOf("item-morte-ressurreicao")).toBeGreaterThan(ids.indexOf("item-herodes"))
+  })
+
+  it("a linha final tem todos os pontos da apresentação", () => {
+    const final = scenes.find((s) => s.id === "linha-final")!
+    expect(final.overview?.pontos).toEqual([...new Set(scenes.flatMap(pointsOf))])
+    expect(final.overview?.pontos).toContain("jesus")
+  })
+
+  it("o fechamento cita a NAA conferida e as frases do autor são interpretação", async () => {
+    const { FECHAMENTO, LINHA_FINAL } = await import("../overview/fechamento")
+    expect(FECHAMENTO.map((f) => f.id)).toEqual(["futuro", "responsabilidade", "em-cristo"])
+    for (const f of FECHAMENTO) {
+      for (const c of f.citacoes) expect(c.kind === "texto_biblico" && c.quoteVerified, c.text).toBe(true)
+      if (f.frase) expect(f.frase.kind).toBe("interpretacao")
+    }
+    expect(LINHA_FINAL.hoje).toBe("Hoje · 2026")
   })
 })

@@ -32,8 +32,8 @@ const GRAVITY = 0.9
 const DT = 1 / 60
 const MAX_STEPS = 360
 
-/** Atração por jogada: livre no começo, inevitável na última. */
-export const PULL_BY_SHOT = [0, 0.18, 0.4, 0.65, 1]
+/** Atração por jogada: livre no começo, inevitável na última. Rodada 6 (parada de ~20 s): três jogadas. */
+export const PULL_BY_SHOT = [0, 0.4, 1]
 export const MAX_SHOTS = PULL_BY_SHOT.length
 
 export function simulateShot({ start, velocity, fruit, targets, pull, ignore = [] }: ShotInput): ShotResult {
