@@ -4,9 +4,9 @@ import { ref } from "../refs"
 // - na Criação, todos ganham pontos infinitos;
 // - no fruto, todos perdem tudo, e a meta para vencer fica impossível de
 //   alcançar (a lei: por mais esforço que se faça, não se chega lá);
-// - na cruz, quem aceita recebe tudo de volta e alcança a meta.
-// As frases marcadas "autor" são dele (03/12/2026); as outras são rascunho
-// para a revisão dele.
+// - na cruz, só quem toca (aceita) recebe tudo de volta e alcança a meta;
+//   quem não toca continua com os seus pontos e a meta (autor, 03/12/2026).
+// Todas as frases foram ditadas ou aprovadas pelo autor (03/12/2026).
 
 /** A meta impossível: os 10 jogos somam no máximo 10.000 pontos. */
 export const META_PONTOS = 1_000_000
@@ -18,17 +18,17 @@ export const PONTOS_TEXTOS = {
   infinito: "Você tem pontos infinitos!",
   /** Telão, ao terminar a Criação (o mesmo, para a sala). */
   infinitoSala: "Vocês têm pontos infinitos!",
-  /** Celular, ao terminar o jogo do fruto (autor). */
-  perdeu: "Você perdeu todos os pontos.",
-  /** Telão, quando a sala inteira terminou o jogo do fruto. */
-  perdeuSala: "Vocês perderam todos os pontos.",
+  /** Celular, ao terminar o jogo do fruto, junto do 0 (autor, 03/12/2026). */
+  perdeu: "Você precisa trabalhar para conquistar seus pontos agora.",
+  /** Telão, quando a sala inteira terminou o jogo do fruto (a mesma frase, para a sala). */
+  perdeuSala: "Vocês precisam trabalhar para conquistar seus pontos agora.",
   /** A meta, logo depois do fruto (autor). */
   meta: `Para vencer o jogo, você precisa alcançar ${fmt(META_PONTOS)} pontos.`,
   /** A meta, curta (selo de pontos, pódio e telão). */
   metaCurta: `Para vencer: ${fmt(META_PONTOS)} pontos`,
-  /** Depois da cruz (rascunho). */
+  /** Depois da cruz (aprovado pelo autor). */
   recuperou: "Você recuperou todos os pontos!",
-  /** Depois da cruz, a meta (rascunho). */
+  /** Depois da cruz, a meta (aprovado pelo autor). */
   metaAlcancada: "Meta alcançada pela cruz",
 } as const
 

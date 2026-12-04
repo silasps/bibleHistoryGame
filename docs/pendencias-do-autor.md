@@ -11,16 +11,16 @@ Entrou no app: 20 ênfases para jovens nos slides da história, a linha do tempo
 - [ ] **Etiqueta do tema:** confirmar “Como vai ser o meu futuro?” e dizer se ela entra também na sua abertura.
 - [x] **Revelação pessoal:** fica junto do C&N de cada semana (3/12/2026).
 - [x] **1Jo 2:15** entrou no slide da responsabilidade (3/12/2026).
-- [ ] **Textos dos pontos e da cruz** (`src/content/etapas/pontos.ts`): os seus (“Você tem pontos infinitos!”, “Você perdeu todos os pontos.”, “Para vencer o jogo, você precisa alcançar 1.000.000 pontos.”, “Você quer a salvação que Jesus conquistou por você?”, “Toque na cruz para receber”) e os rascunhos para aprovar: “Vocês têm pontos infinitos!” e “Vocês perderam todos os pontos.” (telão), “Você recuperou todos os pontos!” e “Meta alcançada pela cruz” (depois da cruz). Cl 2:14 conferido na NAA.
-- [ ] **Aviso da cruz:** na cena da cruz, o aviso geral diz “Olhe o seu celular · Hora do jogo”. Quer outra palavra ali (por exemplo, “Hora de receber”)?
-- [ ] **Quem não toca na cruz** continua com os pontos e a meta (só recebe quem aceita). Confirma?
+- [x] **Textos dos pontos e da cruz** (`src/content/etapas/pontos.ts`), aprovados em 3/12/2026. Depois do fruto: “Você precisa trabalhar para conquistar seus pontos agora.” e a meta de 1.000.000 pontos. Cl 2:14 conferido na NAA.
+- [x] **Aviso da cruz:** continua “Hora do jogo” (3/12/2026).
+- [x] **Quem não toca na cruz** continua com os pontos e a meta: só recebe quem aceita (3/12/2026).
 - [ ] **Jo 6:9:** a NAA diz “um menino”, por isso o slide se chama “O menino dos cinco pães”.
 - [ ] **Imagens novas:** `public/art/items/nao-se-preocupem.webp`, `cinco-paes.webp` e `jovem-rico.webp`. Até chegarem, os três usam o ícone do Ministério de Jesus.
 - [ ] **Jogo do altar:** para caber em 15 s, tocar numa pedra já a coloca, e cada toque derrama as quatro talhas. Mudaram duas instruções, que aparecem no celular durante o jogo (arquivo `src/content/etapas/jogos.ts`, jogo “altar”):
   - antes “Arraste as doze pedras para reconstruir o altar”, agora “Toque nas doze pedras para reconstruir o altar”;
   - antes “Derrame a água: quatro talhas, três vezes”, agora “Toque três vezes: quatro talhas de água em cada vez”.
 - [x] **Imagens de 2/12** (27 instaladas em 3/12/2026, com créditos): Samuel, Saul, Davi ungido, Reinado de Davi, Aliança Davídica, Salomão, Templo, Roboão, Divisão do Reino, Jeroboão, Arã, Acabe, Elias, Eliseu, Assíria, Queda de Samaria, os fundos do Carmelo e do Vale de Elá, a funda e o fogo (relíquias), e as peças do altar, Golias e Jericó caída.
-- [ ] **Conferir 3 imagens:** “Exílio Sob o Fogo da Cidade Antiga” foi para a **Queda de Samaria** (pela ordem em que você gerou); o Golias está de frente, e o prompt pedia visto de cima; “Profeta em Trajes Bíblicos Dramáticos” foi para **Eliseu**. Sobraram 4 versões repetidas (uma funda, um bezerro, um Davi e um Samuel).
+- [x] **Conferir 3 imagens** (confirmado em 3/12/2026): “Exílio Sob o Fogo da Cidade Antiga” foi para a **Queda de Samaria** (pela ordem em que você gerou); o Golias está de frente, e o prompt pedia visto de cima; “Profeta em Trajes Bíblicos Dramáticos” foi para **Eliseu**. Sobraram 4 versões repetidas (uma funda, um bezerro, um Davi e um Samuel).
 - [ ] **Ensaiar com os jogos de 15 s** e dizer se algum ficou curto demais.
 
 ## Para a nota (folha de notas do Manual, p. 14 e 18)
