@@ -20,7 +20,7 @@ Aplicação narrativa/educacional (Next.js 16 App Router + Supabase + Tailwind v
 
 ## Regras de conteúdo (críticas)
 
-- Nunca exibir "PRD" ou explicações do plano redentivo no telão (`ProjectorView`) nem no palco do apresentador. Testado em `src/domain/projection.test.ts`.
+- PRD (decisão do autor, 03/12/2026): o texto do PRD do autor pode aparecer no telão, mas só quando o selo da pista abre, buscado do servidor depois da liberação (nunca dentro da `ProjectorView`). No painel do apresentador, ele fica oculto e só aparece quando o autor toca em "Mostrar" (ícone "PRD"); a prévia do telão no painel não mostra o texto. Testado em `src/domain/projection.test.ts` e `src/features/presentation/stage-text.test.tsx`.
 - Sínteses das conexões ficam em `src/content/released/` e notas do apresentador em `src/content/private/`, ambos com `import "server-only"`. Nunca importe esses módulos em componentes cliente.
 - Texto editorial não vai hardcoded em componentes: fica em `src/content/**`, validado por Zod (`src/content/schema.ts`).
 - Todo bloco tem `kind` (`parafrase`, `interpretacao`, `analogia`, `hipotese_ficcional`, `narracao`, `texto_biblico`). Sem citações da NAA, a menos que `quoteVerified: true`.

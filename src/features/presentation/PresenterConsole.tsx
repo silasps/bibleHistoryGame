@@ -56,6 +56,7 @@ import { DeepDive } from "./DeepDive"
 import { NoteButton, PresenterNotes, usePresenterNotes } from "./PresenterNotes"
 import { QRCodeSVG } from "qrcode.react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { CnEditor } from "./CnEditor"
 import { PreviewDock } from "./PreviewDock"
 import { PresenterSound } from "./PresenterSound"
 import { PresenterTopics } from "./PresenterTopics"
@@ -194,6 +195,34 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
 
   const Cue = scene?.presenterCue ? CUE_ICON[scene.presenterCue] : null
 
+  /** Lembrete do versículo (palavra por palavra): no quadro mais abaixo e no ícone "Versículo" da faixa. */
+  const verseBody = () =>
+    verse && scene ? (
+      <>
+        <p className="text-xs uppercase tracking-[0.25em] text-gold">Lembrete do versículo · {verse.ref} · só você vê</p>
+        <p className="min-h-[3.5rem] font-display text-2xl leading-snug" aria-live="polite">
+          {verse.words.map((w, i) => (
+            <span key={i} className={i < shownWords ? "text-parchment" : "rounded bg-mist/15 text-transparent"}>
+              {w}{" "}
+            </span>
+          ))}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button size="lg" className="h-12" disabled={shownWords >= verse.words.length} onClick={() => revealVerse(false)}>
+            <BookOpenText /> Lembrar o versículo
+          </Button>
+          <Button variant="outline" size="lg" className="h-12" disabled={shownWords >= verse.words.length} onClick={() => revealVerse(true)}>
+            Mostrar tudo
+          </Button>
+          {shownWords > 0 && (
+            <Button variant="ghost" size="lg" className="h-12" onClick={() => setVerseShown({ sceneId: scene.id, count: 0 })}>
+              Esconder
+            </Button>
+          )}
+        </div>
+      </>
+    ) : null
+
   return (
     <div className="min-h-dvh bg-night text-parchment">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 md:px-6">
@@ -294,11 +323,48 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
               <PreviewDock
                 scene={scene}
                 step={state.step}
-                onStep={() => void send({ type: "step", delta: 1 })}
+                onStep={(delta) => void send({ type: "step", delta })}
                 notes={notes}
                 nextView={!state.paused && !remote ? nextView : null}
                 nextTitle={next?.title}
                 joinUrl={joinUrl}
+                actions={
+                  <>
+                    {liveGame?.startable && liveGame.phase === "parado" && (
+                      <Button className="h-10" onClick={() => send({ type: "game_start" })}>
+                        <Play /> Jogar agora
+                      </Button>
+                    )}
+                    {canPodium && (
+                      <Button variant="outline" className="h-10 border-gold/50 text-gold-bright" onClick={() => send({ type: "podium" })}>
+                        <Trophy /> Mostrar pódio
+                      </Button>
+                    )}
+                    {scene.releases &&
+                      (!released ? (
+                        <Button className="h-10" onClick={() => send({ type: "release", evidenceId: scene.releases! })}>
+                          <Unlock /> Liberar pista
+                        </Button>
+                      ) : (
+                        <Button className="h-10" disabled={seal === "aberto"} onClick={() => send({ type: "cue", kind: "selo" })}>
+                          <Hammer /> {seal === "aberto" ? "Selo aberto no telão" : "Quebrar selo no telão"}
+                          {sealInfo && seal !== "aberto" && <span className="tabular-nums opacity-80">({sealInfo.opened}/{sealInfo.players})</span>}
+                        </Button>
+                      ))}
+                  </>
+                }
+                verseReminder={
+                  verse && (
+                    <Popover>
+                      <PopoverTrigger className={cn(buttonVariants({ variant: "outline", size: "default" }), "h-10 gap-1.5 px-3")} aria-label="Lembrete do versículo (texto oculto)">
+                        <BookOpenText /> Versículo
+                      </PopoverTrigger>
+                      <PopoverContent align="start" className="w-[min(36rem,92vw)] gap-3 border border-gold/40 bg-ink p-4">
+                        {verseBody()}
+                      </PopoverContent>
+                    </Popover>
+                  )
+                }
               />
             )}
           </div>
@@ -331,9 +397,7 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
                       <span className="font-semibold text-gold-bright">Caráter e Natureza · 25 s</span> · junto, a sua revelação pessoal da semana {scene.overview?.week}
                     </p>
                   )}
-                  {cnSlot && cnSlot.cn.length === 0 && (
-                    <p className="mt-2 rounded-xl border border-ember/60 bg-ember/15 px-3 py-1.5 text-sm text-[#f6c3ad]">Falta o atributo desta semana: diga qual caráter ou natureza de Deus entra aqui.</p>
-                  )}
+                  {cnSlot && <CnEditor sequenceId={state.sequenceId} slotId={cnSlot.id} week={scene.overview?.week} />}
                 </div>
                 <div className="flex gap-2">
                   <Button
@@ -446,29 +510,7 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
               <PresenterNotes notes={notes} sceneId={scene.id} sceneTitle={scene.title} />
 
               {verse && (
-                <div className="space-y-3 rounded-2xl border border-gold/30 bg-ink p-4">
-                  <p className="text-xs uppercase tracking-[0.25em] text-gold">Lembrete do versículo · {verse.ref} · só você vê</p>
-                  <p className="min-h-[3.5rem] font-display text-2xl leading-snug" aria-live="polite">
-                    {verse.words.map((w, i) => (
-                      <span key={i} className={i < shownWords ? "text-parchment" : "rounded bg-mist/15 text-transparent"}>
-                        {w}{" "}
-                      </span>
-                    ))}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    <Button size="lg" className="h-12" disabled={shownWords >= verse.words.length} onClick={() => revealVerse(false)}>
-                      <BookOpenText /> Lembrar o versículo
-                    </Button>
-                    <Button variant="outline" size="lg" className="h-12" disabled={shownWords >= verse.words.length} onClick={() => revealVerse(true)}>
-                      Mostrar tudo
-                    </Button>
-                    {shownWords > 0 && (
-                      <Button variant="ghost" size="lg" className="h-12" onClick={() => setVerseShown({ sceneId: scene.id, count: 0 })}>
-                        Esconder
-                      </Button>
-                    )}
-                  </div>
-                </div>
+                <div className="space-y-3 rounded-2xl border border-gold/30 bg-ink p-4">{verseBody()}</div>
               )}
 
               {counts && (

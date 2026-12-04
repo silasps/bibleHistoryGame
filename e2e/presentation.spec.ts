@@ -81,7 +81,7 @@ test("demonstração local: a linha do tempo conduz e a pista da semana só abre
   await expect(phone.locator("body")).not.toContainText(AUTHOR_PRD)
 
   // Liberou: o telão chama para o celular e o celular mostra o selo para quebrar.
-  await host.getByRole("button", { name: /Liberar pista/ }).click()
+  await host.getByRole("button", { name: /Liberar pista/ }).first().click()
   await expect(stage).toContainText("Olhe o seu celular")
   await expect(phone.getByText(/É a sua vez/)).toBeVisible()
   await expect(stage).toContainText("Toquem no selo pelo celular")
@@ -89,12 +89,14 @@ test("demonstração local: a linha do tempo conduz e a pista da semana só abre
   await expect(phone.locator("body")).not.toContainText(AUTHOR_PRD)
   await tapSeal(phone)
   await expect(phone.getByText(AUTHOR_PRD, { exact: false })).toBeVisible({ timeout: 10_000 })
-  // Todos quebraram: o selo do telão abre sozinho e mostra só a referência.
+  // Todos quebraram: o selo do telão abre sozinho com a referência e, desde 03/12/2026 (decisão do autor),
+  // o PRD dele. Na prévia do painel, o texto do PRD não aparece (só no ícone "PRD", oculto).
   await expect(stage).not.toContainText("Toquem no selo")
   await expect(stage).toContainText("Gênesis 3:15")
-  await expect(host.getByRole("button", { name: /Selo aberto no telão/ })).toBeDisabled()
-  await expect(stage).not.toContainText(AUTHOR_PRD)
+  await expect(host.getByRole("button", { name: /Selo aberto no telão/ }).first()).toBeDisabled()
+  await expect(stage).toContainText(AUTHOR_PRD, { timeout: 10_000 })
   await expect(stage).not.toContainText(FORBIDDEN)
+  await expect(host.locator("[data-surface=projector]").first()).not.toContainText(AUTHOR_PRD)
 })
 
 test.describe("ao vivo com Supabase", () => {
@@ -122,7 +124,7 @@ test.describe("ao vivo com Supabase", () => {
     await gotoScene(host, /Pista 1 do plano/)
     const before = await phones[0].evaluate(async (c) => (await fetch(`/api/rooms/${c}/audience`)).text(), code)
     expect(before).not.toContain(AUTHOR_PRD)
-    await host.getByRole("button", { name: /Liberar pista/ }).click()
+    await host.getByRole("button", { name: /Liberar pista/ }).first().click()
     for (const p of phones) await expect(p.getByText(/Toque no selo para quebrar/)).toBeVisible({ timeout: 10_000 })
     await tapSeal(phones[0])
     await expect(phones[0].getByText(AUTHOR_PRD, { exact: false })).toBeVisible({ timeout: 10_000 })
@@ -163,12 +165,12 @@ test.describe("ao vivo com Supabase", () => {
     await host.getByRole("button", { name: /Começar a apresentação/ }).click()
     await gotoScene(host, /^\d+ Noé 🎮/)
     await expect(phone.getByText("Olhe para o telão")).toBeVisible({ timeout: 10_000 })
-    await host.getByRole("button", { name: "Jogar agora" }).click()
+    await host.getByRole("button", { name: "Jogar agora" }).first().click()
     await phone.getByRole("button", { name: /^Começar/ }).click({ timeout: 10_000 })
     await phone.getByRole("button", { name: "Par de animais" }).first().click()
     const projector = async () => phone.evaluate(async (c) => (await fetch(`/api/rooms/${c}/projector`)).json(), code)
     await expect.poll(async () => (await projector()).scene?.game?.players, { timeout: 10_000 }).toBe(1)
-    await host.getByRole("button", { name: /Mostrar pódio/ }).click({ timeout: 10_000 })
+    await host.getByRole("button", { name: /Mostrar pódio/ }).first().click({ timeout: 10_000 })
     await expect.poll(async () => (await projector()).results?.top?.[0]?.name, { timeout: 10_000 }).toBe("Bia")
     await expect(phone.getByText(/Você ficou em 1º/)).toBeVisible({ timeout: 10_000 })
     await host.getByRole("button", { name: /Próxima/ }).click()

@@ -32,7 +32,7 @@ function Pill({ status, children }: { status: Status; children: React.ReactNode 
  * Folha de notas do Manual: o que a apresentação pede e o que ainda falta.
  * Só aponta; nunca preenche nada pelo autor.
  */
-export function RubricChecklist() {
+export function RubricChecklist({ cnDigitado = {} }: { cnDigitado?: Record<string, { carater?: string; natureza?: string }> }) {
   const slot = (id: string) => reflectionSlots.find((s) => s.id === id)
   const tasks = authorTaskLinks()
   const scenes = sequenceScenes("visao-geral")
@@ -56,7 +56,8 @@ export function RubricChecklist() {
       stories: has && etapas.length > 0,
       verse: !!w.memoryVerseText?.length,
       prd: (getWeekConnection(w.week)?.blocks.length ?? 0) > 0,
-      character: written(slot(`s${w.week}-carater-natureza`)) || (slot(`s${w.week}-carater-natureza`)?.cn.length ?? 0) > 0,
+      // Conta também o atributo digitado pelo lápis no painel (nuvem).
+      character: written(slot(`s${w.week}-carater-natureza`)) || !!(cnDigitado[`s${w.week}-carater-natureza`]?.carater || cnDigitado[`s${w.week}-carater-natureza`]?.natureza),
       personal: written(slot(`s${w.week}-revelacao-pessoal`)),
       task: tasks[String(w.week)]?.carater,
     }

@@ -145,7 +145,7 @@ export function ProjectorStage({ view, joinUrl, className, preview = false, audi
           {view.lightsCount > 0 && <LightsSky count={view.lightsCount} className="absolute inset-x-0 top-0 h-2/3" />}
 
           {/* Selo / fio dourado da conexão: só imagem, dica, contagem e referência. */}
-          {scene.seal && <StageSeal seal={scene.seal} info={scene.sealInfo} refs={scene.releasedRefs} />}
+          {scene.seal && <StageSeal seal={scene.seal} info={scene.sealInfo} refs={scene.releasedRefs} evidenceId={scene.releasedEvidenceId} hideText={preview} />}
 
           {/* Candidatos revelados um a um. */}
           {scene.steps && scene.steps.length > 0 && (

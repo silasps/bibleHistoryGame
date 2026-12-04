@@ -105,7 +105,7 @@ export const resumo05: ResumoExcerptInput[] = [
     id: "r05-naum-soberania",
     week: 5,
     text: "Naum é um livro de julgamento que começa mostrando as características de Deus e não as más práticas de um povo errado (Na 1:2-8). O livro mostra a soberania do Senhor sobre todas as nações e como, mesmo os maiores impérios não resistem diante da sua soberania (Na 1:3). As profecias de Naum mostram esperança e conforto ao assegurar a justiça de Deus e a libertação dos opressores (Na 1:7, 2:2).",
-    stageLine: "Naum mostra a soberania do Senhor sobre todas as nações: mesmo os maiores impérios não resistem diante dela.",
+    stageLine: "Naum mostra a soberania do Senhor sobre todas as nações: mesmo os maiores impérios não resistem diante dele.",
     refs: [ref("Nah", 1, 2, 8), ref("Nah", 1, 7), ref("Nah", 2, 2)],
     itemIds: ["naum", "assiria"],
   },

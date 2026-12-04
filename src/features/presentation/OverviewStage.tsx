@@ -9,7 +9,8 @@ import { etapaOfItem, getBeat, getEtapa, prdMoments, type Etapa } from "@/conten
 import { getEnfase, TEMA_ENFASE, type Enfase } from "@/content/etapas/enfases"
 import { getFechamento } from "@/content/overview/fechamento"
 import { pontosItens } from "@/content/overview/linha"
-import { getSlot, type CnAtributo } from "@/content/reflections"
+import { getSlot } from "@/content/reflections"
+import { atributosDoEspaco, useCnAtributos } from "./cn-atributos"
 import { formatSpan, getItem, getWeek, reinoLabel, type TimelineItem } from "@/content/overview"
 import type { TimelineWeek } from "@/content/overview/schema"
 import { formatRef, formatRefs } from "@/content/refs"
@@ -229,7 +230,7 @@ export function OverviewStage({ overview, game, hideVerse = false }: { overview:
 
       {enfase && (overview.role === "item" || overview.role === "beat") && <EnfaseFrame contraexemplo={enfase.contraexemplo} />}
 
-      {overview.role === "reflexao" && overview.pontos && <CnTrecho pontos={overview.pontos} slotId={overview.slotId} />}
+      {overview.role === "reflexao" && overview.pontos && <CnTrecho pontos={overview.pontos} slotId={overview.slotId} week={overview.week} />}
 
       {overview.role === "versiculo" && week && <StageVerse week={week} refIndex={overview.refIndex ?? 0} etapa={etapa} knot={overview.knot} hidden={hideVerse} />}
 
@@ -319,20 +320,24 @@ function trechoTitle(ids: readonly string[]): string | undefined {
 }
 
 /** C&N no fim da semana (Rodada 6): a linha de tudo o que foi apresentado no trecho, em destaque, com o selo do atributo que o autor disser. */
-function CnTrecho({ pontos, slotId }: { pontos: readonly string[]; slotId?: string }) {
+function CnTrecho({ pontos, slotId, week }: { pontos: readonly string[]; slotId?: string; week?: number }) {
   const fx = useFx()
   const items = useMemo(() => pontosItens(pontos), [pontos])
-  const cn: CnAtributo[] = (slotId ? getSlot(slotId)?.cn : undefined) ?? []
+  // O atributo que o autor digitar no painel (nuvem) vale mais que o do código.
+  const { map } = useCnAtributos("visao-geral", true)
+  const doCodigo = ((slotId ? getSlot(slotId)?.cn : undefined) ?? []).map((a) => ({ tipo: a.tipo, nome: a.nome, refs: a.refs.length ? formatRefs(a.refs) : undefined }))
+  const cn = atributosDoEspaco(slotId ? map[slotId] : undefined, doCodigo)
   return (
     <>
       <motion.div className="absolute inset-x-0 bottom-0 top-[13cqh]" initial={fx.motion ? { opacity: 0, y: 20 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
-        <BibleTimeline items={items} title={trechoTitle(pontos)} />
+        {/* O nome da semana do Manual (a banca avalia por semana; pedido do autor, 03/12/2026). Nunca "Semana N". */}
+        <BibleTimeline items={items} title={(week ? getWeek(week)?.title : undefined) ?? trechoTitle(pontos)} />
       </motion.div>
       <div className="absolute inset-x-0 top-[6.4cqh] flex justify-center gap-[1.2cqw]">
         {cn.length > 0 ? (
           cn.map((a) => (
             <motion.span key={a.nome} initial={fx.motion ? { opacity: 0, scale: 0.9 } : false} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.6 }}>
-              <CnSeal text={a.nome} prefix={a.tipo === "natureza" ? "Natureza de Deus" : "Caráter de Deus"} refs={a.refs.length ? formatRefs(a.refs) : undefined} className="px-[1.6cqw] py-[0.8cqh] text-[1.4cqw]" />
+              <CnSeal text={a.nome} prefix={a.tipo === "natureza" ? "Natureza de Deus" : "Caráter de Deus"} refs={a.refs} className="px-[1.6cqw] py-[0.8cqh] text-[1.4cqw]" />
             </motion.span>
           ))
         ) : (

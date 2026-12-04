@@ -152,8 +152,13 @@ export interface ProjectorView {
     seal?: "fechado" | "liberado" | "aberto"
     /** Dados públicos do selo: posição no trilho, dica e quantos já quebraram. */
     sealInfo?: SealInfo
-    /** Só a referência, depois da liberação. Nunca a explicação. */
+    /** Só a referência, depois da liberação. */
     releasedRefs?: string[]
+    /**
+     * Pista liberada: o telão busca o texto do PRD do autor quando o selo abre
+     * (decisão do autor, 03/12/2026). O texto não vem na view: sai do servidor só depois da liberação.
+     */
+    releasedEvidenceId?: string
     /** Passos já revelados pelo apresentador (ex.: candidatos). */
     steps?: { id: string; label: string; text: string; value?: number }[]
     totalSteps?: number
@@ -456,6 +461,7 @@ export function toProjectorView(
         scene.releases && ev ? { trail: trailOf(narrative, ev.id), hint: ev.lockedHint, opened, players } : undefined,
       releasedRefs:
         released && ev && scene.stage.showRefsAfterRelease ? ev.refs.map((r) => formatRef(r)) : undefined,
+      releasedEvidenceId: released && ev ? ev.id : undefined,
       steps: overview ? undefined : scene.steps?.slice(0, state.step).map((s) => ({ id: s.id, label: s.label, text: s.text, value: s.value })),
       totalSteps: scene.steps?.length,
       cue: state.cue,

@@ -8,17 +8,17 @@ Manual, p. 14 e 18 (100 pontos). O app só aponta; o texto e a fala são seus.
 
 | Item (pontos) | Situação |
 | --- | --- |
-| Introdução (3), **deve mencionar a finalidade de mostrar o PRD** | Falta o seu texto (espaço `abertura` vazio). Fale do PRD em voz alta; o telão nunca escreve “PRD”. |
-| Cada semana: histórias, versículos e PRD (36) | Versículos: as 11 semanas estão prontas (NAA). Histórias: faltam os resumos das **semanas 10 e 11**, que hoje aparecem só com nome, data e referência. PRD explicado: só há parágrafo seu nas semanas **1, 2, 4 e 5**. Faltam as semanas **3, 6, 7, 8, 9, 10 e 11** (na 3, o professor anotou que faltou explicar o PRD; o comentário dele está no seu arquivo da semana 3). |
+| Introdução (3), **deve mencionar a finalidade de mostrar o PRD** | Falta o seu texto (espaço `abertura` vazio). |
+| Cada semana: histórias, versículos e PRD (36) | Versículos: as 11 semanas estão prontas (NAA). Histórias: faltam os resumos das **semanas 10 e 11**, que hoje aparecem só com nome, data e referência. PRD: semanas 1, 2, 4 e 5 com o seu parágrafo “PRD -”; semanas 6, 7, 8 e 9 com a breve explicação do corpo do seu resumo (3/12/2026). **Semana 3: confirmar** (entrou o trecho de Js 1:7–8; o resumo não explica 2Sm 7:16). **Semanas 10 e 11: faltam.** O PRD aparece no telão quando o selo da pista abre; no painel, fica no ícone “PRD” (texto oculto). |
 | Revelação pessoal (“não se esqueça”) | Nenhuma nota ainda. Ela fica junto do C&N de cada semana. Material seu: a parte C da Task 3 (semanas 1 a 8). |
-| C&N ao longo da apresentação (10) | Nenhum atributo escolhido ainda nas 11 semanas (os selos das suas falas já aparecem em 5 momentos). |
+| C&N ao longo da apresentação (10) | Nenhum atributo ainda nas 11 semanas. Agora dá para digitar direto no painel: no slide de C&N de cada semana, toque no lápis (“Escrever”). Vai para a nuvem e aparece no telão em segundos. |
 | Conclusão (2) | Falta o seu texto (espaço `conclusao` vazio). O fechamento (Ap 22:20, 1Jo 2:15–17, Ef 1:10 e 2:10) leva até ela. |
 | Linha do tempo (10) | Pronta: em destaque na abertura de cada etapa, a linha da semana no C&N e a linha inteira até hoje. Todos os itens da escola têm slide. |
 | Compreensão (5) e entrega (10) | Ensaio. O controle no celular deixa você longe do computador (contato visual e linguagem corporal). |
 | Tempo 30 a 45 min (4) | Estimativa de 41 min sem jogos e 44 min com os 10 jogos. Ensaie com o cronômetro do modo Ensaio. |
 | 2 convidados de fora da escola (20) | Confirmar os convites: é o maior item sozinho. |
 
-Lembrete: a banca avalia por **semana**, e a tela mostra só etapas (decisão sua). As pistas (1º a 11º selo) e o C&N de cada semana marcam a passagem de uma semana para outra. Se quiser, o slide de C&N pode mostrar o nome da semana do Manual (por exemplo, “Pentateuco”).
+A banca avalia por **semana**: o slide de C&N de cada semana agora mostra o nome dela (por exemplo, “Pentateuco”), e as pistas (1º a 11º selo) marcam a passagem.
 
 ## Rodada 6: “Como vai ser o meu futuro?” (3/12/2026)
 

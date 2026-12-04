@@ -21,7 +21,7 @@ import { formatRef } from "@/content/refs"
 import { RubricChecklist } from "@/features/prep/RubricChecklist"
 import { authorTaskLinks } from "@/lib/author-sources"
 import { presenterUnlocked } from "@/lib/presenter-access"
-import { readPresenterNotes } from "@/data/supabase/notes"
+import { readCnAtributos, readPresenterNotes } from "@/data/supabase/notes"
 
 export const metadata: Metadata = { title: "Área de preparação", robots: { index: false } }
 export const dynamic = "force-dynamic"
@@ -51,6 +51,8 @@ export default async function PrepPage({ searchParams }: Props) {
 
   // O que o autor escreveu em "Minhas notas" no painel (Supabase).
   const cloudNotes = await readPresenterNotes(seq.id)
+  // C&N digitado pelo lápis no painel.
+  const cnDigitado = await readCnAtributos(seq.id)
 
   return (
     <main className="mx-auto max-w-4xl space-y-8 px-4 py-10">
@@ -71,7 +73,7 @@ export default async function PrepPage({ searchParams }: Props) {
           ))}
         </nav>
       </div>
-      {seq.id === "visao-geral" && <RubricChecklist />}
+      {seq.id === "visao-geral" && <RubricChecklist cnDigitado={cnDigitado} />}
       <ol className="space-y-4">
         {sequenceScenes(seq.id).map((scene, i) => {
           const notes = getPresenterNotes(scene.id)

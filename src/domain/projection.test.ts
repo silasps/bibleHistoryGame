@@ -20,6 +20,15 @@ describe("telão (ProjectorView)", () => {
     })
   }
 
+  it("a pista informa ao telão qual PRD buscar só depois da liberação", () => {
+    for (const { state, scenes } of everyState("visao-geral", true)) {
+      const view = toProjectorView(state, { scenes }, getEvidence)
+      const releases = view.scene ? scenes.find((s) => s.id === view.scene!.id)?.releases : undefined
+      if (!releases) continue
+      expect(view.scene!.releasedEvidenceId).toBe(state.released.includes(releases) ? releases : undefined)
+    }
+  })
+
   it("nunca mostra os tópicos para falar do apresentador", () => {
     const topicos = Object.values(TOPICOS).flat().map((t) => t.text)
     for (const { state, scenes } of everyState("visao-geral", true)) {

@@ -1,7 +1,23 @@
 import "server-only"
 
 import { z } from "zod"
+import { excerpts } from "../overview"
 import { WeekConnection } from "../overview/schema"
+
+/**
+ * Parte de um trecho PÚBLICO do resumo do autor (de `desde` até o fim de `ate`),
+ * com a primeira letra maiúscula e ponto final. Falha se o trecho mudar.
+ */
+function trecho(id: string, desde?: string, ate?: string): string {
+  const text = excerpts.find((e) => e.id === id)?.text
+  if (!text) throw new Error(`PRD: trecho ${id} não existe`)
+  const i = desde ? text.indexOf(desde) : 0
+  const j = ate ? text.indexOf(ate, Math.max(0, i)) : -1
+  if (i < 0 || (ate && j < 0)) throw new Error(`PRD: marcadores não encontrados em ${id}`)
+  const s = text.slice(i, ate ? j + ate.length : text.length).trim()
+  const out = s.charAt(0).toUpperCase() + s.slice(1)
+  return /[.!?]$/.test(out) ? out : `${out}.`
+}
 
 // Parágrafo do PRD de cada semana, do resumo do autor. Só sai do servidor
 // depois que o apresentador libera a semana (ao vivo) ou que o jogador abre o
@@ -22,10 +38,11 @@ const CONNECTIONS = z.array(WeekConnection).parse([
       "O meio do livro, capítulo 16, vai falar sobre a expiação por todo o povo, o que conecta com a vida de Cristo.",
     ],
   },
-  {
-    week: 3,
-    blocks: [],
-  },
+  // Rodada 6 (autor, 03/12/2026): onde não há parágrafo "PRD -", vale a breve explicação
+  // que está no corpo do resumo dele. Esse texto já é público (trechos do resumo), então
+  // aqui fica só a referência ao trecho, sem cópia. Semana 3: a confirmar com o autor
+  // (o resumo não explica 2Sm 7:16; este trecho fala de Js 1:7–8).
+  { week: 3, blocks: [trecho("r03-renovacao")] },
   {
     week: 4,
     blocks: [
@@ -38,7 +55,13 @@ const CONNECTIONS = z.array(WeekConnection).parse([
       "A mensagem central da maioria dos profetas é a mesma. Ou seja: lembrem-se do que já foi dito. Nada novo está sendo dado. É um chamado a praticar as leis do Senhor, que são justas e cheias de misericórdia, e praticá-las requer humildade, pois é preciso confiar que o Senhor instruiu aquilo que é o melhor para a vida.",
     ],
   },
-  { week: 6, blocks: [] },
+  { week: 6, blocks: [trecho("r06-ezequiel-restauracao", "Entretanto, entre um juízo", "renovados no seu interior")] },
+  { week: 7, blocks: [trecho("r07-purificar")] },
+  { week: 8, blocks: [trecho("r08-ressurreicao", "Em outras palavras", "está se realizando")] },
+  {
+    week: 9,
+    blocks: [trecho("r09-espera", "os discípulos foram obedientes", "havia sido inaugurado"), trecho("r09-pentecostes", "Em Atos 2 vemos", "estavam sentados")],
+  },
 ])
 
 const byWeek = new Map(CONNECTIONS.map((c) => [c.week, c]))

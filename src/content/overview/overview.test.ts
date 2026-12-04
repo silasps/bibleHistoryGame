@@ -78,8 +78,12 @@ describe("visão geral (material do autor)", () => {
 
   it("PRD do autor fica só no módulo server-only", () => {
     const connections = allWeekConnections()
-    expect(connections.map((c) => c.week)).toEqual([1, 2, 3, 4, 5, 6])
-    for (const c of connections) for (const b of c.blocks) for (const e of excerpts) expect(e.text).not.toContain(b)
+    expect(connections.map((c) => c.week)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9])
+    // Semanas com parágrafo "PRD -" próprio: o texto não está nos trechos públicos do resumo.
+    // Nas outras (3, 6, 7, 8 e 9), o autor pediu a breve explicação do corpo do resumo (03/12/2026).
+    const doCorpo = new Set([3, 6, 7, 8, 9])
+    for (const c of connections.filter((c) => !doCorpo.has(c.week))) for (const b of c.blocks) for (const e of excerpts) expect(e.text).not.toContain(b)
+    for (const c of connections) expect(c.blocks.length, `semana ${c.week}`).toBeGreaterThan(0)
   })
 })
 

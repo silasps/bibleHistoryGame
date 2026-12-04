@@ -1,6 +1,8 @@
 "use client"
 
 import { AnimatePresence, motion } from "motion/react"
+import { useEffect, useState } from "react"
+import { fetchConnectionSynthesis } from "@/app/actions/synthesis"
 import { TRILHO } from "@/content/overview/trilho"
 import type { SealInfo } from "@/domain/projection"
 import { GoldThread } from "@/fx/GoldThread"
@@ -10,17 +12,42 @@ import { useFx } from "@/fx/useFx"
 interface Props {
   seal: "fechado" | "liberado" | "aberto"
   info?: SealInfo
-  /** Só a referência, depois da liberação. Nunca a explicação. */
+  /** A referência, depois da liberação. */
   refs?: string[]
+  /** Pista liberada: com o selo aberto, o telão mostra o PRD do autor (decisão dele, 03/12/2026). */
+  evidenceId?: string
+  /** Prévia no painel do apresentador: o PRD não aparece ali (só como texto oculto, no ícone "PRD"). */
+  hideText?: boolean
+}
+
+/** O texto do PRD do autor da pista (só os parágrafos dele; o versículo já veio no slide anterior). */
+function usePrdText(evidenceId: string | undefined, enabled: boolean) {
+  const [text, setText] = useState<{ id: string; blocks: string[] } | null>(null)
+  useEffect(() => {
+    if (!enabled || !evidenceId || text?.id === evidenceId) return
+    let alive = true
+    fetchConnectionSynthesis(evidenceId)
+      .then((res) => {
+        if (alive && res.ok) setText({ id: evidenceId, blocks: res.synthesis.blocks.filter((b) => b.kind === "resumo_autor").map((b) => b.text) })
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [evidenceId, enabled, text?.id])
+  return text && text.id === evidenceId ? text.blocks : []
 }
 
 /**
  * Selo da pista no telão. Fechado: selo e dica. Liberado: o público quebra o
  * seu no celular e o selo do telão racha junto. Aberto: só a referência.
  */
-export function StageSeal({ seal, info, refs }: Props) {
+export function StageSeal({ seal, info, refs, evidenceId, hideText = false }: Props) {
   const fx = useFx()
   const open = seal === "aberto"
+  const prd = usePrdText(evidenceId, open && !hideText)
+  const total = prd.join(" ").length
+  const prdSize = total > 420 ? "text-[1.9cqw]" : total > 260 ? "text-[2.2cqw]" : "text-[2.6cqw]"
   const share = info && info.players > 0 ? Math.min(1, info.opened / info.players) : 0
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center px-[6cqw] text-center">
@@ -37,7 +64,18 @@ export function StageSeal({ seal, info, refs }: Props) {
         hintClassName="max-w-[64cqw] text-[2.8cqw] leading-tight [text-shadow:0_0.2cqw_1.5cqw_rgba(0,0,0,0.9)]"
         className="relative mt-[1cqw]"
       >
-        {refs && <p className="font-display text-[5cqw] text-gold-bright [text-shadow:0_0_3cqw_rgba(216,169,72,0.6)]">{refs.join(" · ")}</p>}
+        {refs && <p className={`font-display text-gold-bright [text-shadow:0_0_3cqw_rgba(216,169,72,0.6)] ${prd.length ? "text-[3.4cqw]" : "text-[5cqw]"}`}>{refs.join(" · ")}</p>}
+        {prd.length > 0 && (
+          <motion.div initial={fx.motion ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.6 }} className="relative z-10 mx-auto mt-[1.4cqh] max-w-[80cqw] space-y-[1.2cqh] rounded-[1.6cqw] border border-gold/30 bg-night/90 px-[3cqw] py-[2cqh] shadow-[0_0_4cqw_rgba(0,0,0,0.7)] backdrop-blur">
+            <p className="text-[1.4cqw] font-semibold uppercase tracking-[0.35em] text-gold">Plano Redentor de Deus</p>
+            {prd.map((t) => (
+              <p key={t} className={`font-display leading-snug text-parchment [text-wrap:balance] [text-shadow:0_0.2cqw_1.5cqw_rgba(0,0,0,0.9)] ${prdSize}`}>
+                {t}
+              </p>
+            ))}
+          </motion.div>
+        )}
+        {open && hideText && evidenceId && <p className="mt-[1.4cqh] text-[1.8cqw] text-mist">O texto do PRD aparece no telão · aqui, só no ícone “PRD”</p>}
       </SealBreak>
       <AnimatePresence>
         {seal === "liberado" && info && (

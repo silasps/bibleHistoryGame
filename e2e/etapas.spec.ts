@@ -131,12 +131,12 @@ test("ao vivo: Jogar agora no slide do tópico, o celular joga, Próximo mostra 
   await host.getByRole("navigation", { name: "Roteiro da sequência" }).getByRole("button", { name: /^\d+ Noé 🎮/ }).click()
   // Antes do "Jogar agora", o celular descansa (olhe para o telão) e o telão não chama.
   await expect(phone.getByText("Olhe para o telão")).toBeVisible()
-  await host.getByRole("button", { name: "Jogar agora" }).click()
+  await host.getByRole("button", { name: "Jogar agora" }).first().click()
   await play(phone)
   await phone.getByRole("button", { name: "Par de animais" }).first().click()
   await expect(projector.getByLabel("Jogo ao vivo")).toContainText("1 jogando", { timeout: 10_000 })
   await expect(projector.getByLabel("Jogo ao vivo")).toContainText("Ana")
-  await host.getByRole("button", { name: /Mostrar pódio/ }).click()
+  await host.getByRole("button", { name: /Mostrar pódio/ }).first().click()
   await expect(projector.getByText("Fim do jogo")).toBeVisible({ timeout: 10_000 })
   await expect(phone.getByText(/Você ficou em 1º/)).toBeVisible({ timeout: 10_000 })
   // O pódio fica no próprio slide: o painel ainda está em Noé.
