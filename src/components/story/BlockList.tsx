@@ -19,8 +19,12 @@ const TEXT: Record<ContentBlock["kind"], string> = {
   reflexao: "font-display text-[1.4rem] leading-snug text-gold-bright md:text-2xl",
 }
 
-/** Lista de blocos editoriais, cada um com seu rótulo de natureza e referências. */
-export function BlockList({ blocks, className, stagger = 0.18 }: { blocks: ContentBlock[]; className?: string; stagger?: number }) {
+/**
+ * Lista de blocos editoriais, cada um com seu rótulo de natureza e referências.
+ * `publico`: telas de quem assiste (pista no celular, Arquivo). O selo "Do resumo"
+ * é informação só para o autor e não aparece ali (pedido do autor, 03/12/2026).
+ */
+export function BlockList({ blocks, className, stagger = 0.18, publico = false }: { blocks: ContentBlock[]; className?: string; stagger?: number; publico?: boolean }) {
   const fx = useFx()
   return (
     <div className={cn("space-y-6", className)}>
@@ -32,7 +36,7 @@ export function BlockList({ blocks, className, stagger = 0.18 }: { blocks: Conte
           transition={{ duration: 0.6, delay: 0.25 + i * stagger, ease: "easeOut" }}
           className={cn("space-y-2", b.kind === "interpretacao" && "border-l-2 border-sky-300/25 pl-4", b.kind === "hipotese_ficcional" && "border-l-2 border-rose/30 pl-4")}
         >
-          <ContentKindBadge kind={b.kind} label={b.label ?? (b.kind !== "parafrase" && b.kind !== "narracao" ? blockLabel(b) : undefined)} />
+          {!(publico && b.kind === "resumo_autor") && <ContentKindBadge kind={b.kind} label={b.label ?? (b.kind !== "parafrase" && b.kind !== "narracao" ? blockLabel(b) : undefined)} />}
           <p className={TEXT[b.kind]}>{b.text}</p>
           <RefList refs={b.refs} />
         </motion.div>

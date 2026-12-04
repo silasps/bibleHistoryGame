@@ -78,7 +78,7 @@ export function JourneyDocuments({ openedDocs, syntheses }: { openedDocs: Record
               <summary className="cursor-pointer font-display text-xl text-parchment">
                 Semana {w.week} · {w.title}
               </summary>
-              <BlockList blocks={syntheses[weekEvidenceId(w.week)].blocks} stagger={0} className="mt-4" />
+              <BlockList blocks={syntheses[weekEvidenceId(w.week)].blocks} stagger={0} className="mt-4" publico />
             </details>
           ))}
         </section>

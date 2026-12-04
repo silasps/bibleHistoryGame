@@ -98,7 +98,7 @@ export function SealedClue({ clue, broken, onBroken, featured = false }: Props) 
                 {clue.refs?.join(" · ")} <span className="text-mist">(NAA)</span>
               </p>
             </div>
-            {clue.synthesis && <BlockList blocks={clue.synthesis} stagger={0.25} />}
+            {clue.synthesis && <BlockList blocks={clue.synthesis} stagger={0.25} publico />}
             {clue.classification && <ConnectionChips primary={clue.classification.primary} secondary={clue.classification.secondary} note={clue.classification.note} />}
           </div>
         )}

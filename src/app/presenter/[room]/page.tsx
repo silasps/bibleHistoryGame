@@ -7,16 +7,18 @@ import { DemoPresenter, LivePresenter } from "@/features/presentation/rooms"
 
 export const metadata: Metadata = { title: "Painel do apresentador", robots: { index: false } }
 
-type Props = { params: Promise<{ room: string }>; searchParams: Promise<{ modo?: string; seq?: string; ensaio?: string }> }
+type Props = { params: Promise<{ room: string }>; searchParams: Promise<{ modo?: string; seq?: string; ensaio?: string; controle?: string }> }
 
 export default async function PresenterRoomPage({ params, searchParams }: Props) {
   const code = normalizeRoomCode((await params).room)
   if (!isRoomCode(code)) notFound()
-  const { modo, seq, ensaio } = await searchParams
+  const { modo, seq, ensaio, controle } = await searchParams
+  // ?controle=1: o celular do apresentador como passador de slides (sem som).
+  const remote = controle === "1"
   if (modo === "demo") {
     const sequenceId = getSequence(seq ?? "")?.id ?? "genesis"
-    return <DemoPresenter code={code} sequenceId={sequenceId} rehearsal={ensaio === "1"} />
+    return <DemoPresenter code={code} sequenceId={sequenceId} rehearsal={ensaio === "1"} remote={remote} />
   }
   if (!isLiveConfigured()) return <p className="p-8 text-mist">Supabase não configurado. Use a demonstração local.</p>
-  return <LivePresenter code={code} />
+  return <LivePresenter code={code} remote={remote} />
 }

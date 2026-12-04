@@ -119,14 +119,14 @@ export function PresenterNotes({ notes: api, sceneId, sceneTitle }: { notes: Not
  * Botão "Nota" na barra do slide: abre um quadro para ler ou escrever a nota
  * desta cena sem rolar a tela. É a mesma nota do quadro "Minhas notas".
  */
-export function NoteButton({ notes: api, sceneId, sceneTitle, open, onOpenChange }: { notes: NotesApi; sceneId: string; sceneTitle?: string; open: boolean; onOpenChange: (open: boolean) => void }) {
+export function NoteButton({ notes: api, sceneId, sceneTitle, open, onOpenChange, compact = false }: { notes: NotesApi; sceneId: string; sceneTitle?: string; open: boolean; onOpenChange: (open: boolean) => void; compact?: boolean }) {
   const body = api.notes[sceneId] ?? ""
   const has = !!body.trim()
   const disabled = api.status === "carregando" || api.status === "sem-nuvem"
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger
-        className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11", has && "border-sky-300/70 bg-sky-300/15 text-sky-100 hover:bg-sky-300/25")}
+        className={cn(buttonVariants({ variant: "outline", size: compact ? "default" : "lg" }), compact ? "h-10 animate-pulse" : "h-11", has && "border-sky-300/70 bg-sky-300/15 text-sky-100 hover:bg-sky-300/25")}
         aria-label={has ? "Ver a minha nota desta cena" : "Escrever uma nota para esta cena"}
       >
         <NotebookPen aria-hidden /> {has ? "Minha nota" : "Nota"}

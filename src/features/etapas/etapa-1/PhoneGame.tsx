@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useFx } from "@/fx/useFx";
 import { HAPTIC, vibrate } from "@/fx/haptics";
 import { CRUZ, PONTOS_TEXTOS } from "@/content/etapas/pontos";
@@ -40,13 +40,16 @@ export function PhoneGame({ game, line, scope, play }: Props) {
     if (p) play(game.id, p.value, p.done).catch(() => {});
   }, [game.id, play]);
 
+  // A mensagem dos pontos aparece NA HORA em que a pessoa termina (sem esperar a sala).
+  const [doneHere, setDoneHere] = useState<string | null>(null);
   const report = useCallback(
     (value: number, done: boolean) => {
+      if (done) setDoneHere(game.id);
       pending.current = { value, done };
       if (done) flush();
       else timer.current ??= window.setTimeout(flush, 600);
     },
-    [flush],
+    [flush, game.id],
   );
   // Pódio: o que estava guardado vai na hora (é a pontuação final).
   const podium = game.phase === "podio";
@@ -118,7 +121,7 @@ export function PhoneGame({ game, line, scope, play }: Props) {
           )}
         </div>
         {(game.pontos === "infinito" || game.pontos === "zera") && (
-          <PointsBurst kind={game.pontos} done={!!game.mine?.done} />
+          <PointsBurst kind={game.pontos} done={doneHere === game.id || !!game.mine?.done} />
         )}
       </div>
       {line && game.kind === "jardim" && (
@@ -131,73 +134,71 @@ export function PhoneGame({ game, line, scope, play }: Props) {
 }
 
 /**
- * Ideia do autor (Rodada 6): ao terminar a Criação, "Você tem pontos
- * infinitos!"; ao terminar o jogo do fruto, o ∞ se desfaz em 0, "Você perdeu
- * todos os pontos." e a meta impossível para vencer (a lei).
+ * Ideia do autor (Rodada 6). A comunicação do jogo é no celular, na hora:
+ * ao terminar a Criação, "Você tem pontos infinitos!"; ao acertar o fruto, o ∞
+ * se desfaz em 0, "Você perdeu todos os pontos.", "Você precisa trabalhar para
+ * conquistar seus pontos agora." e a meta impossível (a lei). O telão vem depois.
  */
 function PointsBurst({ kind, done }: { kind: "infinito" | "zera"; done: boolean }) {
   const fx = useFx();
   const zero = kind === "zera";
+  const after = (s: number) => ({ delay: fx.motion ? s : 0, duration: 0.5 });
+  useEffect(() => {
+    if (done) vibrate(zero ? HAPTIC.no : HAPTIC.light);
+  }, [done, zero]);
   return (
     <AnimatePresence>
       {done && (
         <motion.div
           key={kind}
-          className="pointer-events-none absolute inset-x-3 top-3 z-20"
-          initial={fx.motion ? { opacity: 0, y: -12 } : false}
-          animate={{ opacity: 1, y: 0 }}
+          className="absolute inset-0 z-30 grid place-items-center bg-black/70 p-4 backdrop-blur-[2px]"
+          initial={fx.motion ? { opacity: 0 } : false}
+          animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.5 }}
-          aria-live="polite"
+          transition={{ duration: 0.4 }}
+          aria-live="assertive"
         >
           <div
             className={
               zero
-                ? "mx-auto max-w-xs space-y-1 rounded-2xl border border-white/20 bg-black/80 px-4 py-3 text-center text-white/85"
-                : "mx-auto max-w-xs space-y-1 rounded-2xl border border-gold/70 bg-black/70 px-4 py-3 text-center text-gold-bright shadow-[0_0_28px_rgba(244,210,122,0.55)]"
+                ? "w-full max-w-xs space-y-3 rounded-3xl border border-white/20 bg-night/95 px-5 py-6 text-center text-white/90"
+                : "w-full max-w-xs space-y-3 rounded-3xl border border-gold/70 bg-night/90 px-5 py-6 text-center text-gold-bright shadow-[0_0_40px_rgba(244,210,122,0.5)]"
             }
           >
             {zero ? (
               <>
-                <span className="relative mx-auto inline-grid font-display text-4xl leading-none" aria-hidden>
+                <span className="relative mx-auto inline-grid font-display text-7xl leading-none" aria-hidden>
                   <motion.span
                     className="col-start-1 row-start-1 text-gold-bright"
                     initial={{ opacity: 1, scale: 1 }}
-                    animate={fx.motion ? { opacity: 0, scale: 1.8, filter: "blur(6px)" } : { opacity: 0 }}
-                    transition={{ duration: 1.1, delay: 0.4 }}
+                    animate={fx.motion ? { opacity: 0, scale: 1.8, filter: "blur(8px)" } : { opacity: 0 }}
+                    transition={{ duration: 1.1, delay: 0.5 }}
                   >
                     ∞
                   </motion.span>
                   <motion.span
-                    className="col-start-1 row-start-1 font-sans text-3xl font-semibold tabular-nums"
+                    className="col-start-1 row-start-1 font-sans text-6xl font-semibold tabular-nums text-parchment"
                     initial={fx.motion ? { opacity: 0, scale: 0.6 } : false}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.6, delay: fx.motion ? 1.3 : 0 }}
+                    transition={after(1.4)}
                   >
                     0
                   </motion.span>
                 </span>
-                <motion.p
-                  className="font-display text-xl text-parchment"
-                  initial={fx.motion ? { opacity: 0 } : false}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: fx.motion ? 1.5 : 0 }}
-                >
+                <motion.p className="font-display text-2xl leading-tight text-parchment" initial={fx.motion ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={after(1.6)}>
                   {PONTOS_TEXTOS.perdeu}
                 </motion.p>
-                <motion.p
-                  className="text-sm text-sand"
-                  initial={fx.motion ? { opacity: 0 } : false}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: fx.motion ? 2.3 : 0 }}
-                >
+                <motion.p className="text-base leading-snug text-sand" initial={fx.motion ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={after(2.6)}>
+                  {PONTOS_TEXTOS.trabalhar}
+                </motion.p>
+                <motion.p className="text-sm font-semibold tabular-nums text-[#ffb98a]" initial={fx.motion ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={after(3.6)}>
                   {PONTOS_TEXTOS.meta}
                 </motion.p>
               </>
             ) : (
               <>
                 <motion.span
-                  className="block font-display text-4xl leading-none"
+                  className="block font-display text-7xl leading-none"
                   initial={fx.motion ? { scale: 0.4, rotate: -20 } : false}
                   animate={{ scale: [0.4, 1.3, 1], rotate: 0 }}
                   transition={{ duration: 0.9 }}
@@ -205,7 +206,7 @@ function PointsBurst({ kind, done }: { kind: "infinito" | "zera"; done: boolean 
                 >
                   ∞
                 </motion.span>
-                <p className="font-display text-xl">{PONTOS_TEXTOS.infinito}</p>
+                <p className="font-display text-2xl">{PONTOS_TEXTOS.infinito}</p>
               </>
             )}
           </div>

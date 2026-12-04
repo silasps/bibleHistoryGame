@@ -23,6 +23,8 @@ interface Star {
 
 /** Mais estrelas tocáveis que isso deixa o celular pesado: as mais antigas apagam. */
 const MAX_STARS = 36
+/** Folga do toque em volta da estrela, em px: conta só em cima ou bem perto dela (pedido do autor, 03/12/2026). */
+const NEAR = 6
 
 function StarGlyph({ size }: { size: number }) {
   const file = objectFile("estrela")
@@ -120,10 +122,15 @@ export function Multiply({ game, onProgress, stopped }: { game: MultiplyGame; on
           <motion.button
             key={s.key}
             type="button"
-            onClick={() => tap(s)}
+            onClick={(e) => {
+              // Só conta dentro do círculo da estrela (mais a folga): o canto da caixa não vale.
+              const r = e.currentTarget.getBoundingClientRect()
+              const inside = e.detail === 0 || Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) <= r.width / 2
+              if (inside) tap(s)
+            }}
             aria-label="Contar estrela"
-            className="absolute z-10 grid -translate-x-1/2 -translate-y-1/2 place-items-center"
-            style={{ left: `${s.x}%`, top: `${s.y}%`, width: Math.max(44, s.size), height: Math.max(44, s.size) }}
+            className="absolute z-10 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full"
+            style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.size + NEAR * 2, height: s.size + NEAR * 2 }}
             initial={fx.motion ? { opacity: 0, scale: 0.2 } : false}
             animate={fx.motion ? { opacity: 1, scale: [1, 1.12, 1] } : { opacity: 1 }}
             exit={{ opacity: 0, scale: 1.8 }}

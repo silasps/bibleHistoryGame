@@ -6,10 +6,17 @@ import type { EtapaRoomGame, Gesture } from "@/content/etapas/jogos"
 import { gameSecondsOf } from "@/content/etapas/jogos"
 import { formatRef } from "@/content/refs"
 import { useFx } from "@/fx/useFx"
+import { artFile } from "@/components/art/art-files"
 import { Backdrop } from "../etapa-1/art"
 
-/** Um dedinho em SVG (ponta para cima). */
+/**
+ * O dedinho da tela "Como jogar" (ponta para cima). Quando o autor enviar a
+ * imagem (public/art/objetos/dedo.webp), ela substitui o desenho.
+ */
 function Finger() {
+  const file = artFile("objetos", "dedo")
+  // eslint-disable-next-line @next/next/no-img-element
+  if (file) return <img src={file} alt="" aria-hidden draggable={false} className="h-16 w-auto drop-shadow-[0_3px_6px_rgba(0,0,0,0.6)]" />
   return (
     <svg viewBox="0 0 40 56" className="h-14 w-10 drop-shadow-[0_3px_6px_rgba(0,0,0,0.6)]" aria-hidden>
       <path d="M16 4c0-2 1.6-3.5 3.6-3.5S23.2 2 23.2 4v20l6-1.4c2.4-.5 4.6 1.4 4.4 3.8L32.6 44c-.3 4-3.6 7-7.6 7H16c-3 0-5.6-2-6.4-4.8L5.4 31c-.6-2.2.8-4.4 3-4.8l7.6-1.2z" fill="#fff6e6" stroke="#3a2a1a" strokeWidth="2" strokeLinejoin="round" />

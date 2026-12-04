@@ -55,6 +55,10 @@ export function OverviewStage({ overview, game, hideVerse = false }: { overview:
   const enfase = overview.enfaseId ? getEnfase(overview.enfaseId) : undefined
   const passos = enfase && overview.depth.length <= enfase.passos.length ? enfase.passos.slice(0, overview.depth.length) : []
   const shownLine = passos.length ? undefined : line
+  // Rodízio de layout (pedido do autor, 03/12/2026): imagem à esquerda, à direita, e o texto
+  // sobre a imagem (com fundo escurecido para não perder o contraste). Mapas alternam os lados.
+  const ordem = item ? Math.max(0, overview.revealedItemIds.indexOf(item.id)) : 0
+  const variante: "esquerda" | "direita" | "sobre" = mapa ? (ordem % 2 ? "direita" : "esquerda") : (["esquerda", "direita", "sobre"] as const)[ordem % 3]
 
   // A linha do tempo inteira em destaque: vazia no começo; até hoje no fechamento.
   if (overview.role === "linha" && overview.linha) {
@@ -83,12 +87,22 @@ export function OverviewStage({ overview, game, hideVerse = false }: { overview:
 
       <LayoutGroup>
         {etapa && (overview.role === "abertura" || overview.role === "item" || overview.role === "beat") && (
+          // Sozinha (abertura da etapa), a linha fica em destaque: todos os itens da etapa, eixo forte, acima da legenda.
+          // Com um slide na frente, ela vai para o fundo, apagada (pedido do autor, 03/12/2026).
           <motion.div
-            className="absolute inset-x-0 bottom-0 top-[6cqh]"
-            animate={{ opacity: item || overview.beatId ? 0.32 : 1, filter: item || overview.beatId ? "blur(1.5px)" : "blur(0px)" }}
+            className="absolute inset-x-0 top-[6cqh]"
+            initial={false}
+            animate={{ opacity: item || overview.beatId ? 0.32 : 1, filter: item || overview.beatId ? "blur(1.5px)" : "blur(0px)", bottom: overview.role === "abertura" ? "21%" : "0%" }}
             transition={{ duration: fx.motion ? 0.8 : 0 }}
           >
-            <BibleTimeline etapa={etapa.n} revealed={revealed} focusId={item?.id} spotlightId={item?.id} showTitle={!item && !overview.beatId} />
+            <BibleTimeline
+              etapa={etapa.n}
+              revealed={overview.role === "abertura" ? undefined : revealed}
+              focusId={item?.id}
+              spotlightId={item?.id}
+              showTitle={!item && !overview.beatId}
+              emphasis={overview.role === "abertura"}
+            />
           </motion.div>
         )}
 
@@ -100,27 +114,39 @@ export function OverviewStage({ overview, game, hideVerse = false }: { overview:
           {item && (
             <motion.div
               key={item.id}
-              className={`absolute inset-x-[6cqw] top-[12cqh] grid h-[64cqh] items-center gap-[4cqw] ${mapa ? "grid-cols-[1.35fr_1fr]" : "grid-cols-[46cqh_1fr]"}`}
+              className={`absolute inset-x-[6cqw] top-[12cqh] grid h-[64cqh] items-center gap-[4cqw] ${
+                variante === "sobre" ? "grid-cols-1" : mapa ? (variante === "direita" ? "grid-cols-[1fr_1.35fr]" : "grid-cols-[1.35fr_1fr]") : variante === "direita" ? "grid-cols-[1fr_46cqh]" : "grid-cols-[46cqh_1fr]"
+              }`}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: fx.motion ? 0.5 : 0 }}
             >
               {mapa ? (
-                <div className={`mx-auto max-h-[64cqh] w-full ${mapa.id === "reinos" || mapa.id === "ara" ? "aspect-[600/650] max-w-[59cqh]" : "aspect-[1000/640]"}`}>
+                <div className={`mx-auto max-h-[64cqh] w-full ${variante === "direita" ? "order-2" : ""} ${mapa.id === "reinos" || mapa.id === "ara" ? "aspect-[600/650] max-w-[59cqh]" : "aspect-[1000/640]"}`}>
                   <ContextMap spec={mapa as Parameters<typeof ContextMap>[0]["spec"]} title={`Mapa · ${item.label}`} />
                 </div>
               ) : (
-                <motion.div
-                  layoutId={`art-${item.id}`}
-                  className="aspect-square w-full"
-                  style={{ filter: `drop-shadow(0 0 3cqh ${ITEM_COLORS[item.color]}66)` }}
-                  transition={{ duration: fx.motion ? 0.8 : 0, ease: [0.3, 0.7, 0.2, 1] }}
-                >
-                  <ItemArt art={item.art} color={item.color} title={item.label} className="h-full w-full" />
-                </motion.div>
+                <>
+                  <motion.div
+                    layoutId={`art-${item.id}`}
+                    className={
+                      variante === "sobre"
+                        ? "pointer-events-none absolute -right-[4cqw] -top-[8cqh] aspect-square h-[80cqh] [mask-image:linear-gradient(to_bottom,black_72%,transparent)]"
+                        : `aspect-square w-full ${variante === "direita" ? "order-2" : ""}`
+                    }
+                    style={{ filter: `drop-shadow(0 0 3cqh ${ITEM_COLORS[item.color]}66)` }}
+                    transition={{ duration: fx.motion ? 0.8 : 0, ease: [0.3, 0.7, 0.2, 1] }}
+                  >
+                    <ItemArt art={item.art} color={item.color} title={item.label} className="h-full w-full" />
+                  </motion.div>
+                  {/* Texto sobre a imagem: um véu escuro à esquerda garante o contraste. */}
+                  {variante === "sobre" && (
+                    <div aria-hidden className="pointer-events-none absolute -bottom-[12cqh] -left-[6cqw] -top-[12cqh] right-[22%] bg-gradient-to-r from-night via-night/85 to-transparent" />
+                  )}
+                </>
               )}
-              <div className="space-y-[2cqh]">
+              <div className={`space-y-[2cqh] ${variante === "sobre" ? "relative z-10 max-w-[52cqw]" : variante === "direita" ? "order-1" : ""}`}>
                 <SplitReveal key={item.id} text={item.label} as="h2" by="words" className={`font-display leading-[1.02] [text-wrap:balance] transition-[font-size] duration-500 ${mapa || passos.length ? "text-[4.2cqw]" : "text-[6cqw]"}`} />
                 {also.length > 0 && (
                   <div>

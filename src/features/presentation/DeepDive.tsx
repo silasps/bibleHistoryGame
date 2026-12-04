@@ -33,6 +33,11 @@ function Lines({ title, lines }: { title: string; lines: Linha[] }) {
  * telão). Os textos completos do resumo do autor, as notas de contexto e as
  * linhas de aprofundamento com a fonte. Não traz PRD nem notas privadas.
  */
+/** A cena tem material para o "Aprofundar mais" (o ícone só aparece quando tem). */
+export function hasDeepDive(scene: Scene): boolean {
+  return !!(scene.overview?.itemId || scene.overview?.beatId)
+}
+
 export function DeepDive({ scene, onClose }: { scene: Scene; onClose: () => void }) {
   const o = scene.overview
   const itemIds = o?.itemId ? [o.itemId, ...(o.alsoItemIds ?? [])] : []

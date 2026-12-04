@@ -16,6 +16,7 @@ import {
   Play,
   Plus,
   Power,
+  QrCode,
   Smartphone,
   Sparkle,
   TrainFront,
@@ -53,7 +54,9 @@ import { cn } from "@/lib/utils"
 import { clickerAction } from "./clicker"
 import { DeepDive } from "./DeepDive"
 import { NoteButton, PresenterNotes, usePresenterNotes } from "./PresenterNotes"
-import { NextSlide } from "./NextSlide"
+import { QRCodeSVG } from "qrcode.react"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { PreviewDock } from "./PreviewDock"
 import { PresenterSound } from "./PresenterSound"
 import { PresenterTopics } from "./PresenterTopics"
 import { clock, useElapsed } from "../etapas/games/LiveGameCard"
@@ -78,6 +81,11 @@ interface Props {
   joinUrl: string
   projectorUrl: string
   onDelete?: () => void
+  /**
+   * Controle pelo celular (pedido do autor, 03/12/2026): o mesmo painel, sem som
+   * (a trilha continua no computador) e com Voltar/Próxima grandes no rodapé.
+   */
+  remote?: boolean
 }
 
 /**
@@ -85,7 +93,7 @@ interface Props {
  * Não importa notas privadas: o conteúdo do PRD é falado de memória, e o
  * roteiro fica na Área de preparação.
  */
-export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete }: Props) {
+export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, remote = false }: Props) {
   const { state } = room
   const [confirming, setConfirming] = useState<"end" | "delete" | null>(null)
   const scenes = useMemo(() => (state ? sequenceScenes(state.sequenceId) : []), [state])
@@ -102,7 +110,6 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete }
     return toProjectorView(ahead, { scenes }, getEvidence)
   }, [state, scenes])
   const notes = usePresenterNotes(state?.sequenceId ?? "", scene?.id)
-  const noteHere = !!scene && !!notes.notes[scene.id]?.trim()
   const seal = preview?.scene?.seal
   const liveGame = preview?.scene?.game
   const gameRunning = liveGame?.phase === "on" && liveGame.max > 0
@@ -201,6 +208,9 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete }
           </span>
         </div>
         <RehearsalTimer state={state} scenes={scenes} compact />
+        {remote ? (
+          <span className="rounded-full border border-gold/50 bg-gold/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-gold-bright">Controle no celular · sem som</span>
+        ) : (
         <div className="flex flex-wrap gap-2">
           <PresenterSound />
           <FullscreenButton className="h-11 border border-border bg-transparent text-parchment hover:bg-navy-2" />
@@ -210,6 +220,7 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete }
           <Button variant="outline" size="lg" onClick={() => window.open(joinUrl, "_blank")}>
             <Smartphone /> Simular celular
           </Button>
+          <RemoteQr code={code} live={room.mode === "live"} />
           {state.status !== "ended" ? (
             <Button variant="destructive" size="lg" onClick={() => setConfirming("end")}>
               <Power /> Encerrar
@@ -227,6 +238,7 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete }
             </>
           )}
         </div>
+        )}
       </header>
 
       <ConfirmDialog
@@ -248,27 +260,47 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete }
         />
       )}
 
-      <div className="grid grid-cols-1 gap-6 p-4 md:p-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+      {/* Controle pelo celular: Voltar e Próxima sempre à mão, no rodapé. */}
+      {remote && state.status === "running" && (
+        <div className="fixed inset-x-0 bottom-0 z-50 flex gap-2 border-t border-border bg-night/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
+          <Button variant="outline" size="lg" className="h-16 w-20" onClick={() => send({ type: "prev" })} disabled={state.index === 0} aria-label="Cena anterior">
+            <ChevronLeft className="size-7" />
+          </Button>
+          {scene?.steps && scene.steps.length > 0 && (
+            <Button variant="outline" size="lg" className="h-16 px-3" disabled={state.step >= scene.steps.length} onClick={() => send({ type: "step", delta: 1 })}>
+              <Footprints /> <span className="tabular-nums">{state.step}/{scene.steps.length}</span>
+            </Button>
+          )}
+          <Button size="lg" className="h-16 flex-1 text-xl" onClick={() => send({ type: "next" })} disabled={!next}>
+            Próxima <ChevronRight className="size-7" />
+          </Button>
+        </div>
+      )}
+
+      <div className={cn("grid grid-cols-1 gap-6 p-4 md:p-6 xl:grid-cols-[minmax(0,1fr)_380px]", remote && "pb-28")}>
         <div className="space-y-5">
-          <div className="relative overflow-hidden rounded-2xl border border-border">
-            {/* O som da apresentação toca aqui, no computador do apresentador (o telão é mudo). */}
-            <ProjectorStage view={preview} joinUrl={joinUrl} preview audible />
-            {noteHere && (
-              <button
-                type="button"
-                onClick={() => setNoteOpen(true)}
-                className="absolute left-3 top-3 z-40 inline-flex animate-pulse items-center gap-2 rounded-full border border-sky-300/70 bg-night/90 px-3 py-1.5 text-sm font-semibold text-sky-100 shadow-[0_0_18px_rgba(125,211,252,0.35)] backdrop-blur"
-                title="Você escreveu uma nota para esta cena"
-              >
-                <NotebookPen className="size-4" aria-hidden /> Tem nota sua aqui
-              </button>
+          <div className="overflow-hidden rounded-2xl border border-border">
+            <div className="relative">
+              {/* O som da apresentação toca aqui, no computador do apresentador (o telão é mudo). No controle pelo celular, sem som. */}
+              <ProjectorStage view={preview} joinUrl={joinUrl} preview audible={!remote} />
+              {state.paused && state.status === "running" && (
+                <p className="absolute inset-x-0 bottom-0 z-40 bg-[#5a2a16]/90 px-4 py-2 text-center text-sm font-semibold text-[#ffd9c4]" role="status">
+                  Apresentação pausada · o telão mostra “Pausa”, o tempo parou e a música silenciou
+                </p>
+              )}
+            </div>
+            {/* Acesso rápido (ícones só quando há conteúdo) e o próximo slide, embaixo da prévia, sem cobrir o slide. */}
+            {state.status === "running" && scene && (
+              <PreviewDock
+                scene={scene}
+                step={state.step}
+                onStep={() => void send({ type: "step", delta: 1 })}
+                notes={notes}
+                nextView={!state.paused && !remote ? nextView : null}
+                nextTitle={next?.title}
+                joinUrl={joinUrl}
+              />
             )}
-            {state.paused && state.status === "running" && (
-              <p className="absolute inset-x-0 bottom-0 z-40 bg-[#5a2a16]/90 px-4 py-2 text-center text-sm font-semibold text-[#ffd9c4]" role="status">
-                Apresentação pausada · o telão mostra “Pausa”, o tempo parou e a música silenciou
-              </p>
-            )}
-            {nextView && next && !state.paused && <NextSlide view={nextView} joinUrl={joinUrl} title={next.title} />}
           </div>
 
           {state.status === "lobby" && (
@@ -556,5 +588,34 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete }
         </aside>
       </div>
     </div>
+  )
+}
+
+/**
+ * QR para abrir o controle no celular (só em sala ao vivo: a demonstração
+ * só funciona em abas deste navegador). O celular vira um passador de slides
+ * com o mesmo painel, sem som.
+ */
+function RemoteQr({ code, live }: { code: string; live: boolean }) {
+  const url = typeof window === "undefined" ? "" : `${window.location.origin}/presenter/${code}?controle=1`
+  return (
+    <Popover>
+      <PopoverTrigger className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
+        <QrCode /> Controle no celular
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-80 gap-3 border border-gold/40 bg-ink p-4">
+        {live ? (
+          <>
+            <p className="text-sm text-parchment">Aponte a câmera do seu celular. Ele vira um passador de slides com o mesmo painel; a música continua aqui no computador.</p>
+            <div className="mx-auto rounded-xl bg-parchment p-3">
+              <QRCodeSVG value={url} size={220} bgColor="#f1e8d6" fgColor="#05070d" level="M" aria-label="QR do controle no celular" />
+            </div>
+            <p className="break-all text-xs text-mist">{url.replace(/^https?:\/\//, "")}</p>
+          </>
+        ) : (
+          <p className="text-sm text-mist">Na demonstração, o controle só abre em abas deste navegador. Para usar o celular, crie uma sala ao vivo.</p>
+        )}
+      </PopoverContent>
+    </Popover>
   )
 }

@@ -21,12 +21,12 @@ import { ProjectorStage } from "./ProjectorStage"
 
 const projectorUrl = (code: string, mode: RoomMode) => `/projector/${code}${mode === "demo" ? "?modo=demo" : ""}`
 
-export function DemoPresenter({ code, sequenceId, rehearsal }: { code: string; sequenceId: string; rehearsal: boolean }) {
+export function DemoPresenter({ code, sequenceId, rehearsal, remote = false }: { code: string; sequenceId: string; rehearsal: boolean; remote?: boolean }) {
   const room = useLocalHost(code, { sequenceId, rehearsal })
-  return <PresenterConsole room={room} code={code} joinUrl={joinUrlFor(code, "demo", siteOrigin())} projectorUrl={projectorUrl(code, "demo")} />
+  return <PresenterConsole room={room} code={code} joinUrl={joinUrlFor(code, "demo", siteOrigin())} projectorUrl={projectorUrl(code, "demo")} remote={remote} />
 }
 
-export function LivePresenter({ code }: { code: string }) {
+export function LivePresenter({ code, remote = false }: { code: string; remote?: boolean }) {
   const room = useLiveHost(code)
   const router = useRouter()
   if (room.error && !room.state) return <p className="p-8 text-rose">{room.error}</p>
@@ -36,6 +36,7 @@ export function LivePresenter({ code }: { code: string }) {
       code={code}
       joinUrl={joinUrlFor(code, "live", siteOrigin())}
       projectorUrl={projectorUrl(code, "live")}
+      remote={remote}
       onDelete={async () => {
         await deleteLiveRoom(code)
         router.push("/presenter")

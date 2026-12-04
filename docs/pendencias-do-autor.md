@@ -15,13 +15,18 @@ Entrou no app: 20 ênfases para jovens nos slides da história, a linha do tempo
 - [x] **Aviso da cruz:** continua “Hora do jogo” (3/12/2026).
 - [x] **Quem não toca na cruz** continua com os pontos e a meta: só recebe quem aceita (3/12/2026).
 - [ ] **Jo 6:9:** a NAA diz “um menino”, por isso o slide se chama “O menino dos cinco pães”.
-- [ ] **Imagens novas:** `public/art/items/nao-se-preocupem.webp`, `cinco-paes.webp` e `jovem-rico.webp`. Até chegarem, os três usam o ícone do Ministério de Jesus.
+- [ ] **Imagens novas** (prompts na página “Imagens para gerar”, Etapas 2 e 14):
+  - `public/art/objetos/dedo.webp`: o dedinho da tela “Como jogar” (mão com o indicador para cima, fundo transparente). Até chegar, fica o desenho atual;
+  - `public/art/items/nao-se-preocupem.webp`, `cinco-paes.webp` e `jovem-rico.webp`. Até chegarem, os três usam o ícone do Ministério de Jesus.
 - [ ] **Jogo do altar:** para caber em 15 s, tocar numa pedra já a coloca, e cada toque derrama as quatro talhas. Mudaram duas instruções, que aparecem no celular durante o jogo (arquivo `src/content/etapas/jogos.ts`, jogo “altar”):
   - antes “Arraste as doze pedras para reconstruir o altar”, agora “Toque nas doze pedras para reconstruir o altar”;
   - antes “Derrame a água: quatro talhas, três vezes”, agora “Toque três vezes: quatro talhas de água em cada vez”.
 - [x] **Imagens de 2/12** (27 instaladas em 3/12/2026, com créditos): Samuel, Saul, Davi ungido, Reinado de Davi, Aliança Davídica, Salomão, Templo, Roboão, Divisão do Reino, Jeroboão, Arã, Acabe, Elias, Eliseu, Assíria, Queda de Samaria, os fundos do Carmelo e do Vale de Elá, a funda e o fogo (relíquias), e as peças do altar, Golias e Jericó caída.
 - [x] **Conferir 3 imagens** (confirmado em 3/12/2026): “Exílio Sob o Fogo da Cidade Antiga” foi para a **Queda de Samaria** (pela ordem em que você gerou); o Golias está de frente, e o prompt pedia visto de cima; “Profeta em Trajes Bíblicos Dramáticos” foi para **Eliseu**. Sobraram 4 versões repetidas (uma funda, um bezerro, um Davi e um Samuel).
 - [ ] **Ensaiar com os jogos de 15 s** e dizer se algum ficou curto demais.
+- [ ] **Controle no celular** (3/12/2026): no painel, o botão “Controle no celular” mostra um QR. O seu celular vira um passador de slides com o mesmo painel (Voltar e Próxima grandes no rodapé), sem som; a música continua no computador. Só funciona em sala **ao vivo** (na demonstração, só em abas do mesmo navegador). Teste antes do ensaio.
+- [x] **Painel à mão** (3/12/2026): embaixo da prévia ficam os ícones de acesso rápido (Aprofundar, Tópicos, Aprofundar mais e a sua nota, só quando a cena tem) e o próximo slide, sem cobrir a prévia.
+- [x] **Slides variados** (3/12/2026): os tópicos se revezam entre imagem à esquerda, à direita e texto sobre a imagem (com fundo escurecido). Mapas alternam os lados.
 
 ## Para a nota (folha de notas do Manual, p. 14 e 18)
 

@@ -43,16 +43,18 @@ const OVERVIEW_ROLES = ["abertura", "item", "jogo", "beat", "versiculo", "reflex
 function RoomJourney({ estado }: { estado: "infinito" | "zerado" }) {
   const fx = useFx()
   const zero = estado === "zerado"
+  // O ∞ fica com a frase o tempo todo; depois do fruto, a frase sai em 8 s e ficam o 0 e a meta.
   const [frase, setFrase] = useState(true)
   useEffect(() => {
+    if (!zero) return
     const t = setTimeout(() => setFrase(false), 8000)
     return () => clearTimeout(t)
-  }, [])
+  }, [zero])
   return (
     <motion.div
       className={cn(
         "absolute right-[3cqw] top-[5.4cqh] z-10 max-w-[30cqw] rounded-[1.4cqw] border px-[1.6cqw] py-[0.6cqh] text-right backdrop-blur",
-        zero ? "border-white/20 bg-night/85 text-mist" : "border-gold/60 bg-gold/15 text-gold-bright shadow-[0_0_3cqw_rgba(216,169,72,0.35)]",
+        zero ? "border-white/20 bg-night/85 text-mist" : "border-gold/60 bg-night/85 text-gold-bright shadow-[0_0_3cqw_rgba(216,169,72,0.35)]",
       )}
       initial={fx.motion ? (zero ? { opacity: 0, scale: 1.4, filter: "blur(6px)" } : { opacity: 0, scale: 0.6 }) : false}
       animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
@@ -61,12 +63,12 @@ function RoomJourney({ estado }: { estado: "infinito" | "zerado" }) {
       aria-label={zero ? "Pontos: zero" : "Pontos: infinito"}
     >
       <p className="flex items-baseline justify-end gap-[0.6cqw]">
-        <span className={cn("leading-none tabular-nums", zero ? "font-sans text-[3cqw] font-semibold" : "font-display text-[3.4cqw]")}>{zero ? "0" : "∞"}</span>
+        <span className={cn("leading-none tabular-nums", zero ? "font-sans text-[3cqw] font-semibold" : "font-display text-[4.4cqw]")}>{zero ? "0" : "∞"}</span>
         <span className="text-[1.3cqw] uppercase tracking-[0.2em]">pontos</span>
       </p>
       <AnimatePresence initial={false}>
         {frase && (
-          <motion.p key="frase" className="font-display text-[1.9cqw] leading-tight text-parchment" exit={{ opacity: 0, height: 0 }}>
+          <motion.p key="frase" className="font-display text-[2.2cqw] leading-tight text-parchment" exit={{ opacity: 0, height: 0 }}>
             {zero ? PONTOS_TEXTOS.perdeuSala : PONTOS_TEXTOS.infinitoSala}
           </motion.p>
         )}

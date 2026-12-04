@@ -290,8 +290,24 @@ function PhoneRest({ paused, points }: { paused: boolean; points?: JourneyPoints
       </motion.div>
       <p className="font-display text-3xl text-parchment">{paused ? "Pausa" : "Olhe para o telão"}</p>
       <p className="max-w-xs text-sm text-mist">{paused ? "Já voltamos. Fique por perto." : "Quando for a sua vez, este celular vibra e mostra o que fazer."}</p>
-      {points && <JourneyBadge points={points} />}
+      {points && (points.estado === "infinito" ? <InfiniteCard /> : <JourneyBadge points={points} />)}
     </section>
+  )
+}
+
+/** Depois da Criação (jardim, árvore): o ∞ em destaque no celular em repouso (pedido do autor, 03/12/2026). */
+function InfiniteCard() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      className="w-full max-w-xs space-y-1 rounded-3xl border border-gold/70 bg-gold/10 px-5 py-4 text-center shadow-[0_0_36px_rgba(216,169,72,0.4)]"
+      aria-label="Seus pontos: infinito"
+    >
+      <p className="font-display text-6xl leading-none text-gold-bright">∞</p>
+      <p className="font-display text-2xl text-parchment">{PONTOS_TEXTOS.infinito}</p>
+      <p className="text-base text-sand">{PONTOS_TEXTOS.tudo}</p>
+    </motion.div>
   )
 }
 

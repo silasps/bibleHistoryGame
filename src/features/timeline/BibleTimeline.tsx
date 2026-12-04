@@ -36,10 +36,12 @@ interface Props {
   visited?: ReadonlySet<string>
   onSelect?: (itemId: string) => void
   showTitle?: boolean
+  /** A linha sozinha na tela (abertura da etapa): eixo forte e dourado, datas mais claras. */
+  emphasis?: boolean
   className?: string
 }
 
-export function BibleTimeline({ week, etapa, items, title: titleProp, variant = "stage", focusId, revealed, spotlightId, visited, onSelect, showTitle = true, className }: Props) {
+export function BibleTimeline({ week, etapa, items, title: titleProp, variant = "stage", focusId, revealed, spotlightId, visited, onSelect, showTitle = true, emphasis = false, className }: Props) {
   const base = variant === "trail" ? 12 : 11
   const layout = useMemo(
     () => (items ? layoutPoints(items, base) : etapa !== undefined ? layoutEtapa(etapa, base) : layoutWeek(week ?? 1, base)),
@@ -58,8 +60,16 @@ export function BibleTimeline({ week, etapa, items, title: titleProp, variant = 
       )}
 
       <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-        <line x1="2" y1={AXIS_Y} x2="97" y2={AXIS_Y} stroke="#6b7387" strokeWidth={0.35} strokeDasharray="1.4 1.2" vectorEffect="non-scaling-stroke" />
-        <path d={`M 97 ${AXIS_Y - 1.2} L 98.4 ${AXIS_Y} L 97 ${AXIS_Y + 1.2}`} fill="none" stroke="#6b7387" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+        {emphasis ? (
+          <>
+            {/* Brilho: uma linha larga e transparente por baixo (filtro numa linha de altura zero não aparece). */}
+            <line x1="2" y1={AXIS_Y} x2="97" y2={AXIS_Y} stroke="#f4d27a" strokeOpacity={0.18} strokeWidth={9} vectorEffect="non-scaling-stroke" />
+            <line x1="2" y1={AXIS_Y} x2="97" y2={AXIS_Y} stroke="#d8a948" strokeOpacity={0.9} strokeWidth={2} vectorEffect="non-scaling-stroke" />
+          </>
+        ) : (
+          <line x1="2" y1={AXIS_Y} x2="97" y2={AXIS_Y} stroke="#6b7387" strokeWidth={0.35} strokeDasharray="1.4 1.2" vectorEffect="non-scaling-stroke" />
+        )}
+        <path d={`M 97 ${AXIS_Y - 1.2} L 98.4 ${AXIS_Y} L 97 ${AXIS_Y + 1.2}`} fill="none" stroke={emphasis ? "#d8a948" : "#6b7387"} strokeWidth={emphasis ? 2 : 1.5} vectorEffect="non-scaling-stroke" />
         {layout.cards.map((c) => {
           const color = ITEM_COLORS[c.item.color]
           const visible = !revealed || revealed.has(c.item.id)
@@ -104,7 +114,7 @@ export function BibleTimeline({ week, etapa, items, title: titleProp, variant = 
           />
         ))}
       {layout.ticks.map((t) => (
-        <span key={t.year} className="absolute -translate-x-1/2 text-[1.9cqh] font-medium tabular-nums text-mist/70" style={{ left: `${t.x}%`, top: `${AXIS_Y + 0.8}%` }}>
+        <span key={t.year} className={cn("absolute -translate-x-1/2 text-[1.9cqh] font-medium tabular-nums", emphasis ? "text-sand" : "text-mist/70")} style={{ left: `${t.x}%`, top: `${AXIS_Y + 0.8}%` }}>
           {formatYear(t.year)}
         </span>
       ))}

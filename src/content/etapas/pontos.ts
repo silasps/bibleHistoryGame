@@ -16,12 +16,16 @@ const fmt = (n: number) => n.toLocaleString("pt-BR")
 export const PONTOS_TEXTOS = {
   /** Celular, ao terminar a Criação (autor). */
   infinito: "Você tem pontos infinitos!",
+  /** Celular, em repouso no jardim, junto do ∞ (autor, 03/12/2026). */
+  tudo: "Você tem tudo por aqui.",
   /** Telão, ao terminar a Criação (o mesmo, para a sala). */
   infinitoSala: "Vocês têm pontos infinitos!",
-  /** Celular, ao terminar o jogo do fruto, junto do 0 (autor, 03/12/2026). */
-  perdeu: "Você precisa trabalhar para conquistar seus pontos agora.",
-  /** Telão, quando a sala inteira terminou o jogo do fruto (a mesma frase, para a sala). */
-  perdeuSala: "Vocês precisam trabalhar para conquistar seus pontos agora.",
+  /** Celular, na hora em que a pessoa acerta o fruto, junto do 0 (autor). */
+  perdeu: "Você perdeu todos os pontos.",
+  /** Celular, logo depois (autor, 03/12/2026). */
+  trabalhar: "Você precisa trabalhar para conquistar seus pontos agora.",
+  /** Telão, quando a sala inteira terminou o jogo do fruto. */
+  perdeuSala: "Vocês perderam todos os pontos.",
   /** A meta, logo depois do fruto (autor). */
   meta: `Para vencer o jogo, você precisa alcançar ${fmt(META_PONTOS)} pontos.`,
   /** A meta, curta (selo de pontos, pódio e telão). */
