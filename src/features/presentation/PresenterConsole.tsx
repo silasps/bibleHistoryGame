@@ -18,7 +18,6 @@ import {
   Power,
   QrCode,
   Smartphone,
-  Sparkle,
   TrainFront,
   Trophy,
   Unlock,
@@ -29,7 +28,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { remoteControlLink } from "@/app/actions/live"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 import { getEvidence, sequenceScenes } from "@/content"
 import { getCharacter } from "@/content/characters"
@@ -53,14 +52,16 @@ import { gameSecondsOf, getRoomGame } from "@/content/etapas/jogos"
 import type { HostCommand } from "@/domain/session"
 import { cn } from "@/lib/utils"
 import { clickerAction } from "./clicker"
-import { DeepDive } from "./DeepDive"
-import { NoteButton, PresenterNotes, usePresenterNotes } from "./PresenterNotes"
+import { PresenterNotes, usePresenterNotes } from "./PresenterNotes"
 import { QRCodeSVG } from "qrcode.react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { CnEditor } from "./CnEditor"
+import { NextSlideMini, NextSlidePip, useNextSlideOpen } from "./NextSlide"
 import { PreviewDock } from "./PreviewDock"
 import { PresenterSound } from "./PresenterSound"
 import { PresenterTopics } from "./PresenterTopics"
+import type { Scene } from "@/content/schema"
+import type { SessionState } from "@/domain/session"
 import { clock, useElapsed } from "../etapas/games/LiveGameCard"
 import { ProjectorStage } from "./ProjectorStage"
 import { RehearsalTimer } from "./RehearsalTimer"
@@ -119,7 +120,10 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
   const canPodium = !!gameRunning && liveGame!.players > 0
   const gameElapsed = useElapsed(liveGame?.phase === "on" ? liveGame.startedAt : undefined)
   const [deepOpen, setDeepOpen] = useState(false)
-  const [noteOpen, setNoteOpen] = useState(false)
+  const [pipOpen, setPipOpen] = useNextSlideOpen()
+  // No celular, quando a prévia sai da tela ao rolar, o próximo slide desce para o rodapé.
+  const [stageEl, setStageEl] = useState<HTMLDivElement | null>(null)
+  const stageInView = useInView(stageEl, remote)
   const sealInfo = preview?.scene?.sealInfo
   const counts = poll ? tally(pollState?.votes ?? {}, poll) : null
   const participants = state ? Object.keys(state.participants).length : 0
@@ -195,6 +199,7 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
   }
 
   const Cue = scene?.presenterCue ? CUE_ICON[scene.presenterCue] : null
+  const hasActions = !!(liveGame?.startable && (liveGame.phase === "parado" || liveGame.phase === "on")) || canPodium || !!poll || !!scene?.releases || scene?.visual === "yard-train"
 
   /** Lembrete do versículo (palavra por palavra): no quadro mais abaixo e no ícone "Versículo" da faixa. */
   const verseBody = () =>
@@ -237,18 +242,19 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
             <Users className="size-4" aria-hidden /> {participants}
           </span>
         </div>
-        <RehearsalTimer state={state} scenes={scenes} compact />
+        {!remote && <RehearsalTimer state={state} scenes={scenes} compact />}
         {remote ? (
           <span className="rounded-full border border-gold/50 bg-gold/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-gold-bright">Controle no celular · sem som</span>
         ) : (
         <div className="flex flex-wrap gap-2">
           <PresenterSound />
-          <FullscreenButton className="h-11 border border-border bg-transparent text-parchment hover:bg-navy-2" />
-          <Button variant="outline" size="lg" onClick={() => window.open(projectorUrl, `bph-projector-${code}`)}>
-            <MonitorPlay /> Abrir telão
+          <FullscreenButton className="h-9 gap-1.5 rounded-lg border border-border bg-transparent px-2.5 py-0 font-medium text-parchment hover:bg-navy-2" labelClassName="hidden sm:inline" />
+          {/* No celular, os botões ficam só com o ícone (montagem mobile do autor, 05/12/2026). */}
+          <Button variant="outline" size="lg" onClick={() => window.open(projectorUrl, `bph-projector-${code}`)} aria-label="Abrir telão" title="Abrir telão">
+            <MonitorPlay /> <span className="hidden sm:inline">Abrir telão</span>
           </Button>
-          <Button variant="outline" size="lg" onClick={() => window.open(joinUrl, "_blank")}>
-            <Smartphone /> Simular celular
+          <Button variant="outline" size="lg" onClick={() => window.open(joinUrl, "_blank")} aria-label="Simular celular" title="Simular celular">
+            <Smartphone /> <span className="hidden sm:inline">Simular celular</span>
           </Button>
           <RemoteQr code={code} live={room.mode === "live"} />
           {state.status !== "ended" ? (
@@ -271,6 +277,13 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
         )}
       </header>
 
+      {/* No celular, o tempo (total, limite e cena) fica preso no topo ao rolar (pedido do autor, 05/12/2026). */}
+      {remote && (
+        <div className="sticky top-0 z-40 border-b border-border bg-night/95 px-4 py-2 backdrop-blur">
+          <RehearsalTimer state={state} scenes={scenes} compact />
+        </div>
+      )}
+
       <ConfirmDialog
         open={confirming === "end"}
         onOpenChange={(open) => !open && setConfirming(null)}
@@ -292,25 +305,29 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
 
       {/* Controle pelo celular: Voltar e Próxima sempre à mão, no rodapé. */}
       {remote && state.status === "running" && (
-        <div className="fixed inset-x-0 bottom-0 z-50 flex gap-2 border-t border-border bg-night/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
-          <Button variant="outline" size="lg" className="h-16 w-20" onClick={() => send({ type: "prev" })} disabled={state.index === 0} aria-label="Cena anterior">
-            <ChevronLeft className="size-7" />
-          </Button>
-          {scene?.steps && scene.steps.length > 0 && (
-            <Button variant="outline" size="lg" className="h-16 px-3" disabled={state.step >= scene.steps.length} onClick={() => send({ type: "step", delta: 1 })}>
-              <Footprints /> <span className="tabular-nums">{state.step}/{scene.steps.length}</span>
+        <div className="fixed inset-x-0 bottom-0 z-50 space-y-2 border-t border-border bg-night/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
+          {/* O próximo slide, bem pequeno, quando a prévia (com a miniatura no canto) saiu da tela. */}
+          {pipOpen && !stageInView && !state.paused && nextView && next && <NextSlideMini view={nextView} joinUrl={joinUrl} title={next.title} />}
+          <div className="flex gap-2">
+            <Button variant="outline" size="lg" className="h-16 w-20" onClick={() => send({ type: "prev" })} disabled={state.index === 0} aria-label="Cena anterior">
+              <ChevronLeft className="size-7" />
             </Button>
-          )}
-          <Button size="lg" className="h-16 flex-1 text-xl" onClick={() => send({ type: "next" })} disabled={!next}>
-            Próxima <ChevronRight className="size-7" />
-          </Button>
+            {scene?.steps && scene.steps.length > 0 && (
+              <Button variant="outline" size="lg" className="h-16 px-3" disabled={state.step >= scene.steps.length} onClick={() => send({ type: "step", delta: 1 })}>
+                <Footprints /> <span className="tabular-nums">{state.step}/{scene.steps.length}</span>
+              </Button>
+            )}
+            <Button size="lg" className="h-16 flex-1 text-xl" onClick={() => send({ type: "next" })} disabled={!next}>
+              Próxima <ChevronRight className="size-7" />
+            </Button>
+          </div>
         </div>
       )}
 
-      <div className={cn("grid grid-cols-1 gap-6 p-4 md:p-6 xl:grid-cols-[minmax(0,1fr)_380px]", remote && "pb-28")}>
+      <div className={cn("grid grid-cols-1 gap-6 p-4 md:p-6 xl:grid-cols-[minmax(0,1fr)_380px]", remote && "pb-48")}>
         <div className="space-y-5">
           <div className="overflow-hidden rounded-2xl border border-border">
-            <div className="relative">
+            <div className="relative" ref={setStageEl}>
               {/* O som da apresentação toca aqui, no computador do apresentador (o telão é mudo). No controle pelo celular, sem som. */}
               <ProjectorStage view={preview} joinUrl={joinUrl} preview audible={!remote} />
               {state.paused && state.status === "running" && (
@@ -318,54 +335,107 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
                   Apresentação pausada · o telão mostra “Pausa”, o tempo parou e a música silenciou
                 </p>
               )}
+              {/* O próximo slide, bem pequeno, no canto da prévia (montagem do autor, 05/12/2026). */}
+              {pipOpen && !state.paused && nextView && next && <NextSlidePip view={nextView} joinUrl={joinUrl} title={next.title} />}
             </div>
-            {/* Acesso rápido (ícones só quando há conteúdo) e o próximo slide, embaixo da prévia, sem cobrir o slide. */}
+            {/* Barra dentro da prévia: Voltar, Pausa, Próxima e os ícones do que dá para fazer nesta cena. */}
             {state.status === "running" && scene && (
               <PreviewDock
                 scene={scene}
+                index={state.index}
+                total={scenes.length}
+                nextTitle={next?.title}
                 step={state.step}
                 onStep={(delta) => void send({ type: "step", delta })}
+                paused={state.paused}
+                onPause={() => void send({ type: state.paused ? "resume" : "pause" })}
+                onPrev={() => void send({ type: "prev" })}
+                onNext={() => void send({ type: "next" })}
+                remote={remote}
                 notes={notes}
-                nextView={!state.paused && !remote ? nextView : null}
-                nextTitle={next?.title}
-                joinUrl={joinUrl}
+                cue={Cue && <Cue className="size-3.5 text-gold" />}
+                deepOpen={deepOpen}
+                onDeepOpen={setDeepOpen}
+                moment={state.moment?.kind ?? null}
+                onMoment={(kind) => void send(kind ? { type: "moment", kind } : { type: "clear_moment" })}
+                pipOpen={pipOpen}
+                onPip={setPipOpen}
+                sceneList={(done) => (
+                  <nav aria-label="Lista de cenas" className="p-2">
+                    <SceneList
+                      scenes={scenes}
+                      state={state}
+                      hasNote={(id) => !!notes.notes[id]?.trim()}
+                      onGo={(i) => {
+                        void send({ type: "goto", index: i })
+                        done()
+                      }}
+                      center
+                    />
+                  </nav>
+                )}
                 actions={
-                  <>
-                    {liveGame?.startable && liveGame.phase === "parado" && (
-                      <Button className="h-10" onClick={() => send({ type: "game_start" })}>
-                        <Play /> Jogar agora
-                      </Button>
-                    )}
-                    {canPodium && (
-                      <Button variant="outline" className="h-10 border-gold/50 text-gold-bright" onClick={() => send({ type: "podium" })}>
-                        <Trophy /> Mostrar pódio
-                      </Button>
-                    )}
-                    {scene.releases &&
-                      (!released ? (
-                        <Button className="h-10" onClick={() => send({ type: "release", evidenceId: scene.releases! })}>
-                          <Unlock /> Liberar pista
+                  hasActions ? (
+                    <>
+                      {liveGame?.startable && liveGame.phase === "parado" && (
+                        <Button className="h-9 sm:h-10" onClick={() => send({ type: "game_start" })}>
+                          <Play /> Jogar agora
                         </Button>
-                      ) : (
-                        <Button className="h-10" disabled={seal === "aberto"} onClick={() => send({ type: "cue", kind: "selo" })}>
-                          <Hammer /> {seal === "aberto" ? "Selo aberto no telão" : "Quebrar selo no telão"}
-                          {sealInfo && seal !== "aberto" && <span className="tabular-nums opacity-80">({sealInfo.opened}/{sealInfo.players})</span>}
+                      )}
+                      {liveGame?.startable && liveGame.phase === "on" && (
+                        <p className="flex h-9 items-center justify-center gap-2 rounded-md border border-gold/50 bg-gold/10 px-3 text-sm text-gold-bright sm:h-10" role="status">
+                          <Trophy className="size-4" aria-hidden /> Jogo rodando · <span className={cn("tabular-nums", gameElapsed >= gameSecondsOf(getRoomGame(liveGame.id)) && "text-[#ffb98a]")}>{clock(gameElapsed)}</span> · {liveGame.players} jogando
+                        </p>
+                      )}
+                      {canPodium && (
+                        <Button variant="outline" className="h-9 border-gold/50 text-gold-bright sm:h-10" onClick={() => send({ type: "podium" })} title="Opcional: mostra o pódio no telão; Próxima segue direto">
+                          <Trophy /> Mostrar pódio
                         </Button>
-                      ))}
-                  </>
+                      )}
+                      {poll && (
+                        <>
+                          <Button
+                            variant={pollState?.status === "open" ? "default" : "outline"}
+                            className="h-9 sm:h-10"
+                            onClick={() => send({ type: pollState?.status === "open" ? "close_poll" : "open_poll", pollId: poll.id })}
+                          >
+                            <Vote /> {pollState?.status === "open" ? "Fechar votação" : pollState?.status === "closed" ? "Reabrir votação" : "Abrir votação"}
+                          </Button>
+                          <Button
+                            variant="outline"
+                            className="h-9 sm:h-10"
+                            disabled={!pollState}
+                            onClick={() => pollState && send({ type: pollState.resultsVisible ? "hide_results" : "show_results", pollId: poll.id })}
+                          >
+                            {pollState?.resultsVisible ? <EyeOff /> : <BarChart3 />} {pollState?.resultsVisible ? "Ocultar resultado" : "Revelar resultado"}
+                          </Button>
+                        </>
+                      )}
+                      {scene.releases &&
+                        (!released ? (
+                          <Button className="h-9 sm:h-10" onClick={() => send({ type: "release", evidenceId: scene.releases! })}>
+                            <Unlock /> Liberar pista
+                          </Button>
+                        ) : (
+                          <Button className="h-9 sm:h-10" disabled={seal === "aberto"} onClick={() => send({ type: "cue", kind: "selo" })}>
+                            <Hammer /> {seal === "aberto" ? "Selo aberto no telão" : "Quebrar selo no telão"}
+                            {sealInfo && seal !== "aberto" && <span className="tabular-nums opacity-80">({sealInfo.opened}/{sealInfo.players})</span>}
+                          </Button>
+                        ))}
+                      {scene.visual === "yard-train" && (
+                        <>
+                          <Button variant="outline" className="h-9 sm:h-10" onClick={() => send({ type: "cue", kind: "muro" })}>
+                            <BrickWall /> Levantar o muro
+                          </Button>
+                          <Button variant="outline" className="h-9 sm:h-10" onClick={() => send({ type: "cue", kind: "trem" })}>
+                            <TrainFront /> Passar o trem
+                          </Button>
+                        </>
+                      )}
+                    </>
+                  ) : undefined
                 }
-                verseReminder={
-                  verse && (
-                    <Popover>
-                      <PopoverTrigger className={cn(buttonVariants({ variant: "outline", size: "default" }), "h-10 gap-1.5 px-3")} aria-label="Lembrete do versículo (texto oculto)">
-                        <BookOpenText /> Versículo
-                      </PopoverTrigger>
-                      <PopoverContent align="start" className="w-[min(36rem,92vw)] gap-3 border border-gold/40 bg-ink p-4">
-                        {verseBody()}
-                      </PopoverContent>
-                    </Popover>
-                  )
-                }
+                verse={verseBody()}
               />
             )}
           </div>
@@ -378,132 +448,22 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
 
           {state.status === "running" && scene && (
             <>
-              <div className="space-y-3 rounded-2xl border border-border bg-ink p-4">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <p className="flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-mist">
-                    Cena {state.index + 1} de {scenes.length}
-                    {Cue && <Cue className="size-4 text-gold" />}
-                  </p>
-                  <h1 className="mt-1 font-display text-3xl">{scene.title}</h1>
-                  {next && <p className="mt-1 text-sm text-mist">A seguir: {next.title}</p>}
+              {(enfase || cnSlot) && (
+                <div className="space-y-2 rounded-2xl border border-gold/30 bg-ink p-4">
                   {enfase && (
-                    <p className="mt-2 inline-flex flex-wrap items-center gap-x-2 rounded-xl border border-gold/50 bg-gold/10 px-3 py-1.5 text-sm text-sand">
+                    <p className="inline-flex flex-wrap items-center gap-x-2 rounded-xl border border-gold/50 bg-gold/10 px-3 py-1.5 text-sm text-sand">
                       <span className="font-semibold text-gold-bright">✦ Ênfase · {enfaseSeconds(enfase)} s</span>
                       {enfase.passos.length > 0 && <span>{enfase.passos.length} passos no Aprofundar</span>}
                     </p>
                   )}
                   {cnSlot && (
-                    <p className="mt-2 rounded-xl border border-gold/50 bg-gold/10 px-3 py-1.5 text-sm text-sand">
+                    <p className="rounded-xl border border-gold/50 bg-gold/10 px-3 py-1.5 text-sm text-sand">
                       <span className="font-semibold text-gold-bright">Caráter e Natureza · 25 s</span> · junto, a sua revelação pessoal da semana {scene.overview?.week}
                     </p>
                   )}
                   {cnSlot && <CnEditor sequenceId={state.sequenceId} slotId={cnSlot.id} week={scene.overview?.week} />}
                 </div>
-                <div className="flex gap-2">
-                  <Button
-                    variant={state.paused ? "default" : "outline"}
-                    size="lg"
-                    className={cn("h-14 px-4 text-base", state.paused && "animate-pulse")}
-                    onClick={() => send({ type: state.paused ? "resume" : "pause" })}
-                    title="Atalho: P"
-                  >
-                    {state.paused ? <Play className="size-5" /> : <Pause className="size-5" />} {state.paused ? "Retomar" : "Pausar"}
-                  </Button>
-                  <Button variant="outline" size="lg" className="h-14 w-14" onClick={() => send({ type: "prev" })} disabled={state.index === 0} aria-label="Cena anterior">
-                    <ChevronLeft className="size-6" />
-                  </Button>
-                  <Button size="lg" className="h-14 px-6 text-lg" onClick={() => send({ type: "next" })} disabled={!next}>
-                    Próxima <ChevronRight className="size-6" />
-                  </Button>
-                </div>
-              </div>
-                <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3" role="toolbar" aria-label="Ações deste slide">
-                  {liveGame?.startable && liveGame.phase === "parado" && (
-                    <Button size="lg" className="h-11" onClick={() => send({ type: "game_start" })}>
-                      <Play /> Jogar agora
-                    </Button>
-                  )}
-                  {liveGame?.startable && liveGame.phase === "on" && (
-                    <p className="flex h-11 items-center justify-center gap-2 rounded-md border border-gold/50 bg-gold/10 px-3 text-sm text-gold-bright" role="status">
-                      <Trophy className="size-4" aria-hidden /> Jogo rodando · <span className={cn("tabular-nums", gameElapsed >= gameSecondsOf(getRoomGame(liveGame.id)) && "text-[#ffb98a]")}>{clock(gameElapsed)}</span> · {liveGame.players} jogando
-                    </p>
-                  )}
-                  {canPodium && (
-                    <Button variant="outline" size="lg" className="h-11 border-gold/50 text-gold-bright" onClick={() => send({ type: "podium" })} title="Opcional: mostra o pódio no telão; Próxima segue direto">
-                      <Trophy /> Mostrar pódio
-                    </Button>
-                  )}
-
-                  {poll && (
-                    <>
-                      <Button
-                        variant={pollState?.status === "open" ? "default" : "outline"}
-                        size="lg"
-                        className="h-11"
-                        onClick={() => send({ type: pollState?.status === "open" ? "close_poll" : "open_poll", pollId: poll.id })}
-                      >
-                        <Vote /> {pollState?.status === "open" ? "Fechar votação" : pollState?.status === "closed" ? "Reabrir votação" : "Abrir votação"}
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="lg"
-                        className="h-11"
-                        disabled={!pollState}
-                        onClick={() => pollState && send({ type: pollState.resultsVisible ? "hide_results" : "show_results", pollId: poll.id })}
-                      >
-                        {pollState?.resultsVisible ? <EyeOff /> : <BarChart3 />} {pollState?.resultsVisible ? "Ocultar resultado" : "Revelar resultado"}
-                      </Button>
-                    </>
-                  )}
-
-                  {scene.releases &&
-                    (!released ? (
-                      <Button size="lg" className="h-11" onClick={() => send({ type: "release", evidenceId: scene.releases! })}>
-                        <Unlock /> Liberar pista
-                      </Button>
-                    ) : (
-                      <Button size="lg" className="h-11" disabled={seal === "aberto"} onClick={() => send({ type: "cue", kind: "selo" })}>
-                        <Hammer />
-                        {seal === "aberto" ? "Selo aberto no telão" : "Quebrar selo no telão"}
-                        {sealInfo && seal !== "aberto" && (
-                          <span className="tabular-nums opacity-80">
-                            ({sealInfo.opened}/{sealInfo.players})
-                          </span>
-                        )}
-                      </Button>
-                    ))}
-
-                  {scene.steps && scene.steps.length > 0 && (
-                    <>
-                      <Button size="lg" className="h-11" disabled={state.step >= scene.steps.length} onClick={() => send({ type: "step", delta: 1 })}>
-                        <Footprints /> {scene.overview ? "Aprofundar" : "Próximo candidato"} ({state.step}/{scene.steps.length})
-                      </Button>
-                      <Button variant="outline" size="lg" className="h-11" disabled={state.step === 0} onClick={() => send({ type: "step", delta: -1 })}>
-                        {scene.overview ? "Voltar linha" : "Voltar candidato"}
-                      </Button>
-                    </>
-                  )}
-
-                  {scene.visual === "yard-train" && (
-                    <>
-                      <Button variant="outline" size="lg" className="h-11" onClick={() => send({ type: "cue", kind: "muro" })}>
-                        <BrickWall /> Levantar o muro
-                      </Button>
-                      <Button variant="outline" size="lg" className="h-11" onClick={() => send({ type: "cue", kind: "trem" })}>
-                        <TrainFront /> Passar o trem
-                      </Button>
-                    </>
-                  )}
-                  <span className="flex-1" />
-                  <NoteButton notes={notes} sceneId={scene.id} sceneTitle={scene.title} open={noteOpen} onOpenChange={setNoteOpen} />
-                  <Button variant={deepOpen ? "default" : "outline"} size="lg" className="h-11" onClick={() => setDeepOpen((o) => !o)} title="Atalho: A">
-                    <BookOpenText /> Aprofundar mais
-                  </Button>
-                </div>
-              </div>
-
-              {deepOpen && <DeepDive scene={scene} onClose={() => setDeepOpen(false)} />}
+              )}
 
               <PresenterTopics scene={scene} />
 
@@ -545,20 +505,6 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
                 </div>
               )}
 
-              <div className="flex flex-wrap gap-2 rounded-2xl border border-border bg-ink p-4">
-                <p className="w-full text-xs uppercase tracking-[0.25em] text-mist">Momentos</p>
-                <Button variant="outline" onClick={() => send({ type: "moment", kind: "haja-luz" })}>
-                  <Sparkle /> Haja luz
-                </Button>
-                <Button variant="outline" onClick={() => send({ type: "moment", kind: "luzes" })}>
-                  <Lightbulb /> Luzes do público
-                </Button>
-                {state.moment && (
-                  <Button variant="ghost" onClick={() => send({ type: "clear_moment" })}>
-                    Encerrar momento
-                  </Button>
-                )}
-              </div>
             </>
           )}
 
@@ -582,10 +528,6 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
               </Button>
             </div>
           )}
-
-          <p className="text-xs text-mist">
-            Atalhos: → , espaço ou Page Down avança · ← ou Page Up volta · D aprofunda · P ou B pausa · F tela cheia · V abre/fecha votação ou lembra o versículo (Shift+V: tudo) · R revela resultado · L libera a pista (de novo: quebra o selo no telão). O passador de slides funciona aqui e na janela do telão.
-          </p>
         </div>
 
         <aside className="space-y-6">
@@ -593,37 +535,7 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
             <RehearsalTimer state={state} scenes={scenes} />
           </div>
           <nav aria-label="Roteiro da sequência" className="rounded-2xl border border-border bg-ink p-2">
-            <ol className="max-h-[60dvh] overflow-y-auto">
-              {scenes.map((s, i) => {
-                const SCue = s.presenterCue ? CUE_ICON[s.presenterCue] : null
-                const spent = state.timing.sceneMs[s.id]
-                const newEtapa = s.overview?.etapa !== undefined && s.overview.etapa !== scenes[i - 1]?.overview?.etapa
-                return (
-                  <li key={s.id}>
-                    {newEtapa && <p className="px-3 pb-1 pt-3 text-[0.65rem] uppercase tracking-[0.3em] text-gold">Etapa {s.overview!.etapa} · {getEtapa(s.overview!.etapa!)?.title}</p>}
-                    <button
-                      onClick={() => state.status === "running" && send({ type: "goto", index: i })}
-                      disabled={state.status !== "running"}
-                      aria-current={i === state.index ? "step" : undefined}
-                      className={cn(
-                        "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors",
-                        i === state.index ? "bg-gold/15 text-parchment" : "text-mist hover:bg-navy-2 hover:text-parchment",
-                      )}
-                    >
-                      <span className="w-6 text-right font-mono text-xs tabular-nums text-mist">{i + 1}</span>
-                      <span className="flex-1 truncate">{s.title}</span>
-                      {s.optional && <span className="rounded-full border border-border px-1.5 text-[0.6rem] uppercase tracking-wider text-mist" title="Pode pular quando faltar tempo">opcional</span>}
-                      {s.game?.startable && <span className="text-xs" title="Tópico com jogo: aperte “Jogar agora” se quiser jogar">🎮</span>}
-                      {notes.notes[s.id]?.trim() && <NotebookPen className="size-3.5 shrink-0 text-sky-200" aria-label="Tem nota sua" />}
-                      {SCue && <SCue className="size-3.5 shrink-0 text-gold/80" />}
-                      <span className="w-12 text-right font-mono text-xs tabular-nums text-mist/70">
-                        {spent ? `${Math.round(spent / 1000)}s` : `~${Math.round(s.estimatedSeconds / 60)}m`}
-                      </span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ol>
+            <SceneList scenes={scenes} state={state} hasNote={(id) => !!notes.notes[id]?.trim()} onGo={(i) => send({ type: "goto", index: i })} />
           </nav>
           <p className="text-xs leading-relaxed text-mist">
             O roteiro de fala fica na Área de preparação, nunca neste painel.
@@ -652,8 +564,8 @@ function RemoteQr({ code, live }: { code: string; live: boolean }) {
   }
   return (
     <Popover onOpenChange={abrir}>
-      <PopoverTrigger className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
-        <QrCode /> Controle no celular
+      <PopoverTrigger className={cn(buttonVariants({ variant: "outline", size: "lg" }))} aria-label="Controle no celular" title="Controle no celular">
+        <QrCode /> <span className="hidden sm:inline">Controle no celular</span>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 gap-3 border border-gold/40 bg-ink p-4">
         {live ? (
@@ -674,4 +586,72 @@ function RemoteQr({ code, live }: { code: string; live: boolean }) {
       </PopoverContent>
     </Popover>
   )
+}
+
+/** A lista de cenas: o roteiro do lado e o ícone "Lista de cenas" da barra (que abre centrada na cena atual). */
+function SceneList({ scenes, state, hasNote, onGo, center = false }: { scenes: Scene[]; state: SessionState; hasNote: (sceneId: string) => boolean; onGo: (index: number) => void; center?: boolean }) {
+  const list = useRef<HTMLOListElement>(null)
+  useEffect(() => {
+    if (!center) return
+    // Só rola a própria lista (nunca a página) até a cena atual, assim que o quadro aparece.
+    let raf = 0
+    let tries = 0
+    const go = () => {
+      const ol = list.current
+      const li = ol?.querySelector<HTMLElement>("[aria-current]")
+      if (!ol || !li) return
+      if (ol.clientHeight === 0 && tries++ < 30) {
+        raf = requestAnimationFrame(go)
+        return
+      }
+      ol.scrollTop = li.offsetTop - ol.clientHeight / 2 + li.offsetHeight / 2
+    }
+    raf = requestAnimationFrame(go)
+    return () => cancelAnimationFrame(raf)
+  }, [center])
+  return (
+    <ol ref={list} className={cn("relative overflow-y-auto", center ? "max-h-[min(55vh,calc(var(--available-height)-2rem))]" : "max-h-[60dvh]")}>
+      {scenes.map((s, i) => {
+        const SCue = s.presenterCue ? CUE_ICON[s.presenterCue] : null
+        const spent = state.timing.sceneMs[s.id]
+        const newEtapa = s.overview?.etapa !== undefined && s.overview.etapa !== scenes[i - 1]?.overview?.etapa
+        return (
+          <li key={s.id}>
+            {newEtapa && <p className="px-3 pb-1 pt-3 text-[0.65rem] uppercase tracking-[0.3em] text-gold">Etapa {s.overview!.etapa} · {getEtapa(s.overview!.etapa!)?.title}</p>}
+            <button
+              onClick={() => state.status === "running" && onGo(i)}
+              disabled={state.status !== "running"}
+              aria-current={i === state.index ? "step" : undefined}
+              className={cn(
+                "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors",
+                i === state.index ? "bg-gold/15 text-parchment" : "text-mist hover:bg-navy-2 hover:text-parchment",
+              )}
+            >
+              <span className="w-6 text-right font-mono text-xs tabular-nums text-mist">{i + 1}</span>
+              <span className="flex-1 truncate">{s.title}</span>
+              {s.optional && <span className="rounded-full border border-border px-1.5 text-[0.6rem] uppercase tracking-wider text-mist" title="Pode pular quando faltar tempo">opcional</span>}
+              {s.game?.startable && <span className="text-xs" title="Tópico com jogo: aperte “Jogar agora” se quiser jogar">🎮</span>}
+              {hasNote(s.id) && <NotebookPen className="size-3.5 shrink-0 text-sky-200" aria-label="Tem nota sua" />}
+              {SCue && <SCue className="size-3.5 shrink-0 text-gold/80" />}
+              <span className="w-12 text-right font-mono text-xs tabular-nums text-mist/70">
+                {spent ? `${Math.round(spent / 1000)}s` : `~${Math.round(s.estimatedSeconds / 60)}m`}
+              </span>
+            </button>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+/** A prévia está na tela? (no celular, abaixo da faixa do tempo e acima do rodapé). */
+function useInView(el: HTMLElement | null, active: boolean) {
+  const [inView, setInView] = useState(true)
+  useEffect(() => {
+    if (!active || !el || typeof IntersectionObserver === "undefined") return
+    const io = new IntersectionObserver(([e]) => setInView(e.intersectionRatio >= 0.5), { rootMargin: "-56px 0px -120px 0px", threshold: [0, 0.5, 1] })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [el, active])
+  return inView
 }

@@ -3,6 +3,7 @@
 import { ScrollText, Trophy, X } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 import type { ReactNode } from "react"
+import { PROGRESSO } from "@/content/etapas/pontos"
 import { ALL_RELICS } from "@/content/etapas/relics"
 import { formatRef } from "@/content/refs"
 import type { Inventory } from "@/domain/relics"
@@ -11,16 +12,17 @@ import { cn } from "@/lib/utils"
 import { RelicBar } from "../etapas/etapa-1/AfterFall"
 import { RelicIcon } from "../etapas/etapa-1/art"
 
-export type DockPanel = "conquistas" | "arquivo"
+export type DockPanel = "pontos" | "arquivo"
 
 /** Barra de ícones no pé do celular, como num app de jogo. */
 export function PhoneDock({
-  relics,
+  newPoints,
   clues,
   fresh,
   onOpen,
 }: {
-  relics: number
+  /** Os pontos mudaram desde a última vez que a pessoa abriu "Pontos". */
+  newPoints: boolean
   clues: number
   /** Há pista liberada esperando ser quebrada no Arquivo. */
   fresh: boolean
@@ -29,20 +31,22 @@ export function PhoneDock({
   return (
     <nav aria-label="Seus itens" className="relative z-20 shrink-0 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
       <div className="mx-auto flex max-w-md items-center justify-center gap-3 rounded-full border border-gold/25 bg-night/85 p-1.5 backdrop-blur">
-        <DockButton icon={<Trophy className="size-5" aria-hidden />} label="Conquistas" count={relics} onClick={() => onOpen("conquistas")} />
+        <DockButton icon={<Trophy className="size-5" aria-hidden />} label={PROGRESSO.botao} count={0} dot={newPoints} dotLabel="Pontos novos" onClick={() => onOpen("pontos")} />
         <DockButton icon={<ScrollText className="size-5" aria-hidden />} label="Arquivo" count={clues} dot={fresh} onClick={() => onOpen("arquivo")} />
       </div>
     </nav>
   )
 }
 
-function DockButton({ icon, label, count, dot, onClick }: { icon: ReactNode; label: string; count: number; dot?: boolean; onClick: () => void }) {
+function DockButton({ icon, label, count, dot, dotLabel = "Pista nova", onClick }: { icon: ReactNode; label: string; count: number; dot?: boolean; dotLabel?: string; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className="relative flex h-11 flex-1 items-center justify-center gap-2 rounded-full text-sm font-semibold text-parchment active:bg-gold/15">
-      <span className="text-gold">{icon}</span>
+      <span className="relative text-gold">
+        {icon}
+        {dot && <span className="absolute -right-1.5 -top-1 size-2.5 animate-pulse rounded-full bg-gold-bright shadow-[0_0_10px_#f4d27a]" aria-label={dotLabel} />}
+      </span>
       {label}
       {count > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-gold/90 px-1.5 text-[0.7rem] tabular-nums text-night">{count}</span>}
-      {dot && <span className="absolute right-3 top-1.5 size-2.5 animate-pulse rounded-full bg-gold-bright shadow-[0_0_10px_#f4d27a]" aria-label="Pista nova" />}
     </button>
   )
 }
@@ -78,11 +82,15 @@ export function PhoneSheet({ title, open, onClose, children }: { title: string; 
   )
 }
 
-/** Conquistas: o inventário e todas as relíquias (as que faltam aparecem apagadas). */
-export function Achievements({ inventory }: { inventory: Inventory }) {
+/**
+ * As relíquias (as que faltam aparecem apagadas). No celular da sala, a soma
+ * dos pontos vem do servidor (tela "Seus pontos"), então a barra do inventário
+ * local, com outra conta, fica de fora (`bar={false}`).
+ */
+export function Achievements({ inventory, bar = true }: { inventory: Inventory; bar?: boolean }) {
   return (
     <>
-      <RelicBar inventory={inventory} />
+      {bar && <RelicBar inventory={inventory} />}
       <ul className="grid grid-cols-3 gap-2">
         {ALL_RELICS.map((r) => {
           const owned = inventory.relics.includes(r.id)

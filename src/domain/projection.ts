@@ -11,6 +11,7 @@ import type {
 } from "@/content/schema"
 import { tally, type PollStatus, type TallyRow } from "./poll"
 import { META_PONTOS } from "@/content/etapas/pontos"
+import { starsOf, type Stars } from "./progress"
 import { gamePoints } from "./score"
 import { sealGameId, type CueKind, type MomentKind, type PlayResult, type SessionNarrative, type SessionState } from "./session"
 
@@ -103,6 +104,22 @@ export interface JourneyPoints {
   meta?: number
 }
 
+/**
+ * Um jogo da soma da jornada (etapas 2–11), na tela de pontos do celular.
+ * O nome só aparece quando o jogo chega; os próximos mostram só a etapa.
+ */
+export interface ProgressGame {
+  id: string
+  etapa?: number
+  /** "feito" (jogou), "agora" (o jogo da cena), "nao-jogado" (passou sem jogar) ou "futuro". */
+  status: "feito" | "agora" | "nao-jogado" | "futuro"
+  title?: string
+  points?: number
+  stars?: Stars
+  /** Colocação neste jogo (1º, 2º, 3º viram medalha). */
+  place?: number
+}
+
 /** Minijogo da cena: o telão vê a soma da sala; o celular, o próprio resultado. */
 export interface GameView {
   id: string
@@ -167,8 +184,6 @@ export interface ProjectorView {
     game?: GameView
   }
   results?: GameResults
-  /** Pontos da sala na Etapa 1: ∞ depois da Criação, 0 depois do fruto (Rodada 6). */
-  journey?: "infinito" | "zerado"
 }
 
 /** Posição de uma pista no trilho da sequência (1ª, 2ª…). */
@@ -204,7 +219,7 @@ export interface AudienceView {
   status: SessionState["status"]
   paused: boolean
   moment: { kind: MomentKind; startedAt: number; myOrder: number; total: number } | null
-  me: { id: string; nickname?: string; lit: boolean; points?: JourneyPoints } | null
+  me: { id: string; nickname?: string; lit: boolean; points?: JourneyPoints; progress: ProgressGame[] } | null
   scene: null | {
     id: string
     type: SceneType
@@ -332,19 +347,27 @@ function journeyPointsFor(state: SessionState, narrative: SessionNarrative, pid:
   return undefined
 }
 
-/** Pontos da sala no telão durante a Etapa 1: ∞ depois da Criação; 0 depois do fruto, até o fim da etapa. */
-function roomJourney(state: SessionState, narrative: SessionNarrative): ProjectorView["journey"] {
-  const { inf, zera } = fallMarks(narrative)
-  const scene = narrative.scenes[state.index]
-  if (!inf || !zera || !scene) return undefined
-  if (state.index > inf.index && state.index < zera.index) return "infinito"
-  if (state.index === zera.index) {
-    // O telão zera quando todos na sala chegaram ao fruto.
-    const pids = Object.keys(state.participants)
-    return pids.length > 0 && pids.every((pid) => state.plays?.[zera.gameId]?.[pid]?.done) ? "zerado" : "infinito"
-  }
-  if (state.index > zera.index && scene.overview?.etapa === narrative.scenes[zera.index].overview?.etapa) return "zerado"
-  return undefined
+/**
+ * Os jogos que entram na soma da jornada (depois do fruto, sem a cruz), com o
+ * resultado da pessoa em cada um: a lista de conquistas da tela de pontos.
+ */
+function progressFor(state: SessionState, narrative: SessionNarrative, pid: string): ProgressGame[] {
+  const from = fallMarks(narrative).zera?.index ?? -1
+  return narrative.scenes.flatMap((sc, i): ProgressGame[] => {
+    const g = sc.game
+    if (i <= from || !g || g.max <= 0 || g.pontos === "restaura") return []
+    const base = { id: g.id, etapa: sc.overview?.etapa }
+    const title = g.title ?? sc.title
+    const r = state.plays?.[g.id]?.[pid]
+    const now = state.status === "running" && i === state.index
+    if (r && (r.done || !now)) {
+      const points = gamePoints(r.value, g.max)
+      return [{ ...base, status: "feito", title, points, stars: starsOf(points), place: ranking(state, g.id).find((x) => x.pid === pid)?.place }]
+    }
+    if (now) return [{ ...base, status: "agora", title }]
+    if (state.status !== "lobby" && i < state.index) return [{ ...base, status: "nao-jogado", title }]
+    return [{ ...base, status: "futuro" }]
+  })
 }
 
 /** Pódio do jogo do slide atual: aparece quando o apresentador aperta Próximo e fica até ele avançar. */
@@ -469,7 +492,6 @@ export function toProjectorView(
       game: gameView(state, narrative, null, true),
     },
     results: resultsView(state, narrative),
-    journey: roomJourney(state, narrative),
   }
 }
 
@@ -539,7 +561,13 @@ export function toAudienceView(
     paused: state.paused,
     moment: state.moment ? { ...state.moment, myOrder: participant?.order ?? 0, total } : null,
     me: participant
-      ? { id: participant.id, nickname: participant.nickname, lit: !!state.lights[participant.id], points: journeyPointsFor(state, narrative, participant.id) }
+      ? {
+          id: participant.id,
+          nickname: participant.nickname,
+          lit: !!state.lights[participant.id],
+          points: journeyPointsFor(state, narrative, participant.id),
+          progress: progressFor(state, narrative, participant.id),
+        }
       : null,
     scene: scene
       ? {

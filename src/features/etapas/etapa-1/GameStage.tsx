@@ -6,7 +6,7 @@ import { CREATION, FORBIDDEN_FRUIT, GARDEN_TARGETS } from "@/content/etapas/etap
 import { formatRef } from "@/content/refs"
 import type { GameView } from "@/domain/projection"
 import { useFx } from "@/fx/useFx"
-import { CRUZ, PONTOS_TEXTOS } from "@/content/etapas/pontos"
+import { CRUZ } from "@/content/etapas/pontos"
 import { AfterFallStage } from "./AfterFall"
 import { CrossMark } from "./PhoneGame"
 import { Backdrop, Fruit, Serpent } from "./art"
@@ -84,20 +84,6 @@ function CreationGallery({ game, line }: { game: GameView; line?: string }) {
       <p className="absolute right-[4cqw] top-[3.6cqh] text-[1.5cqw] tabular-nums text-sand">
         {game.players > 0 ? `${game.players} ${game.players === 1 ? "pessoa criando" : "pessoas criando"}` : ""}
       </p>
-      {/* Rodada 6 (ideia do autor): terminada a Criação, todos ganham ∞ pontos. */}
-      {game.pontos === "infinito" && revealed >= game.max && (
-        <motion.p
-          className="absolute left-1/2 top-[1.6cqh] flex -translate-x-1/2 items-baseline gap-[0.8cqw] rounded-full border border-gold/60 bg-gold/15 px-[2cqw] py-[0.4cqh] text-gold-bright shadow-[0_0_4cqw_rgba(216,169,72,0.45)]"
-          initial={fx.motion ? { opacity: 0, scale: 0.5 } : false}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ type: "spring", stiffness: 200, damping: 12 }}
-          aria-label="Pontos: infinito"
-        >
-          <span className="font-display text-[4cqw] leading-none">∞</span>
-          <span className="text-[1.4cqw] uppercase tracking-[0.2em]">pontos</span>
-          <span className="ml-[0.6cqw] font-display text-[2cqw] normal-case tracking-normal text-parchment">{PONTOS_TEXTOS.infinitoSala}</span>
-        </motion.p>
-      )}
       {line && <StageLine line={line} />}
     </div>
   )

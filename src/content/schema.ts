@@ -269,6 +269,8 @@ export const Scene = z
       .object({
         id: z.string().regex(/^[a-z0-9-]+$/),
         kind: z.enum(GAME_KINDS),
+        /** Nome do jogo (ex.: "Para dentro da arca"), para os pontos do celular. */
+        title: z.string().optional(),
         max: z.number().int().min(0).default(0),
         /** Só roda quando o apresentador aperta "Jogar agora" (etapas 2–11). */
         startable: z.boolean().default(false),

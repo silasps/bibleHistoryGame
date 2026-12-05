@@ -248,7 +248,7 @@ function etapaScenes(etapa: Etapa): SceneInput[] {
         overview: { role: "item", week: item.week, etapa: etapa.n, itemId: item.id, alsoItemIds: also.length + guests.length ? [...also, ...guests] : undefined, mapa, stageLine: mainLine, enfaseId: enfase?.id },
         // Os momentos (suas falas e os rascunhos) viram linhas do "Aprofundar" do tópico: você toca no assunto se quiser.
         steps: [...enfaseSteps, ...depthSteps(others), ...group.flatMap(extraSteps), ...itemBeats.flatMap(beatSteps)],
-        game: game && { id: game.id, kind: game.kind, max: game.max, startable: game.aoVivo, pontos: game.pontos },
+        game: game && { id: game.id, kind: game.kind, title: game.title, max: game.max, startable: game.aoVivo, pontos: game.pontos },
         presenterCue: "historia",
         // Jogo ao vivo: a estimativa só soma quando o apresentador marca "vou jogar ao vivo" (Área de preparação).
         // Rodada 6: slide comum ~10 s; ênfase, o tempo dela; jogos da Etapa 1, a parada de ~20 s.
@@ -275,7 +275,7 @@ function etapaScenes(etapa: Etapa): SceneInput[] {
         visual: "timeline",
         illumination: 0.5,
         overview: { role: "jogo", week: item.week, etapa: etapa.n, stageLine: g.fala && FALAS[g.fala].stageLine },
-        game: { id: g.id, kind: g.kind, max: g.max, startable: false, pontos: g.pontos },
+        game: { id: g.id, kind: g.kind, title: g.title, max: g.max, startable: false, pontos: g.pontos },
         optional: g.optional,
         presenterCue: "historia",
         estimatedSeconds: g.seconds,

@@ -38,7 +38,8 @@ export function PresenterSound() {
       }}
     >
       {playing ? <Volume2 /> : <VolumeX />}
-      {waiting ? "Ativar som" : "Som"}
+      {/* No celular, só o ícone (montagem mobile do autor). */}
+      <span className="hidden sm:inline">{waiting ? "Ativar som" : "Som"}</span>
     </Button>
   )
 }

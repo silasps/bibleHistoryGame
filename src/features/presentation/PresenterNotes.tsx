@@ -119,20 +119,35 @@ export function PresenterNotes({ notes: api, sceneId, sceneTitle }: { notes: Not
  * Botão "Nota" na barra do slide: abre um quadro para ler ou escrever a nota
  * desta cena sem rolar a tela. É a mesma nota do quadro "Minhas notas".
  */
-export function NoteButton({ notes: api, sceneId, sceneTitle, open, onOpenChange, compact = false }: { notes: NotesApi; sceneId: string; sceneTitle?: string; open: boolean; onOpenChange: (open: boolean) => void; compact?: boolean }) {
+export function NoteButton({ notes: api, sceneId, sceneTitle, open, onOpenChange, icon = false }: { notes: NotesApi; sceneId: string; sceneTitle?: string; open: boolean; onOpenChange: (open: boolean) => void; icon?: boolean }) {
   const body = api.notes[sceneId] ?? ""
   const has = !!body.trim()
   const disabled = api.status === "carregando" || api.status === "sem-nuvem"
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger
-        className={cn(buttonVariants({ variant: "outline", size: compact ? "default" : "lg" }), compact ? "h-10 animate-pulse" : "h-11", has && "border-sky-300/70 bg-sky-300/15 text-sky-100 hover:bg-sky-300/25")}
-        aria-label={has ? "Ver a minha nota desta cena" : "Escrever uma nota para esta cena"}
-      >
-        <NotebookPen aria-hidden /> {has ? "Minha nota" : "Nota"}
-        {has && <span className="size-2 rounded-full bg-sky-200" aria-hidden />}
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-[min(34rem,92vw)] gap-3 border border-sky-300/40 bg-navy p-4">
+      {icon ? (
+        // Na barra da prévia: só o ícone, azul com um ponto quando a cena tem nota sua.
+        <PopoverTrigger
+          className={cn(
+            "relative inline-flex size-9 shrink-0 items-center justify-center rounded-md border outline-none transition-colors focus-visible:ring-2 focus-visible:ring-sky-300/60 sm:size-10 [&_svg]:size-[18px]",
+            has ? "border-sky-300/60 bg-sky-300/10 text-sky-100 hover:bg-sky-300/20" : "border-border bg-night/60 text-mist hover:bg-navy-2 hover:text-parchment",
+          )}
+          aria-label={has ? "Ver a minha nota desta cena" : "Escrever uma nota para esta cena"}
+          title={has ? "Minha nota · só você" : "Escrever uma nota · só você"}
+        >
+          <NotebookPen aria-hidden />
+          {has && <span aria-hidden className="absolute -right-1 -top-1 size-2.5 rounded-full border-2 border-ink bg-sky-200" />}
+        </PopoverTrigger>
+      ) : (
+        <PopoverTrigger
+          className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11", has && "border-sky-300/70 bg-sky-300/15 text-sky-100 hover:bg-sky-300/25")}
+          aria-label={has ? "Ver a minha nota desta cena" : "Escrever uma nota para esta cena"}
+        >
+          <NotebookPen aria-hidden /> {has ? "Minha nota" : "Nota"}
+          {has && <span className="size-2 rounded-full bg-sky-200" aria-hidden />}
+        </PopoverTrigger>
+      )}
+      <PopoverContent align={icon ? "end" : "start"} className="w-[min(34rem,92vw)] gap-3 border border-sky-300/40 bg-navy p-4">
         <p className="flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-sky-200">
           <NotebookPen className="size-4" aria-hidden /> Minha nota · só você vê
         </p>

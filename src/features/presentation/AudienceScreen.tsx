@@ -9,7 +9,7 @@ import { DemoBadge } from "@/components/story/DemoBadge"
 import { Button } from "@/components/ui/button"
 import type { AudienceRoomApi, RoomMode } from "@/data/ports"
 import { phoneFocus, type PhoneAction } from "@/domain/phone-action"
-import { PONTOS_TEXTOS } from "@/content/etapas/pontos"
+import { PROGRESSO } from "@/content/etapas/pontos"
 import type { ClueView, JourneyPoints } from "@/domain/projection"
 import { SEAL_TAPS, sealGameId } from "@/domain/session"
 import { HAPTIC, vibrate } from "@/fx/haptics"
@@ -21,6 +21,7 @@ import { useInventory } from "@/stores/inventory"
 import { PhoneGame } from "../etapas/etapa-1/PhoneGame"
 import { HajaLuzPhone } from "./Moments"
 import { Achievements, PhoneDock, PhoneSheet, type DockPanel } from "./PhoneDock"
+import { PlayerScore, PointsTag } from "./PlayerScore"
 import { Counting, ResultsPhone, useFreshResults } from "./Podium"
 import { PollResults } from "./PollResults"
 import { SealedClue } from "./SealedClue"
@@ -34,6 +35,14 @@ export function AudienceScreen({ room, mode, code }: { room: AudienceRoomApi & {
   const inventoryScope = `sala-${code}`
   const [inventory, dispatchInventory] = useInventory(inventoryScope)
   const [panel, setPanel] = useState<DockPanel | null>(null)
+  // A bolinha no botão "Pontos" acende quando os pontos mudam e apaga quando a pessoa abre.
+  const points = view?.me?.points
+  const pointsKey = points ? `${points.estado ?? ""}:${points.total}` : ""
+  const [seenPoints, setSeenPoints] = useState("")
+  const openPanel = (p: DockPanel) => {
+    if (p === "pontos") setSeenPoints(pointsKey)
+    setPanel(p)
+  }
   const [results, closeResults, counting] = useFreshResults(joined ? view?.results : undefined)
   // Selos quebrados neste aparelho (o servidor confirma depois; a pista abre na hora).
   const [brokenHere, setBrokenHere] = useState<string[]>([])
@@ -200,7 +209,7 @@ export function AudienceScreen({ room, mode, code }: { room: AudienceRoomApi & {
             {view.status === "ended" && (
               <section className="glass rounded-3xl p-6 text-center">
                 <p className="font-display text-3xl text-gold-bright">Obrigado por investigar!</p>
-                <p className="mt-2 text-sm text-mist">A sala foi encerrada e os dados de participação foram apagados. Suas pistas e conquistas ficam nos ícones abaixo, só nesta tela.</p>
+                <p className="mt-2 text-sm text-mist">A sala foi encerrada e os dados de participação foram apagados. Suas pistas e relíquias ficam nos ícones abaixo, só nesta tela.</p>
               </section>
             )}
 
@@ -212,13 +221,13 @@ export function AudienceScreen({ room, mode, code }: { room: AudienceRoomApi & {
       {joined && view && (
         <>
           <PhoneDock
-            relics={inventory.relics.length}
+            newPoints={!!pointsKey && pointsKey !== seenPoints}
             clues={archive.length}
             fresh={archive.some((c) => c.status === "aberta" && !isBroken(c))}
-            onOpen={setPanel}
+            onOpen={openPanel}
           />
-          <PhoneSheet title="Conquistas" open={panel === "conquistas"} onClose={() => setPanel(null)}>
-            <Achievements inventory={inventory} />
+          <PhoneSheet title={PROGRESSO.titulo} open={panel === "pontos"} onClose={() => setPanel(null)}>
+            <PlayerScore points={view.me?.points} progress={view.me?.progress ?? []} relics={<Achievements inventory={inventory} bar={false} />} />
           </PhoneSheet>
           <PhoneSheet title="Seu arquivo" open={panel === "arquivo"} onClose={() => setPanel(null)}>
             {archive.length === 0 && <p className="py-6 text-center text-sm text-mist">As pistas que você ganhar ficam guardadas aqui.</p>}
@@ -290,56 +299,7 @@ function PhoneRest({ paused, points }: { paused: boolean; points?: JourneyPoints
       </motion.div>
       <p className="font-display text-3xl text-parchment">{paused ? "Pausa" : "Olhe para o telão"}</p>
       <p className="max-w-xs text-sm text-mist">{paused ? "Já voltamos. Fique por perto." : "Quando for a sua vez, este celular vibra e mostra o que fazer."}</p>
-      {points && (points.estado === "infinito" ? <InfiniteCard /> : <JourneyBadge points={points} />)}
+      <PointsTag points={points} />
     </section>
-  )
-}
-
-/** Depois da Criação (jardim, árvore): o ∞ em destaque no celular em repouso (pedido do autor, 03/12/2026). */
-function InfiniteCard() {
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      className="w-full max-w-xs space-y-1 rounded-3xl border border-gold/70 bg-gold/10 px-5 py-4 text-center shadow-[0_0_36px_rgba(216,169,72,0.4)]"
-      aria-label="Seus pontos: infinito"
-    >
-      <p className="font-display text-6xl leading-none text-gold-bright">∞</p>
-      <p className="font-display text-2xl text-parchment">{PONTOS_TEXTOS.infinito}</p>
-      <p className="text-base text-sand">{PONTOS_TEXTOS.tudo}</p>
-    </motion.div>
-  )
-}
-
-/**
- * Os pontos da pessoa somados ao longo da apresentação e a colocação no placar
- * geral. Rodada 6 (ideia do autor): ∞ depois da Criação; 0 depois do fruto, com
- * a meta impossível para vencer (a lei); ∞ de novo para quem tocou na cruz.
- */
-function JourneyBadge({ points }: { points: JourneyPoints }) {
-  const meta = points.meta && points.estado !== "restaurado" && (
-    <span className="mt-0.5 block text-xs font-semibold tabular-nums text-[#ffb98a]">{PONTOS_TEXTOS.metaCurta}</span>
-  )
-  if (points.estado === "infinito" || points.estado === "restaurado") {
-    return (
-      <p className="rounded-2xl border border-gold/60 bg-gold/15 px-4 py-1.5 text-center text-sm text-sand shadow-[0_0_24px_rgba(216,169,72,0.35)]">
-        Seus pontos: <span className="font-display text-xl font-semibold text-gold-bright">∞</span>
-        {points.estado === "restaurado" && <span className="mt-0.5 block text-xs font-semibold uppercase tracking-[0.15em] text-sage">{PONTOS_TEXTOS.metaAlcancada}</span>}
-      </p>
-    )
-  }
-  if (points.estado === "zerado") {
-    return (
-      <p className="rounded-2xl border border-white/20 bg-night/70 px-4 py-1.5 text-center text-sm text-mist">
-        Seus pontos: <span className="text-lg font-semibold tabular-nums text-parchment">0</span>
-        {meta}
-      </p>
-    )
-  }
-  return (
-    <p className="rounded-2xl border border-gold/50 bg-gold/10 px-4 py-1.5 text-center text-sm text-sand">
-      Seus pontos: <span className="font-semibold tabular-nums text-gold-bright">{points.total.toLocaleString("pt-BR")}</span> · {points.place}º de {points.players} no placar geral
-      {meta}
-    </p>
   )
 }

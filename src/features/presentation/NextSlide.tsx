@@ -1,6 +1,5 @@
 "use client"
 
-import { ChevronsRight, Minimize2 } from "lucide-react"
 import { useState } from "react"
 import type { ProjectorView } from "@/domain/projection"
 import { SilentSound } from "@/fx/useSound"
@@ -16,11 +15,8 @@ function readOpen() {
   }
 }
 
-/**
- * Miniatura do próximo slide, no canto da prévia do telão (só no painel).
- * Sem som e sem efeitos: só para o apresentador saber para onde está indo.
- */
-export function NextSlide({ view, joinUrl, title, docked = false }: { view: ProjectorView; joinUrl: string; title: string; docked?: boolean }) {
+/** Mostrar ou esconder o próximo slide (o painel lembra a escolha neste navegador). */
+export function useNextSlideOpen(): [boolean, (open: boolean) => void] {
   const [open, setOpen] = useState(readOpen)
   const toggle = (v: boolean) => {
     setOpen(v)
@@ -30,36 +26,53 @@ export function NextSlide({ view, joinUrl, title, docked = false }: { view: Proj
       // ignorado: só lembra a escolha neste navegador
     }
   }
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => toggle(true)}
-        className={`${docked ? "" : "absolute bottom-3 right-3 z-40 "}inline-flex items-center gap-1.5 rounded-full border border-border bg-night/90 px-3 py-1.5 text-xs text-parchment backdrop-blur hover:border-gold/60`}
-      >
-        <ChevronsRight className="size-4 text-gold" aria-hidden /> Ver o próximo slide
-      </button>
-    )
-  }
+  return [open, toggle]
+}
+
+/** O palco do próximo slide, sem som e sem efeitos: só imagem, fora da leitura de tela e sem foco. */
+function Thumb({ view, joinUrl }: { view: ProjectorView; joinUrl: string }) {
+  return (
+    <div aria-hidden inert>
+      <SilentSound.Provider value>
+        <ProjectorStage view={view} joinUrl={joinUrl} preview surface="proximo" />
+      </SilentSound.Provider>
+    </div>
+  )
+}
+
+/**
+ * Miniatura do próximo slide dentro da prévia do telão, no canto (montagem do
+ * autor, 05/12/2026): bem pequena, mais ou menos a metade da antiga, para
+ * antecipar o assunto sem cobrir o slide. Só no painel.
+ */
+export function NextSlidePip({ view, joinUrl, title }: { view: ProjectorView; joinUrl: string; title: string }) {
   return (
     <aside
-      className={docked ? "w-full overflow-hidden rounded-xl border-2 border-gold/60 bg-night" : "absolute bottom-3 right-3 z-40 w-[30%] min-w-44 overflow-hidden rounded-xl border-2 border-gold/60 bg-night shadow-[0_8px_30px_rgba(0,0,0,0.6)]"}
-      aria-label="Próximo slide"
+      className="pointer-events-none absolute bottom-1.5 right-1.5 z-30 w-[13%] min-w-24 overflow-hidden rounded-md border border-gold/60 bg-night shadow-[0_6px_24px_rgba(0,0,0,0.65)] sm:bottom-2 sm:right-2 sm:min-w-28"
+      aria-label={`Próximo slide: ${title}`}
     >
-      <div className="flex items-center justify-between gap-2 bg-night/95 px-2 py-1">
-        <p className="min-w-0 truncate text-[0.7rem] text-parchment">
-          <span className="font-semibold uppercase tracking-[0.2em] text-gold">A seguir</span> · {title}
-        </p>
-        <button type="button" onClick={() => toggle(false)} className="shrink-0 rounded p-0.5 text-mist hover:text-parchment" aria-label="Esconder o próximo slide">
-          <Minimize2 className="size-3.5" />
-        </button>
+      <Thumb view={view} joinUrl={joinUrl} />
+      {/* O título do próximo slide fica na barra, por extenso ("A seguir: …"). */}
+      <p className="bg-night/95 px-1.5 py-0.5 text-[0.6rem] font-semibold uppercase leading-tight tracking-[0.15em] text-gold">A seguir</p>
+    </aside>
+  )
+}
+
+/**
+ * Controle no celular (pedido do autor, 05/12/2026): quando a prévia sai da
+ * tela ao rolar, o próximo slide aparece bem pequeno no rodapé, ao lado do
+ * título, para antecipar o assunto e pensar na ligação entre os dois.
+ */
+export function NextSlideMini({ view, joinUrl, title }: { view: ProjectorView; joinUrl: string; title: string }) {
+  return (
+    <aside className="flex items-center gap-2.5" aria-label={`Próximo slide: ${title}`}>
+      <div className="w-24 shrink-0 overflow-hidden rounded-md border border-gold/50 bg-night">
+        <Thumb view={view} joinUrl={joinUrl} />
       </div>
-      {/* Só imagem: fora da leitura de tela e sem foco. */}
-      <div aria-hidden inert>
-        <SilentSound.Provider value>
-          <ProjectorStage view={view} joinUrl={joinUrl} preview surface="proximo" />
-        </SilentSound.Provider>
-      </div>
+      <p className="min-w-0 text-xs leading-snug text-parchment">
+        <span className="block font-semibold uppercase tracking-[0.2em] text-gold">A seguir</span>
+        <span className="line-clamp-2">{title}</span>
+      </p>
     </aside>
   )
 }

@@ -18,14 +18,10 @@ export const PONTOS_TEXTOS = {
   infinito: "Você tem pontos infinitos!",
   /** Celular, em repouso no jardim, junto do ∞ (autor, 03/12/2026). */
   tudo: "Você tem tudo por aqui.",
-  /** Telão, ao terminar a Criação (o mesmo, para a sala). */
-  infinitoSala: "Vocês têm pontos infinitos!",
   /** Celular, na hora em que a pessoa acerta o fruto, junto do 0 (autor). */
   perdeu: "Você perdeu todos os pontos.",
   /** Celular, logo depois (autor, 03/12/2026). */
   trabalhar: "Você precisa trabalhar para conquistar seus pontos agora.",
-  /** Telão, quando a sala inteira terminou o jogo do fruto. */
-  perdeuSala: "Vocês perderam todos os pontos.",
   /** A meta, logo depois do fruto (autor). */
   meta: `Para vencer o jogo, você precisa alcançar ${fmt(META_PONTOS)} pontos.`,
   /** A meta, curta (selo de pontos, pódio e telão). */
@@ -34,6 +30,31 @@ export const PONTOS_TEXTOS = {
   recuperou: "Você recuperou todos os pontos!",
   /** Depois da cruz, a meta (aprovado pelo autor). */
   metaAlcancada: "Meta alcançada pela cruz",
+} as const
+
+/**
+ * Tela de pontos do celular (pedido do autor, 05/12/2026): o botão "Pontos",
+ * a barra de nível ("quase chegando") e as conquistas de cada jogo. Só rótulos
+ * de jogo, sem conteúdo bíblico; o autor pode trocar qualquer um.
+ */
+export const PROGRESSO = {
+  botao: "Pontos",
+  titulo: "Seus pontos",
+  /** Antes do primeiro jogo. */
+  antes: "Seus pontos aparecem depois do primeiro jogo.",
+  nivel: (n: number) => `Nível ${n}`,
+  falta: (pontos: number, nivel: number) => `Faltam ${fmt(pontos)} pontos para o nível ${nivel}`,
+  nivelMaximo: "Nível máximo!",
+  placar: (place: number, players: number) => `${place}º de ${players} no placar geral`,
+  jogos: "Jogos",
+  estrelas: "Estrelas",
+  podios: "Pódios",
+  conquistas: "Seus jogos",
+  reliquias: "Relíquias",
+  agora: "Agora",
+  naoJogado: "Não jogado",
+  etapa: (n: number) => `Etapa ${n}`,
+  meta: (total: number) => `${fmt(total)} de ${fmt(META_PONTOS)}`,
 } as const
 
 /** O convite da cruz, no celular (autor) e o versículo (NAA conferida em 03/12/2026). */

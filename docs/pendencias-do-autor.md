@@ -32,6 +32,16 @@ Entrou no app: 20 ênfases para jovens nos slides da história, a linha do tempo
 - [x] **Textos dos pontos e da cruz** (`src/content/etapas/pontos.ts`), aprovados em 3/12/2026. Depois do fruto: “Você precisa trabalhar para conquistar seus pontos agora.” e a meta de 1.000.000 pontos. Cl 2:14 conferido na NAA.
 - [x] **Aviso da cruz:** continua “Hora do jogo” (3/12/2026).
 - [x] **Quem não toca na cruz** continua com os pontos e a meta: só recebe quem aceita (3/12/2026).
+- [ ] **Tela de pontos do celular** (5/12/2026): ver no ensaio e dizer se quer trocar algum rótulo.
+  - No celular em repouso, a etiqueta de pontos aparece só no ∞ (Criação e cruz) e no 0 (fruto). O telão não mostra mais o ∞ e o 0; o pódio, se você mostrar, continua com o placar.
+  - O botão do rodapé virou **"Pontos"**, com uma bolinha quando os pontos mudam. Ele abre "Seus pontos" com:
+    - o total e a colocação;
+    - a barra do nível, com os níveis de 0, 500, 1.200, 2.000, 3.000, 4.200, 5.500, 7.000, 8.500 e 10.000 pontos, e quanto falta para o próximo ("Faltam 550 pontos para o nível 4");
+    - a meta de 1.000.000;
+    - os números de jogos, estrelas e pódios;
+    - os 10 jogos, com estrelas (250, 550 e 850 pontos) e medalha de 1º, 2º e 3º lugar. Os jogos que ainda não chegaram aparecem com cadeado e só a etapa;
+    - as relíquias.
+  - Os rótulos ficam em `src/content/etapas/pontos.ts` (`PROGRESSO`). São só rótulos de jogo, sem texto bíblico.
 - [ ] **Jo 6:9:** a NAA diz “um menino”, por isso o slide se chama “O menino dos cinco pães”.
 - [ ] **Imagens novas** (prompts na página “Imagens para gerar”, Etapas 2 e 14):
   - `public/art/objetos/dedo.webp`: o dedinho da tela “Como jogar” (mão com o indicador para cima, fundo transparente). Até chegar, fica o desenho atual;
@@ -42,8 +52,9 @@ Entrou no app: 20 ênfases para jovens nos slides da história, a linha do tempo
 - [x] **Imagens de 2/12** (27 instaladas em 3/12/2026, com créditos): Samuel, Saul, Davi ungido, Reinado de Davi, Aliança Davídica, Salomão, Templo, Roboão, Divisão do Reino, Jeroboão, Arã, Acabe, Elias, Eliseu, Assíria, Queda de Samaria, os fundos do Carmelo e do Vale de Elá, a funda e o fogo (relíquias), e as peças do altar, Golias e Jericó caída.
 - [x] **Conferir 3 imagens** (confirmado em 3/12/2026): “Exílio Sob o Fogo da Cidade Antiga” foi para a **Queda de Samaria** (pela ordem em que você gerou); o Golias está de frente, e o prompt pedia visto de cima; “Profeta em Trajes Bíblicos Dramáticos” foi para **Eliseu**. Sobraram 4 versões repetidas (uma funda, um bezerro, um Davi e um Samuel).
 - [ ] **Ensaiar com os jogos de 15 s** e dizer se algum ficou curto demais.
-- [ ] **Controle no celular** (3/12/2026; corrigido em 4/12/2026): no painel, o botão “Controle no celular” mostra um QR. O seu celular vira um passador de slides com o mesmo painel (Voltar e Próxima grandes no rodapé), sem som; a música continua no computador. O QR vale por 10 minutos e dá ao celular o acesso de apresentador daquela sala (antes, o celular caía em “Sem permissão de apresentador”). Depois de entrar, o celular fica ligado durante o dia. Só funciona em sala **ao vivo** (na demonstração, só em abas do mesmo navegador). Teste antes do ensaio.
+- [ ] **Controle no celular** (3/12/2026; corrigido em 4/12/2026): no painel, o botão “Controle no celular” mostra um QR. O seu celular vira um passador de slides com o mesmo painel (Voltar e Próxima grandes no rodapé), sem som; a música continua no computador. O QR vale por 10 minutos e dá ao celular o acesso de apresentador daquela sala (antes, o celular caía em “Sem permissão de apresentador”). Depois de entrar, o celular fica ligado durante o dia. Só funciona em sala **ao vivo** (na demonstração, só em abas do mesmo navegador). Teste antes do ensaio. No celular, o tempo (total, limite e cena) fica preso no topo quando você rola. O próximo slide fica pequeno no canto da prévia e, quando a prévia sai da tela ao rolar, desce para o rodapé, acima de Voltar e Próxima (5/12/2026).
 - [x] **Painel à mão** (3/12/2026): embaixo da prévia ficam os ícones de acesso rápido (Aprofundar, Tópicos, Aprofundar mais e a sua nota, só quando a cena tem) e o próximo slide, sem cobrir a prévia.
+- [ ] **Barra dentro da prévia** (5/12/2026, a partir das suas montagens no Stitch): a prévia do telão ganhou uma barra como a dos players de vídeo. À esquerda: Voltar, Pausa, Próxima, o número e o nome da cena e “A seguir”. À direita, os ícones: Tópicos, Aprofundar mais, Versículo, PRD, Minha nota, Momentos, Lista de cenas, Atalhos e Próximo slide. O ícone fica dourado com um ponto quando a cena tem aquilo e apagado quando não tem; a nota fica azul. Embaixo, só quando existem, as ações da cena (Aprofundar, Jogar agora, pódio, pista, selo). O próximo slide virou uma miniatura no canto da prévia, com a metade do tamanho antigo; o ícone da barra mostra e esconde. No celular, como na montagem mobile: o nome da cena à esquerda, os botões à direita e os ícones numa linha própria; os botões do topo ficam só com o ícone. Ver no ensaio e dizer se falta ou sobra algum ícone.
 - [x] **Slides variados** (3/12/2026): os tópicos se revezam entre imagem à esquerda, à direita e texto sobre a imagem (com fundo escurecido). Mapas alternam os lados.
 
 ## Para a nota (folha de notas do Manual, p. 14 e 18)

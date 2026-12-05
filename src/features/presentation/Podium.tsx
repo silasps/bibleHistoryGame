@@ -6,6 +6,8 @@ import type { GameResults, PodiumEntry } from "@/domain/projection"
 import { PONTOS_TEXTOS } from "@/content/etapas/pontos"
 import { useFx } from "@/fx/useFx"
 import { cn } from "@/lib/utils"
+import { gamePoints } from "@/domain/score"
+import { LevelBar } from "./PlayerScore"
 
 const MEDAL = ["🥇", "🥈", "🥉"]
 /** Pausa de "Contando os pontos…" antes do pódio (chegam as últimas pontuações). */
@@ -184,6 +186,12 @@ export function ResultsPhone({ results, onClose }: { results: GameResults; onClo
         <p className="text-sm text-sand">
           No placar geral: <span className="font-semibold text-parchment">{results.meOverall.place}º de {results.meOverall.players}</span> · {results.meOverall.total.toLocaleString("pt-BR")} pts
         </p>
+      )}
+      {/* A barra do nível cresce com os pontos deste jogo (pedido do autor, 05/12/2026). */}
+      {results.meOverall && !results.meOverall.estado && results.meOverall.total > 0 && (
+        <div className="w-full max-w-xs">
+          <LevelBar total={results.meOverall.total} from={results.meOverall.total - (results.me ? gamePoints(results.me.value, results.max) : 0)} compact />
+        </div>
       )}
       {results.meta && <p className="text-sm font-semibold tabular-nums text-[#ffb98a]">{PONTOS_TEXTOS.metaCurta}</p>}
       <p className="text-xs text-mist">Toque para fechar</p>
