@@ -152,7 +152,8 @@ export function OverviewStage({ overview, game, hideVerse = false }: { overview:
                 {also.length > 0 && (
                   <div>
                     <p className="font-display text-[2.6cqw] leading-tight text-parchment/80">{alsoLine(also).names}</p>
-                    {alsoLine(also).reino && <p className="text-[1.6cqw] text-sand">{alsoLine(also).reino}</p>}
+                    {/* O reino só aparece aqui se for outro: o do slide já está na linha de baixo. */}
+                    {alsoLine(also).reino && !also.every((i) => i.reino === item.reino) && <p className="text-[1.6cqw] text-sand">{alsoLine(also).reino}</p>}
                   </div>
                 )}
                 <p className="text-[2.6cqw] font-semibold tabular-nums" style={{ color: ITEM_COLORS[item.color] }}>

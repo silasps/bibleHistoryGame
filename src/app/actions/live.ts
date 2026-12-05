@@ -5,7 +5,8 @@ import { z } from "zod"
 import { getSequence } from "@/content"
 import { isRoomCode, normalizeRoomCode } from "@/data/room-code"
 import { isLiveConfigured } from "@/data/supabase/admin"
-import { applyHostCommand, broadcast, castVote, createRoom, deleteRoom, joinRoom, lightUp, recordPlay } from "@/data/supabase/rooms"
+import { applyHostCommand, broadcast, castVote, createRoom, deleteRoom, isHost, joinRoom, lightUp, recordPlay } from "@/data/supabase/rooms"
+import { sealRemoteLink } from "@/data/supabase/remote-link"
 import { COOKIE_OPTIONS, hostCookie, participantCookie } from "@/data/supabase/secrets"
 import type { HostCommand, SessionState } from "@/domain/session"
 
@@ -60,6 +61,18 @@ export async function liveHostCommand(rawCode: string, rawCmd: unknown): Promise
   const result = await applyHostCommand(code.data, secret, cmd.data)
   if (!result.error) await broadcast(code.data, "stage")
   return result
+}
+
+/**
+ * Convite curto para o celular do apresentador virar controle (QR do painel).
+ * Só quem já é apresentador desta sala (cookie httpOnly) recebe o convite.
+ */
+export async function remoteControlLink(rawCode: string): Promise<{ token?: string; error?: string }> {
+  const code = Code.safeParse(rawCode)
+  if (!code.success || !isLiveConfigured()) return { error: "Sala inválida" }
+  const secret = (await cookies()).get(hostCookie(code.data))?.value
+  if (!secret || !(await isHost(code.data, secret))) return { error: "Sem permissão de apresentador" }
+  return { token: sealRemoteLink(code.data, secret) }
 }
 
 export async function deleteLiveRoom(rawCode: string) {

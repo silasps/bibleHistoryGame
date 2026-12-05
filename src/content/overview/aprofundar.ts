@@ -20,6 +20,11 @@ export interface Linha {
 export interface Aprofundamento {
   /** Linha principal: só quando o slide não tem um trecho próprio do resumo. */
   principal?: Linha
+  /**
+   * A linha principal vence os trechos do resumo: o trecho que o slide pegaria
+   * fala de algo que só vem depois na história (ex.: Naum no slide da Assíria).
+   */
+  principalPrimeiro?: boolean
   /** Linhas que o apresentador revela com "Aprofundar". */
   passos: Linha[]
   /** Material de apoio: Área de preparação e solo ("Para aprofundar"). Nunca no telão nem no painel. */
@@ -149,8 +154,11 @@ export const APROFUNDAR: Record<string, Aprofundamento> = {
       l("Arã cai quando a Assíria toma Damasco.", [ref("2Kgs", 16, 9)], BIBLIA_ARA),
     ],
   },
+  // A Assíria entra logo antes da queda de Samaria (autor, 04/12/2026). O trecho de Naum sobre a
+  // Assíria fica no slide de Manassés e Naum, que vem depois: aqui, a linha da sua linha do tempo.
   assiria: {
     principal: l("A Assíria cresce como potência e passa a cobrar tributo de Israel.", [ref("2Kgs", 15, 19, 20)], LINHA(4)),
+    principalPrimeiro: true,
     passos: [],
   },
 

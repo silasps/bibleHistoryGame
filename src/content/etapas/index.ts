@@ -184,26 +184,32 @@ const ETAPAS = z.array(Etapa).parse([
   {
     n: 9, id: "o-reino-dividido", title: "O reino dividido", color: "azul", status: "com_material",
     // Briefing (16/11/2026): a divisão abre a etapa; o altar do Carmelo vem depois de Acabe.
-    // Harã-Síria voltou como slide curto (linha do tempo da escola, 19/11/2026), antes de Acabe.
     // Pedido do autor (26/11/2026): Salomão morre, Roboão assume e rejeita o conselho, e então o reino se divide (1Rs 12).
-    itemIds: ["roboao", "divisao-reino", "jeroboao", "reis-julgamento", "aram", "acabe", "elias", "profetas-do-reino", "eliseu", "assiria"],
+    // Ordem da narrativa bíblica (autor, 04/12/2026): Arã/Síria entra depois de Elias, quando Ben-Hadade
+    // guerreia com Acabe (1Rs 20), e antes de Eliseu (Naamã, 2Rs 5). A Assíria passou para a etapa 10,
+    // logo antes da queda de Samaria: primeiro os profetas falam, depois Israel cai.
+    itemIds: ["roboao", "divisao-reino", "jeroboao", "reis-julgamento", "acabe", "elias", "profetas-do-reino", "aram", "eliseu"],
     ordemManual: true,
   },
   {
     n: 10, id: "os-profetas-avisam", title: "Os profetas avisam", color: "turquesa", status: "com_material",
-    // Ordem da cronologia da escola (referência do autor, 26/11/2026).
+    // Ordem da narrativa bíblica (autor, 04/12/2026): primeiro os profetas falam (Amós, Oseias e
+    // Jonas ao norte; Isaías, Joel e Miqueias em Judá); depois a Assíria cresce e Samaria cai (2Rs 17);
+    // então Ezequias (2Rs 18:1) e o cerco assírio a Jerusalém (2Rs 18:13–19:37); por fim Manassés e Naum.
     ordemManual: true,
-    // Habacuque fica no slide da Babilônia: "às vésperas da invasão, por quê?" (autor, 26/11/2026).
-    itemIds: ["queda-samaria", "amos", "oseias", "jonas", "cerco-jerusalem", "isaias", "joel", "miqueias", "ezequias", "manasses", "naum", "babilonia", "habacuque"],
+    itemIds: ["amos", "oseias", "jonas", "isaias", "joel", "miqueias", "assiria", "queda-samaria", "ezequias", "cerco-jerusalem", "manasses", "naum"],
     intros: ["r05-intro", "r05-alerta", "r05-servos"],
     // Linha do tempo da escola: Mq 6:8 junto de Isaías.
     prd: [{ week: 5, afterItemId: "isaias" }],
   },
   {
     n: 11, id: "exilio-e-esperanca", title: "Exílio e esperança", color: "coral", status: "com_material",
-    // Ordem da cronologia da escola (referência do autor, 26/11/2026): a queda e o exílio, depois Daniel e Ezequiel no exílio.
+    // Ordem da narrativa bíblica (autor, 04/12/2026) e do resumo da semana 6: Josias e Sofonias; a Babilônia
+    // cresce, e Habacuque pergunta "por quê?" (o slide da Babilônia saiu da etapa 10); Jeremias, contemporâneo
+    // da queda de Jerusalém; a queda e o exílio; e, já no exílio da Babilônia, Daniel e Ezequiel.
+    // Habacuque fica no slide da Babilônia: "às vésperas da invasão, por quê?" (autor, 26/11/2026).
     ordemManual: true,
-    itemIds: ["josias", "sofonias", "jeremias", "queda-jerusalem", "lamentacoes", "obadias", "inicio-exilio", "daniel", "ezequiel", "persia", "ciro"],
+    itemIds: ["josias", "sofonias", "babilonia", "habacuque", "jeremias", "queda-jerusalem", "lamentacoes", "obadias", "inicio-exilio", "daniel", "ezequiel", "persia", "ciro"],
     intros: ["r06-intro", "r04-esperanca"],
     // Ez 36:26 vem depois da notícia da queda (Ez 33:21): Ezequiel já está depois da queda e do exílio (autor, 26/11/2026).
     prd: [{ week: 6, afterItemId: "ezequiel" }],
@@ -363,7 +369,7 @@ export function validateEtapas(): string[] {
     // Fora da lista da escola: precisa de um slide da escola na mesma etapa para entrar.
     for (const id of e.itemIds.filter((id) => !isSchoolItem(id) && !AUTHOR_SLIDES.has(id))) {
       const host = schoolHostOf(id)
-      if (!host || !e.itemIds.includes(host) || !isSchoolItem(host)) issues.push(`etapa ${e.n}: ${id} está fora da lista da escola e sem slide da escola para entrar`)
+      if (!host || !e.itemIds.includes(host) || !(isSchoolItem(host) || AUTHOR_SLIDES.has(host))) issues.push(`etapa ${e.n}: ${id} está fora da lista da escola e sem slide da escola para entrar`)
     }
     for (const p of e.prd) if (!isSchoolItem(p.afterItemId)) issues.push(`etapa ${e.n}: versículo depois de ${p.afterItemId}, que não vira slide`)
     for (const g of e.games) if (g.on === "depois" && !isSchoolItem(g.itemId)) issues.push(`etapa ${e.n}: jogo ${g.id} depois de ${g.itemId}, que não vira slide`)

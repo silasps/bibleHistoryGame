@@ -183,6 +183,31 @@ test.describe("ao vivo com Supabase", () => {
     await host.waitForURL(/\/presenter$/)
   })
 
+  test("controle no celular: o QR do painel liga o celular do apresentador; sem o QR, o celular só vê a ajuda", async ({ browser }) => {
+    const host = await (await browser.newContext()).newPage()
+    await host.goto("/presenter")
+    await host.getByRole("button", { name: "Criar sala ao vivo" }).click()
+    await host.waitForURL(/\/presenter\/[A-Z0-9]{6}$/)
+    const code = host.url().match(/presenter\/([A-Z0-9]{6})/)![1]
+
+    // Sem o convite, o celular não manda na apresentação: vê como entrar.
+    const stranger = await (await browser.newContext()).newPage()
+    await stranger.goto(`/presenter/${code}?controle=1`)
+    await expect(stranger.getByText("ainda não está ligado à sua apresentação")).toBeVisible({ timeout: 10_000 })
+
+    await host.getByRole("button", { name: "Controle no celular" }).click()
+    const qr = host.locator("[data-controle-url]")
+    await expect(qr).toHaveAttribute("data-controle-url", /\/controle\?t=/, { timeout: 10_000 })
+    const url = (await qr.getAttribute("data-controle-url"))!
+    expect(url).toContain(`/presenter/${code}/controle?t=`)
+
+    const phone = await (await browser.newContext()).newPage()
+    await phone.goto(url)
+    await expect(phone).toHaveURL(new RegExp(`/presenter/${code}\\?controle=1$`))
+    await expect(phone.getByRole("button", { name: /Começar a apresentação/ }).first()).toBeVisible({ timeout: 10_000 })
+    await expect(phone.getByText("ainda não está ligado")).toHaveCount(0)
+  })
+
   test("Minhas notas: o que o apresentador escreve fica salvo na nuvem e nunca vai ao telão", async ({ context }) => {
     const host = await context.newPage()
     await host.goto("/presenter")

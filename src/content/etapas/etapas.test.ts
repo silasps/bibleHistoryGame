@@ -80,14 +80,41 @@ describe("roteiro do briefing (16/11/2026)", () => {
     expect(scenes.find((s) => s.id === "item-davi")?.game?.id).toBe("funda")
   })
 
-  it("Etapa 9: Roboão abre e o reino se divide (1Rs 12); Harã-Síria (slide curto, com mapa) vem antes de Acabe; Acabe antes de Elias e do altar", () => {
+  it("Etapa 9: Roboão abre e o reino se divide (1Rs 12); Acabe antes de Elias e do altar; Arã/Síria depois de Elias (1Rs 20) e antes de Eliseu", () => {
     const e9 = scenes.filter((s) => s.overview?.etapa === 9 && s.overview.role === "item").map((s) => s.overview!.itemId)
     expect(e9.slice(0, 3)).toEqual(["roboao", "divisao-reino", "jeroboao"])
     expect((scenes.find((s) => s.id === "item-aram")?.steps ?? []).map((st) => st.text).join(" ")).toMatch(/Hazael/)
-    expect(e9.indexOf("aram")).toBe(e9.indexOf("acabe") - 1)
-    expect(scenes.find((s) => s.id === "item-aram")?.overview?.mapa?.id).toBe("ara")
     expect(e9.indexOf("acabe")).toBeLessThan(e9.indexOf("elias"))
+    expect(e9.indexOf("aram")).toBe(e9.indexOf("elias") + 1)
+    expect(e9.indexOf("eliseu")).toBe(e9.indexOf("aram") + 1)
+    expect(scenes.find((s) => s.id === "item-aram")?.overview?.mapa?.id).toBe("ara")
     expect(scenes.find((s) => s.id === "item-elias")?.game?.id).toBe("altar")
+    expect(e9).not.toContain("assiria")
+  })
+
+  it("Etapas 10 e 11 na ordem da narrativa bíblica (autor, 04/12/2026): os profetas avisam, Samaria cai, Jeremias com a queda de Jerusalém, Ezequiel no exílio", () => {
+    const at = (id: string) => ids.indexOf(id)
+    // Primeiro os profetas falam (Amós, Oseias e Jonas; Isaías, Joel e Miqueias; Mq 6:8)…
+    expect(at("item-amos")).toBe(at("etapa-10") + 1)
+    expect(scenes.find((s) => s.id === "item-amos")?.overview?.alsoItemIds).toEqual(["oseias", "jonas"])
+    expect(scenes.find((s) => s.id === "item-amos")?.game?.id).toBe("ninive")
+    expect(at("item-isaias")).toBe(at("item-amos") + 1)
+    expect(at("pista-05")).toBeLessThan(at("item-assiria"))
+    // …depois a Assíria cresce e Samaria cai (2Rs 17); Ezequias (2Rs 18:1) e o cerco (2Rs 18:13); Manassés e Naum.
+    expect(at("item-queda-samaria")).toBe(at("item-assiria") + 1)
+    expect(at("item-ezequias")).toBe(at("item-queda-samaria") + 1)
+    expect(at("item-cerco-jerusalem")).toBe(at("item-ezequias") + 1)
+    expect(at("item-manasses")).toBe(at("item-cerco-jerusalem") + 1)
+    expect(scenes.find((s) => s.id === "item-assiria")?.overview?.stageLine).not.toMatch(/Naum/)
+    expect((scenes.find((s) => s.id === "item-assiria")?.steps ?? []).map((st) => st.text).join(" ")).not.toMatch(/Naum/)
+    expect((scenes.find((s) => s.id === "item-manasses")?.steps ?? []).map((st) => st.text).join(" ")).toMatch(/Naum mostra a soberania/)
+    // Etapa 11: Josias; a Babilônia (com Habacuque); Jeremias junto da queda; o exílio; Daniel e Ezequiel no exílio.
+    expect(at("item-babilonia")).toBe(at("item-josias") + 1)
+    expect(scenes.find((s) => s.id === "item-babilonia")?.overview?.etapa).toBe(11)
+    expect(at("item-jeremias")).toBe(at("item-babilonia") + 1)
+    expect(at("item-queda-jerusalem")).toBe(at("item-jeremias") + 1)
+    expect(at("item-inicio-exilio")).toBe(at("item-queda-jerusalem") + 1)
+    expect(at("item-ezequiel")).toBeGreaterThan(at("item-inicio-exilio"))
   })
 
   it("todos os itens da linha do tempo da escola (semanas 1 a 12) têm slide", () => {
@@ -143,9 +170,8 @@ describe("roteiro do briefing (16/11/2026)", () => {
     // Rodada 6: Ester ganha slide próprio e sai do slide do Segundo Retorno.
     expect(ids).toContain("item-ester")
     expect(scenes.find((s) => s.id === "item-segundo-retorno")?.overview?.alsoItemIds ?? []).not.toContain("ester")
-    const queda = scenes.find((s) => s.id === "item-queda-samaria")
-    expect(queda?.overview?.alsoItemIds).toEqual(expect.arrayContaining(["amos", "oseias", "jonas"]))
-    expect(queda?.game?.id).toBe("ninive")
+    // Os profetas do norte têm slide próprio antes da queda de Samaria (autor, 04/12/2026).
+    expect(scenes.find((s) => s.id === "item-queda-samaria")?.overview?.alsoItemIds).toBeUndefined()
     expect(scenes.find((s) => s.id === "item-imperio-grego")?.overview?.alsoItemIds).toContain("alexandre")
   })
 

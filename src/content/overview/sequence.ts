@@ -48,7 +48,8 @@ function assignLines() {
   const homeWeek = (id: string) => getItem(id)?.week
   for (const id of byNeed) {
     const cands = usable(id)
-    if (!cands.length || aprofundarDe(id)?.principal && !cands.some((c) => !used.has(c.id))) continue
+    const ap = aprofundarDe(id)
+    if (!cands.length || (ap?.principal && (ap.principalPrimeiro || !cands.some((c) => !used.has(c.id))))) continue
     const current = stageLineForItem(id)
     const free = cands
       .filter((c) => !used.has(c.id))
@@ -227,8 +228,10 @@ function etapaScenes(etapa: Etapa): SceneInput[] {
       }
       const mainLine = slideLineFor(item.id)
       const mainId = LINES.picked.get(item.id)?.id
+      // Slide com a linha principal na frente (principalPrimeiro): os trechos do resumo que são de outro
+      // slide (ex.: Naum, no da Assíria) ficam só no slide deles, que vem depois na história.
       const others = group
-        .flatMap((id) => excerptsForItem(id))
+        .flatMap((id) => excerptsForItem(id).filter((e) => !aprofundarDe(id)?.principalPrimeiro || group.includes(e.itemIds[0])))
         .filter((e, i, all) => e.id !== mainId && !MAIN_LINES.has(e.id) && all.findIndex((x) => x.id === e.id) === i)
       const game = etapa.games.find((g) => group.includes(g.itemId) && g.on === "item")
       const mapa = mapaDoItem(item.id)

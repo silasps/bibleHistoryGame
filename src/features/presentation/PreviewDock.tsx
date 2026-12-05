@@ -1,11 +1,10 @@
 "use client"
 
-import { BookOpenText, ChevronLeft, ChevronRight, EyeOff, ListChecks, ScrollText } from "lucide-react"
+import { BookOpenText, ChevronLeft, ChevronRight, ListChecks, ScrollText } from "lucide-react"
 import { useState } from "react"
 import { fetchConnectionSynthesis } from "@/app/actions/synthesis"
 import { buttonVariants } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { weekEvidenceId } from "@/content/overview/sequence"
 import { topicosDaCena } from "@/content/overview/topicos"
 import type { Scene } from "@/content/schema"
 import type { ProjectorView } from "@/domain/projection"
@@ -54,8 +53,8 @@ export function PreviewDock({
   const topics = topicosDaCena(scene).linhas.length > 0
   const deep = hasDeepDive(scene)
   const note = !!notes.notes[scene.id]?.trim()
-  // O PRD da semana: na pista e também no versículo do plano (onde você fala dele).
-  const prdId = scene.releases ?? (scene.overview?.role === "versiculo" && scene.overview.week ? weekEvidenceId(scene.overview.week) : undefined)
+  // O PRD da semana: só no slide da pista, onde o texto aparece no telão (autor, 04/12/2026).
+  const prdId = scene.releases
   const empty = steps === 0 && !topics && !deep && !note && !prdId && !actions && !verseReminder
   return (
     <div className="flex flex-col gap-3 border-t border-border bg-ink p-3 sm:flex-row sm:items-start">
@@ -106,41 +105,33 @@ export function PreviewDock({
 }
 
 /**
- * Lembrete do PRD na pista (decisão do autor, 03/12/2026): no painel, o texto
- * fica oculto e só aparece quando você toca em "Mostrar" (para quando precisar
- * de ajuda). No telão, ele aparece quando o selo abre.
+ * Lembrete do PRD na pista (decisão do autor, 03–04/12/2026): no painel, o
+ * texto não fica na prévia; um toque no ícone "PRD" já mostra o texto (para
+ * quando precisar de ajuda). No telão, ele aparece quando o selo abre.
  */
 function PrdReminder({ evidenceId }: { evidenceId: string }) {
   const [blocks, setBlocks] = useState<string[] | null>(null)
-  const [loading, setLoading] = useState(false)
-  const show = async () => {
-    setLoading(true)
-    const res = await fetchConnectionSynthesis(evidenceId).catch(() => ({ ok: false as const }))
-    setLoading(false)
-    setBlocks(res.ok ? res.synthesis.blocks.filter((b) => b.kind === "resumo_autor").map((b) => b.text) : [])
+  const abrir = (open: boolean) => {
+    if (!open) return
+    fetchConnectionSynthesis(evidenceId)
+      .catch(() => ({ ok: false as const }))
+      .then((res) => setBlocks(res.ok ? res.synthesis.blocks.filter((b) => b.kind === "resumo_autor").map((b) => b.text) : []))
   }
   return (
-    <Popover onOpenChange={(open) => !open && setBlocks(null)}>
-      <PopoverTrigger className={dock} aria-label="Lembrete do PRD (texto oculto)">
+    <Popover onOpenChange={abrir}>
+      <PopoverTrigger className={dock} aria-label="Lembrete do PRD (só você vê)">
         <ScrollText aria-hidden /> PRD
       </PopoverTrigger>
       <PopoverContent align="start" className="max-h-[70vh] w-[min(36rem,92vw)] gap-3 overflow-y-auto border border-gold/40 bg-ink p-4">
         <p className="text-xs uppercase tracking-[0.25em] text-gold">Lembrete do PRD · só você vê</p>
         {blocks === null ? (
-          <button type="button" className={cn(buttonVariants({ size: "default" }), "h-10 self-start")} onClick={show} disabled={loading}>
-            {loading ? "Carregando…" : "Mostrar o texto"}
-          </button>
+          <p className="text-sm text-mist">Carregando…</p>
         ) : blocks.length ? (
-          <>
-            {blocks.map((t) => (
-              <p key={t} className="text-base leading-relaxed text-parchment/95">
-                {t}
-              </p>
-            ))}
-            <button type="button" className={cn(buttonVariants({ variant: "ghost", size: "default" }), "h-9 self-start text-mist")} onClick={() => setBlocks(null)}>
-              <EyeOff aria-hidden /> Esconder
-            </button>
-          </>
+          blocks.map((t) => (
+            <p key={t} className="text-base leading-relaxed text-parchment/95">
+              {t}
+            </p>
+          ))
         ) : (
           <p className="text-sm text-mist">Esta semana ainda não tem o texto do PRD.</p>
         )}

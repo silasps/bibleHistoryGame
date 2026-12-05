@@ -1,6 +1,7 @@
 import { getEtapa } from "../etapas"
 import type { Scene } from "../schema"
 import { excerpts, excerptsForItem } from "."
+import { aprofundarDe } from "./aprofundar"
 
 /**
  * Tópicos para falar: pontos do resumo do autor, por slide, SÓ no painel do
@@ -116,10 +117,13 @@ export function topicosDaCena(scene: Scene): { linhas: string[]; proprios: boole
       linhas = stageLines(intros.map((id) => excerpts.find((e) => e.id === id)).filter((e) => !!e))
     }
   } else if (o.itemId) {
-    for (const id of [o.itemId, ...(o.alsoItemIds ?? [])]) {
+    const group = [o.itemId, ...(o.alsoItemIds ?? [])]
+    for (const id of group) {
       const own = TOPICOS[id]
       if (own) proprios = true
-      linhas.push(...(own ? own.map((t) => t.text) : stageLines(excerptsForItem(id))))
+      // Como no "Aprofundar": no slide com a linha principal na frente, os trechos de outro slide ficam lá.
+      const trechos = excerptsForItem(id).filter((e) => !aprofundarDe(id)?.principalPrimeiro || group.includes(e.itemIds[0]))
+      linhas.push(...(own ? own.map((t) => t.text) : stageLines(trechos)))
     }
   }
   linhas = linhas.filter((l, i) => linhas.indexOf(l) === i).slice(0, MAX)

@@ -28,6 +28,7 @@ import {
   X,
 } from "lucide-react"
 import Link from "next/link"
+import { remoteControlLink } from "@/app/actions/live"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { getEvidence, sequenceScenes } from "@/content"
@@ -639,9 +640,18 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
  * com o mesmo painel, sem som.
  */
 function RemoteQr({ code, live }: { code: string; live: boolean }) {
-  const url = typeof window === "undefined" ? "" : `${window.location.origin}/presenter/${code}?controle=1`
+  // O QR leva um convite curto (10 min): o celular ganha o acesso de apresentador desta sala.
+  const [link, setLink] = useState<{ url?: string; error?: string } | null>(null)
+  const abrir = (open: boolean) => {
+    if (!open || !live) return
+    setLink(null)
+    remoteControlLink(code).then(
+      (r) => setLink(r.token ? { url: `${window.location.origin}/presenter/${code}/controle?t=${r.token}` } : { error: r.error ?? "Não consegui gerar o QR." }),
+      () => setLink({ error: "Não consegui gerar o QR. Tente de novo." }),
+    )
+  }
   return (
-    <Popover>
+    <Popover onOpenChange={abrir}>
       <PopoverTrigger className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
         <QrCode /> Controle no celular
       </PopoverTrigger>
@@ -649,10 +659,14 @@ function RemoteQr({ code, live }: { code: string; live: boolean }) {
         {live ? (
           <>
             <p className="text-sm text-parchment">Aponte a câmera do seu celular. Ele vira um passador de slides com o mesmo painel; a música continua aqui no computador.</p>
-            <div className="mx-auto rounded-xl bg-parchment p-3">
-              <QRCodeSVG value={url} size={220} bgColor="#f1e8d6" fgColor="#05070d" level="M" aria-label="QR do controle no celular" />
+            <div className="mx-auto grid size-[244px] place-items-center rounded-xl bg-parchment p-3" data-controle-url={link?.url}>
+              {link?.url ? (
+                <QRCodeSVG value={link.url} size={220} bgColor="#f1e8d6" fgColor="#05070d" level="M" aria-label="QR do controle no celular" />
+              ) : (
+                <span className="text-center text-sm text-night">{link?.error ?? "Gerando o QR…"}</span>
+              )}
             </div>
-            <p className="break-all text-xs text-mist">{url.replace(/^https?:\/\//, "")}</p>
+            <p className="text-xs text-mist">O QR vale por 10 minutos e só serve para este painel. Não mostre no telão.</p>
           </>
         ) : (
           <p className="text-sm text-mist">Na demonstração, o controle só abre em abas deste navegador. Para usar o celular, crie uma sala ao vivo.</p>

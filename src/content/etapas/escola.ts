@@ -41,6 +41,9 @@ const HOST_OF: Record<string, string> = {
   "levitico-santidade": "arao",
   // Habacuque entra no slide da Babilônia, onde está a pergunta dele (autor, 26/11/2026).
   habacuque: "babilonia",
+  // Os profetas do norte falam antes da queda de Samaria (autor, 04/12/2026): um slide só para os três.
+  oseias: "amos",
+  jonas: "amos",
 }
 
 /**
@@ -53,10 +56,12 @@ const AUTHOR_FOLD: Record<string, string> = {
 }
 
 /**
- * Itens do autor FORA da lista da escola que ganham slide próprio (Rodada 6,
- * ênfases para jovens): Ester deixa o slide do Segundo Retorno.
+ * Itens do autor FORA da lista da escola que ganham slide próprio:
+ * - Ester deixa o slide do Segundo Retorno (Rodada 6, ênfases para jovens);
+ * - Amós, com Oseias e Jonas, sai do slide da queda de Samaria: os profetas
+ *   avisam primeiro, e só depois Samaria cai (autor, 04/12/2026).
  */
-export const AUTHOR_SLIDES = new Set<string>(["ester"])
+export const AUTHOR_SLIDES = new Set<string>(["ester", "amos"])
 
 export const isSchoolItem = (id: string) => SCHOOL.has(id)
 

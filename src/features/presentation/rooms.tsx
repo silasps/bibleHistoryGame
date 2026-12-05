@@ -26,10 +26,14 @@ export function DemoPresenter({ code, sequenceId, rehearsal, remote = false }: {
   return <PresenterConsole room={room} code={code} joinUrl={joinUrlFor(code, "demo", siteOrigin())} projectorUrl={projectorUrl(code, "demo")} remote={remote} />
 }
 
-export function LivePresenter({ code, remote = false }: { code: string; remote?: boolean }) {
+export function LivePresenter({ code, remote = false, expired = false }: { code: string; remote?: boolean; expired?: boolean }) {
   const room = useLiveHost(code)
   const router = useRouter()
-  if (room.error && !room.state) return <p className="p-8 text-rose">{room.error}</p>
+  if (room.error && !room.state) {
+    // Controle no celular sem o convite (ou com um convite vencido): explica como entrar.
+    if (remote) return <RemoteAccessHelp expired={expired} />
+    return <p className="p-8 text-rose">{room.error}</p>
+  }
   return (
     <PresenterConsole
       room={room}
@@ -42,6 +46,18 @@ export function LivePresenter({ code, remote = false }: { code: string; remote?:
         router.push("/presenter")
       }}
     />
+  )
+}
+
+function RemoteAccessHelp({ expired }: { expired: boolean }) {
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-4 p-6 text-center">
+      <h1 className="font-display text-2xl text-parchment">Controle no celular</h1>
+      <p className="text-mist">
+        {expired ? "Este QR já venceu." : "Este celular ainda não está ligado à sua apresentação."} No computador, toque em <span className="text-parchment">Controle no celular</span> e leia o QR com a câmera.
+      </p>
+      <p className="text-sm text-mist">O QR vale por 10 minutos. Depois de entrar, o celular fica ligado durante o dia todo.</p>
+    </div>
   )
 }
 
