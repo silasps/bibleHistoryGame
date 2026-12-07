@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { allWeekConnections } from "../released/overview"
 import { sequenceScenes } from "@/content"
 import { getEtapa } from "../etapas"
+import { getSlot } from "../reflections"
 import { slideLineFor } from "./sequence"
 import { topicosDaCena, validateTopicos } from "./topicos"
 import {
@@ -124,6 +125,9 @@ describe("tópicos para falar (só no painel)", () => {
     for (const s of scenes.filter((s) => s.overview?.etapa === 16)) {
       for (const l of topicosDaCena(s).linhas) expect(l, s.id).not.toMatch(/segurança duradoura|não abandonará/)
     }
+    // C&N do documento dele (07/12/2026): só o nome e a referência, nunca o relato pessoal.
+    const cn = getSlot("s10-carater-natureza")?.cn ?? []
+    expect(cn.map((a) => `${a.tipo}:${a.nome}`)).toEqual(["carater:Um Deus presente", "natureza:Rei dos reis e Senhor dos senhores"])
   })
 
   it("slides sem tópicos próprios usam as frases do resumo; versículo e pista não têm tópicos", () => {

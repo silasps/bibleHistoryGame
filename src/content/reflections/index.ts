@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { ref } from "../refs"
 import type { SceneInput } from "../schema"
 import { isFilled, ReflectionSlot, type ReflectionSlotInput } from "./schema"
 
@@ -14,13 +15,24 @@ export * from "./schema"
 // linha do tempo do trecho em destaque. O atributo é o que VOCÊ identificar e disser;
 // ele entra em `cn`, por exemplo:
 //   cn: [{ tipo: "carater", nome: "Fiel", refs: [ref("Josh", 21, 45)] }]
-// Enquanto `cn` estiver vazio, o selo aparece apagado.
+// Enquanto `cn` estiver vazio, o selo aparece apagado. O que for digitado pelo lápis
+// no painel vale mais que o daqui.
+const CN: Partial<Record<number, ReflectionSlotInput["cn"]>> = {
+  // Do documento da semana 10 do autor (resumo, parte de C&N, 06/12/2026); ele pediu para colocar e
+  // depois decide se fica (07/12/2026). Só o nome e a referência: o resto é pessoal.
+  10: [
+    { tipo: "carater", nome: "Um Deus presente", refs: [ref("2Tim", 4, 17)] },
+    { tipo: "natureza", nome: "Rei dos reis e Senhor dos senhores", refs: [ref("1Tim", 6, 15, 16)] },
+  ],
+}
+
 const semana = (week: number): ReflectionSlotInput[] => [
   {
     id: `s${week}-carater-natureza`,
     label: `Semana ${week} · Caráter e Natureza de Deus`,
     scope: "ambos",
     position: { kind: "semana", week, moment: "caráter-e-natureza" },
+    cn: CN[week],
   },
   {
     id: `s${week}-revelacao-pessoal`,

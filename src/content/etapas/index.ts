@@ -242,7 +242,7 @@ const ETAPAS = z.array(Etapa).parse([
     // Cada um com a imagem do autor (07/12/2026); Simeão usa a do nascimento.
     beats: [
       // Pedido do autor (05/12/2026): a fala de Simeão no templo (Lc 2:25–32), depois do nascimento e antes dos 12 anos (Lc 2:42).
-      { id: "simeao", afterItemId: "nascimento-jesus", label: "Simeão no templo", momento: "simeao", art: "nascimento-jesus", slide: true },
+      { id: "simeao", afterItemId: "nascimento-jesus", label: "Simeão no templo", momento: "simeao", art: "simeao", slide: true },
       { id: "nao-se-preocupem", afterItemId: "ministerio-jesus", label: "Não se preocupem com o amanhã", momento: "nao-se-preocupem", art: "nao-se-preocupem", slide: true },
       { id: "cinco-paes", afterItemId: "ministerio-jesus", label: "O menino dos cinco pães", momento: "cinco-paes", art: "cinco-paes", slide: true },
       { id: "jovem-rico", afterItemId: "ministerio-jesus", label: "O jovem rico", momento: "jovem-rico", art: "jovem-rico", slide: true },
