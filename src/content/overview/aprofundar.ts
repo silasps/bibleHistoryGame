@@ -300,6 +300,18 @@ Object.assign(APROFUNDAR, {
     principal: l("Em 64 d.C., Roma é quase toda destruída pelo fogo; Nero põe a culpa nos cristãos, e começa a perseguição.", [ref("1Pet", 4, 16)], AULA_ATOS, "contexto"),
     passos: [l("O judaísmo era religião aceita por Roma: na perseguição de Nero, só os cristãos eram perseguidos.", [ref("1Pet", 4, 16)], AULA_ATOS, "contexto")],
   },
+  // ── Semana 10: o templo de Ártemis é só da linha da escola; o resumo não fala dele (06/12/2026) ──
+  "templo-artemis": {
+    principal: l("Em Éfeso, Paulo ensina que não são deuses os feitos por mãos humanas, e os artífices de Ártemis enchem a cidade de tumulto.", [ref("Acts", 19, 26, 29)], BIBLIA),
+    passos: [l("Antes disso, muitos em Éfeso queimam os seus livros de magia, e a palavra do Senhor cresce e prevalece.", [ref("Acts", 19, 19, 20)], BIBLIA)],
+  },
+  // O resumo fala da tradição sobre a morte de Paulo; a Bíblia traz as últimas palavras dele e o que Jesus disse a Pedro.
+  "martirio-paulo-pedro": {
+    passos: [
+      l("Perto do fim, Paulo escreve a Timóteo: combati o bom combate, completei a carreira, guardei a fé.", [ref("2Tim", 4, 6, 7)], BIBLIA, "parafrase"),
+      l("Jesus já tinha dito a Pedro com que tipo de morte ele glorificaria a Deus.", [ref("John", 21, 18, 19)], BIBLIA),
+    ],
+  },
 } satisfies Record<string, Aprofundamento>)
 
 export function aprofundarDe(itemId: string): Aprofundamento | undefined {

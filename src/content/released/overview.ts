@@ -62,6 +62,11 @@ const CONNECTIONS = z.array(WeekConnection).parse([
     week: 9,
     blocks: [trecho("r09-espera", "os discípulos foram obedientes", "havia sido inaugurado"), trecho("r09-pentecostes", "Em Atos 2 vemos", "estavam sentados")],
   },
+  // Semana 10 (06/12/2026): o resumo não tem parágrafo "PRD -"; vale a explicação de Rm 5:10 no corpo dele.
+  {
+    week: 10,
+    blocks: [trecho("r10-romanos", "Paulo vai explicar", "a paz com Deus"), trecho("r10-romanos", "Através desse versículo")],
+  },
 ])
 
 const byWeek = new Map(CONNECTIONS.map((c) => [c.week, c]))

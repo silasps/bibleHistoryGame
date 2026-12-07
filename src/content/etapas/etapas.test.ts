@@ -151,7 +151,11 @@ describe("roteiro do briefing (16/11/2026)", () => {
     expect(ids.indexOf("versiculo-05")).toBe(ids.indexOf("item-isaias") + 1)
     // Roteiro de 45 min: só o arco-íris (pedido do autor) vira slide próprio, logo depois do Dilúvio,
     // e os três momentos do ministério de Jesus escolhidos como ênfase (Rodada 6), na ordem da Bíblia.
-    expect(ids.filter((id) => id.startsWith("momento-"))).toEqual(["momento-arco-iris", "momento-nao-se-preocupem", "momento-cinco-paes", "momento-jovem-rico"])
+    expect(ids.filter((id) => id.startsWith("momento-"))).toEqual(["momento-arco-iris", "momento-simeao", "momento-nao-se-preocupem", "momento-cinco-paes", "momento-jovem-rico"])
+    // Simeão (Lc 2:25–32) logo depois do nascimento e antes de Jesus aos 12 anos (Lc 2:42), com a fala dele no telão (autor, 05/12/2026).
+    expect(ids.indexOf("momento-simeao")).toBe(ids.indexOf("item-nascimento-jesus") + 1)
+    expect(ids.indexOf("momento-simeao")).toBeLessThan(ids.indexOf("item-jesus"))
+    expect(scenes.find((s) => s.id === "momento-simeao")?.overview?.stageLine).toMatch(/os meus olhos já viram a tua salvação/)
     expect(ids.indexOf("momento-nao-se-preocupem")).toBe(ids.indexOf("item-ministerio-jesus") + 1)
     expect(ids.indexOf("momento-jovem-rico")).toBeLessThan(ids.indexOf("item-morte-ressurreicao"))
     expect(ids.indexOf("momento-arco-iris")).toBe(ids.indexOf("item-diluvio") + 1)

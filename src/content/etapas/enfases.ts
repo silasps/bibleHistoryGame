@@ -198,7 +198,7 @@ const ENFASES_INPUT: z.input<typeof Enfase>[] = [
   { id: "nao-se-preocupem", beatId: "nao-se-preocupem", nivel: "curta", semana: 8 },
   { id: "cinco-paes", beatId: "cinco-paes", nivel: "curta", semana: 8 },
   { id: "jovem-rico", beatId: "jovem-rico", nivel: "curta", semana: 8, contraexemplo: true },
-  // Semana 10 · Timóteo (espera o resumo da semana 10).
+  // Semana 10 · Timóteo: o resumo diz que Paulo escolheu "um jovem chamado Timóteo" (06/12/2026).
   {
     id: "timoteo", itemId: "timoteo", nivel: "curta", semana: 10,
     passos: [

@@ -216,4 +216,33 @@ export const contexto: ContextNoteInput[] = [
     itemIds: ["concilio"],
     source: "Bible Hub (Dicionário Bíblico de Smith)",
   },
+  // Semana 10 (Task 4, baixada em 06/12/2026).
+  {
+    id: "x10-escravidao",
+    week: 10,
+    title: "Sob o jugo da escravidão",
+    text: "A escravidão era difundida por todo o mundo romano, e muitos crentes vieram a Cristo enquanto viviam sob a autoridade de mestres. O jugo retrata uma condição de serviço compelido e dificuldades reais. Paulo se dirige aos cristãos dentro dessa ordem social caída sem aprovar a própria instituição, direcionando-os a viver fielmente onde Deus os havia colocado. Foi legal entender melhor sobre o contexto que Paulo estava escrevendo para Timóteo.",
+    refs: [ref("1Tim", 6, 1)],
+    itemIds: ["timoteo"],
+    source: "Bible Hub",
+  },
+  {
+    id: "x10-casa-cesar",
+    week: 10,
+    title: "Os da casa de César",
+    text: "Os cristãos chegaram à fé entre aqueles ligados à administração imperial em Roma, provavelmente incluindo servos, libertos, guardas e funcionários, em vez de necessariamente membros da família imediata do imperador. A prisão de Paulo havia avançado o evangelho entre a Guarda Pretoriana e em toda a cidade, como ele já havia relatado (Filipenses 1:12–14). Mesmo dentro da esfera do poder de César, Cristo estava construindo Sua igreja. O evangelho cruzou a classificação social e as fronteiras políticas, demonstrando que nenhuma casa, instituição ou lugar está além do alcance da graça salvadora de Deus. Incrível ver que o evangelho chegou para todas as classificações sociais.",
+    refs: [ref("Phil", 4, 22), ref("Phil", 1, 12, 14)],
+    itemIds: ["prisao-roma"],
+    source: "Bible Hub",
+  },
+  {
+    // No material: "1TM 4.11". O pedido de trazer Marcos está em 2Tm 4:11 (correção c13).
+    id: "x10-marcos",
+    week: 10,
+    title: "Traga Marcos com você",
+    text: "João Marcos uma vez se retirou de Paulo e Barnabé durante sua primeira jornada missionária, levando a uma dolorosa divisão entre Paulo e Barnabé. No entanto, o fracasso anterior de Marcos não definiu seu futuro. Com o tempo, ele foi restaurado à comunhão e provou ser fiel. O pedido de Paulo revela a reconciliação realizada através da graça e mostra que os crentes podem ser renovados para um serviço frutífero após a fraqueza ou decepção. Mais tarde, Marcos tornou-se associado a Pedro e é reconhecido como o autor do Evangelho de Marcos. Foi incrível ver a reconciliação na narrativa bíblica e ver que o mesmo Marcos que brigou com Paulo anteriormente agora é útil no final da sua vida.",
+    refs: [ref("2Tim", 4, 11), ref("Acts", 13, 13), ref("Acts", 15, 37, 39)],
+    itemIds: ["martirio-paulo-pedro"],
+    source: "Bible Hub",
+  },
 ]

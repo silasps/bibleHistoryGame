@@ -1,6 +1,6 @@
 # O que falta você fazer
 
-Lista para lembrar, atualizada em 3 de dezembro de 2026. O estado ao vivo de cada item fica na **Área de preparação** (`/presenter/prep`), na folha de notas.
+Lista para lembrar, atualizada em 7 de dezembro de 2026. O estado ao vivo de cada item fica na **Área de preparação** (`/presenter/prep`), na folha de notas.
 
 ## Folha de notas da apresentação final: o que falta (conferido em 3/12/2026)
 
@@ -9,13 +9,13 @@ Manual, p. 14 e 18 (100 pontos). O app só aponta; o texto e a fala são seus.
 | Item (pontos) | Situação |
 | --- | --- |
 | Introdução (3), **deve mencionar a finalidade de mostrar o PRD** | Falta o seu texto (espaço `abertura` vazio). |
-| Cada semana: histórias, versículos e PRD (36) | Versículos: as 11 semanas estão prontas (NAA). Histórias: faltam os resumos das **semanas 10 e 11**, que hoje aparecem só com nome, data e referência. PRD: semanas 1, 2, 4 e 5 com o seu parágrafo “PRD -”; semanas 6, 7, 8 e 9 com a breve explicação do corpo do seu resumo (3/12/2026). **Semana 3: confirmar** (entrou o trecho de Js 1:7–8; o resumo não explica 2Sm 7:16). **Semanas 10 e 11: faltam.** O PRD aparece no telão quando o selo da pista abre; no painel, fica no ícone “PRD”, só no slide da pista, e um toque já mostra o texto (4/12/2026). |
+| Cada semana: histórias, versículos e PRD (36) | Versículos: as 11 semanas estão prontas (NAA). Histórias: falta o resumo da **semana 11**, que hoje aparece só com nome, data e referência (a semana 10 entrou em 7/12/2026). PRD: semanas 1, 2, 4 e 5 com o seu parágrafo “PRD -”; semanas 6, 7, 8, 9 e 10 com a breve explicação do corpo do seu resumo (3/12/2026; a 10 em 7/12/2026). **Semana 3: confirmar** (entrou o trecho de Js 1:7–8; o resumo não explica 2Sm 7:16). **Semana 11: falta.** O PRD aparece no telão quando o selo da pista abre; no painel, fica no ícone “PRD”, só no slide da pista, e um toque já mostra o texto (4/12/2026). |
 | Revelação pessoal (“não se esqueça”) | Nenhuma nota ainda. Ela fica junto do C&N de cada semana. Material seu: a parte C da Task 3 (semanas 1 a 8). |
 | C&N ao longo da apresentação (10) | Nenhum atributo ainda nas 11 semanas. Agora dá para digitar direto no painel: no slide de C&N de cada semana, toque no lápis (“Escrever”). Vai para a nuvem e aparece no telão em segundos. |
 | Conclusão (2) | Falta o seu texto (espaço `conclusao` vazio). O fechamento (Ap 22:20, 1Jo 2:15–17, Ef 1:10 e 2:10) leva até ela. |
-| Linha do tempo (10) | Pronta: em destaque na abertura de cada etapa, a linha da semana no C&N e a linha inteira até hoje. Todos os itens da escola têm slide. |
+| Linha do tempo (10) | Pronta: em destaque na abertura de cada etapa, a linha da semana no C&N e a linha inteira até hoje. Todos os itens da escola têm slide. Imagens: faltam 3 e há 4 para refazer (ver “Imagens” abaixo). |
 | Compreensão (5) e entrega (10) | Ensaio. O controle no celular deixa você longe do computador (contato visual e linguagem corporal). |
-| Tempo 30 a 45 min (4) | Estimativa de 41 min sem jogos e 44 min com os 10 jogos. Ensaie com o cronômetro do modo Ensaio. |
+| Tempo 30 a 45 min (4) | Estimativa de 41 min sem jogos e 44 min com os 10 jogos. Ensaie com o cronômetro do modo Ensaio; a barra da etapa mostra quanto ainda resta em cada etapa (7/12/2026). |
 | 2 convidados de fora da escola (20) | Confirmar os convites: é o maior item sozinho. |
 
 A banca avalia por **semana**: o slide de C&N de cada semana agora mostra o nome dela (por exemplo, “Pentateuco”), e as pistas (1º a 11º selo) marcam a passagem.
@@ -43,17 +43,20 @@ Entrou no app: 20 ênfases para jovens nos slides da história, a linha do tempo
     - as relíquias.
   - Os rótulos ficam em `src/content/etapas/pontos.ts` (`PROGRESSO`). São só rótulos de jogo, sem texto bíblico.
 - [ ] **Jo 6:9:** a NAA diz “um menino”, por isso o slide se chama “O menino dos cinco pães”.
-- [ ] **Imagens novas** (prompts na página “Imagens para gerar”, Etapas 2 e 14):
-  - `public/art/objetos/dedo.webp`: o dedinho da tela “Como jogar” (mão com o indicador para cima, fundo transparente). Até chegar, fica o desenho atual;
-  - `public/art/items/nao-se-preocupem.webp`, `cinco-paes.webp` e `jovem-rico.webp`. Até chegarem, os três usam o ícone do Ministério de Jesus.
+- [x] **Imagens novas** (7/12/2026): o dedinho do “Como jogar” e as imagens dos três momentos de Jesus (Não se preocupem, o menino dos cinco pães e o jovem rico) chegaram e estão no ar.
 - [ ] **Jogo do altar:** para caber em 15 s, tocar numa pedra já a coloca, e cada toque derrama as quatro talhas. Mudaram duas instruções, que aparecem no celular durante o jogo (arquivo `src/content/etapas/jogos.ts`, jogo “altar”):
   - antes “Arraste as doze pedras para reconstruir o altar”, agora “Toque nas doze pedras para reconstruir o altar”;
   - antes “Derrame a água: quatro talhas, três vezes”, agora “Toque três vezes: quatro talhas de água em cada vez”.
 - [x] **Imagens de 2/12** (27 instaladas em 3/12/2026, com créditos): Samuel, Saul, Davi ungido, Reinado de Davi, Aliança Davídica, Salomão, Templo, Roboão, Divisão do Reino, Jeroboão, Arã, Acabe, Elias, Eliseu, Assíria, Queda de Samaria, os fundos do Carmelo e do Vale de Elá, a funda e o fogo (relíquias), e as peças do altar, Golias e Jericó caída.
 - [x] **Conferir 3 imagens** (confirmado em 3/12/2026): “Exílio Sob o Fogo da Cidade Antiga” foi para a **Queda de Samaria** (pela ordem em que você gerou); o Golias está de frente, e o prompt pedia visto de cima; “Profeta em Trajes Bíblicos Dramáticos” foi para **Eliseu**. Sobraram 4 versões repetidas (uma funda, um bezerro, um Davi e um Samuel).
 - [ ] **Ensaiar com os jogos de 15 s** e dizer se algum ficou curto demais.
-- [ ] **Controle no celular** (3/12/2026; corrigido em 4/12/2026): no painel, o botão “Controle no celular” mostra um QR. O seu celular vira um passador de slides com o mesmo painel (Voltar e Próxima grandes no rodapé), sem som; a música continua no computador. O QR vale por 10 minutos e dá ao celular o acesso de apresentador daquela sala (antes, o celular caía em “Sem permissão de apresentador”). Depois de entrar, o celular fica ligado durante o dia. Só funciona em sala **ao vivo** (na demonstração, só em abas do mesmo navegador). Teste antes do ensaio. No celular, o tempo (total, limite e cena) fica preso no topo quando você rola. O próximo slide fica pequeno no canto da prévia e, quando a prévia sai da tela ao rolar, desce para o rodapé, acima de Voltar e Próxima (5/12/2026).
+- [ ] **Controle no celular** (3/12/2026; corrigido em 4/12/2026): no painel, o botão “Controle no celular” mostra um QR. O seu celular vira um passador de slides com o mesmo painel (Voltar e Próxima grandes no rodapé), sem som; a música continua no computador. O QR vale por 10 minutos e dá ao celular o acesso de apresentador daquela sala (antes, o celular caía em “Sem permissão de apresentador”). Depois de entrar, o celular fica ligado durante o dia. Só funciona em sala **ao vivo** (na demonstração, só em abas do mesmo navegador). Teste antes do ensaio. No celular, o tempo (total, limite e cena) fica preso no topo quando você rola. Logo abaixo de Voltar e Próxima ficam o telão de agora e o próximo slide, bem pequenos; o botão do olho esconde e mostra (7/12/2026). No celular, a barra da etapa também fica presa no topo, junto do tempo.
 - [x] **Painel à mão** (3/12/2026): embaixo da prévia ficam os ícones de acesso rápido (Aprofundar, Tópicos, Aprofundar mais e a sua nota, só quando a cena tem) e o próximo slide, sem cobrir a prévia.
+- [x] **Simeão no templo** (5/12/2026; no ar em 7/12/2026): slide novo logo depois do Nascimento de Jesus e antes de Jesus aos 12 anos (Lc 2:25–32). No telão: “Simeão toma o menino Jesus nos braços e louva a Deus: os meus olhos já viram a tua salvação.” No Aprofundar: o Espírito Santo tinha revelado que ele veria o Cristo (Lc 2:25–26); “luz para revelação aos gentios” (Lc 2:32); e a frase da aula da semana 8 (“não viu a obra completa, mas ver Jesus já bastou”). Se quiser, gere uma imagem própria (o prompt está na página de imagens; hoje usa a imagem do nascimento). Junto, a abertura da Etapa 1 trocou para “Deus cria todas as coisas e coloca a humanidade no jardim. Mas o que acontece ali que leva Deus a fazer aliança?”.
+- [ ] **Barra da etapa** (7/12/2026): embaixo do cronômetro, a etapa em que você está (por exemplo “Etapa 16 · Paulo 3/10”), uma barra com um pedaço para cada cena, do tamanho do tempo dela, e quanto ainda resta na etapa pela estimativa (“restam 2:13”; passou do tempo, fica vermelho com “além”). Ver no ensaio.
+- [ ] **Imagens de 7/12** (58 instaladas, com créditos): Etapas 10 a 17, os jogos de Nínive e do coração, o dedinho do “Como jogar” e os três momentos de Jesus. Ficaram de fora: 3 arquivos repetidos e 5 versões alternativas (um segundo Isaías, um primeiro Josias, um primeiro Ezequiel, uma primeira Pérsia e outra Reconstrução do Templo). O que falta gerar ou refazer está na seção “Imagens”, abaixo, e na página “Imagens para gerar” (filtro “Faltam”).
+- [x] **Semana 10 · Paulo** (no ar em 7/12/2026, do seu resumo e da sua linha do tempo de 6/12): a linha do tempo tem os mesmos itens e datas da escola. Cada slide da Etapa 16 ganhou a frase do ponto alto do seu resumo: a abertura (o perseguidor que se torna defensor fervoroso), a 2ª viagem (Ásia Menor e Grécia, igrejas, judeus e gentios), Timóteo (“um jovem chamado Timóteo”), a 3ª viagem (os escritos: graça mediante a fé, Rm 1:16 e 1Co 12:12–13), a prisão em Roma (as Epístolas da Prisão) e o martírio (“a tradição afirma…”). O templo de Ártemis não está no resumo e usa o relato de At 19, com a fonte. O PRD é a sua explicação de Rm 5:10; o versículo e a pista 10 passaram para depois de Éfeso, antes da prisão em Roma, porque Romanos foi escrita na 3ª viagem (Rm 15:23–25), como no seu resumo. O contexto (Task 4) foi para o “Aprofundar mais” e o jogo; a referência de Marcos foi corrigida de “1TM 4.11” para **2Tm 4:11**. A parte pessoal do seu documento não vai para a tela.
+- [ ] **C&N da semana 10:** o seu documento traz “Um Deus presente” (2Tm 4:17) e “Rei dos reis e Senhor dos senhores” (1Tm 6:15–16). Se quiser no selo, digite no lápis do slide de C&N da semana 10 ou me diga.
 - [ ] **Barra dentro da prévia** (5/12/2026, a partir das suas montagens no Stitch): a prévia do telão ganhou uma barra como a dos players de vídeo. À esquerda: Voltar, Pausa, Próxima, o número e o nome da cena e “A seguir”. À direita, os ícones: Tópicos, Aprofundar mais, Versículo, PRD, Minha nota, Momentos, Lista de cenas, Atalhos e Próximo slide. O ícone fica dourado com um ponto quando a cena tem aquilo e apagado quando não tem; a nota fica azul. Embaixo, só quando existem, as ações da cena (Aprofundar, Jogar agora, pódio, pista, selo). O próximo slide virou uma miniatura no canto da prévia, com a metade do tamanho antigo; o ícone da barra mostra e esconde. No celular, como na montagem mobile: o nome da cena à esquerda, os botões à direita e os ícones numa linha própria; os botões do topo ficam só com o ícone. Ver no ensaio e dizer se falta ou sobra algum ícone.
 - [x] **Slides variados** (3/12/2026): os tópicos se revezam entre imagem à esquerda, à direita e texto sobre a imagem (com fundo escurecido). Mapas alternam os lados.
 
@@ -76,10 +79,11 @@ Entrou no app: 20 ênfases para jovens nos slides da história, a linha do tempo
 - [x] **Semana 7** entrou (16/11/2026): Etapas 12 e 13, com Ed 1:3. Sem parágrafo “PRD -”: a pista 7 fica só com o versículo.
 - [x] **Linha do tempo da escola** (19/11/2026): todos os itens das 12 semanas da escola têm slide. O Novo Testamento entrou como Etapas 14 a 17 (Jesus, A Igreja, Paulo, Apocalipse), com nome, data e referência, e os versículos do plano conferidos na NAA. Harã-Síria voltou como slide curto, com mapa.
 - [x] **Semana 8 (Jesus)** entrou (23/11/2026): o seu resumo virou **“Tópicos para falar”** no painel do apresentador, slide por slide da Etapa 14, só para você. O resumo completo e o contexto (Task 4) ficam no “Aprofundar mais”. O versículo do plano é Mt 28:5–6, o mesmo que está em vermelho no resumo.
-- [ ] **Semana 8 no telão:** os slides continuam só com nome, data e referência. Diga se quer também uma frase do resumo no telão, como nas semanas 1 a 7. Se quiser, as frases vão primeiro para a página de revisão.
+- [x] **Semanas 8 e 9 no telão:** cada slide tem a frase do ponto alto do seu resumo (1/12/2026).
 - [ ] **Tópicos das semanas 1 a 7:** hoje o painel mostra as frases do telão. Se gostar do formato da semana 8, eu escrevo os tópicos das outras semanas, também a partir do seu resumo.
-- [ ] **Semanas 9 a 11 (Novo Testamento):** falta o seu resumo. Até lá, os slides mostram só nome, data e referência bíblica (ou a fonte, quando não há passagem). Quando chegar, eu ponho as frases como nas outras semanas.
-- [ ] **Tempo (45 min):** o roteiro enxuto (19/11/2026) está em cerca de 54 min. Falta você ensaiar e dizer onde gastar mais e onde cortar (ver “Tempo” abaixo).
+- [x] **Semanas 9 e 10:** os resumos entraram (1/12 e 7/12/2026).
+- [ ] **Semana 11 (Apocalipse):** falta o seu resumo e a sua linha do tempo. Até lá, os slides da Etapa 17 mostram só nome, data e referência bíblica (ou a fonte, quando não há passagem). Quando chegar, eu ponho as frases como nas outras semanas. Sem o resumo, a pista 11 também fica sem o PRD.
+- [ ] **Tempo (45 min):** desde a Rodada 6, o roteiro está em cerca de 41 min sem jogos ao vivo e 44 min com os 10 jogos. Falta ensaiar com o cronômetro.
 - [ ] **Jó:** mandar o seu material. O momento já está no fim da Etapa 3 (entre Abraão e Moisés), só com a imagem.
 - [ ] **2 convidados de fora da escola** (20 pontos).
 - [ ] **Ensaio** no fim do Antigo Testamento. **Apresentação final:** 10 e 11 de dezembro.
@@ -88,52 +92,24 @@ Como preencher os espaços: `docs/reflexoes.md`.
 
 ## Tempo: a Bíblia inteira em 45 minutos
 
-**Roteiro enxuto (19/11/2026).** A linha do tempo da escola é a referência:
-- só os itens dela viram slide;
-- os seus itens fora da lista entram no slide do tópico da escola ao lado. Amós, Oseias e Jonas vão para a Queda de Samaria; Alexandre, para o Império Grego; Crônicas, para o Primeiro Retorno; e assim por diante;
-- os momentos (as suas falas e os rascunhos, como o bezerro de ouro, Daniel na cova e a plenitude dos tempos) viram linhas do “Aprofundar” do tópico, e a fala completa fica no “Aprofundar mais”, só no painel.
+**Hoje (7/12/2026): cerca de 41 min** sem jogos ao vivo e **44 min** com os 10 jogos (o teste falha acima de 45). Cada slide comum tem cerca de 10 s, as ênfases têm 20 a 45 s, os jogos são paradas de uns 20 s e o C&N com a revelação pessoal tem 25 s. O tempo de cada etapa aparece no painel (“Tempo por bloco”) e na barra da etapa, embaixo do cronômetro.
 
-A estimativa caiu de **71 para cerca de 54 min** (164 cenas). Os jogos das etapas 2 a 11 não contam: eles rodam enquanto você fala do tópico.
-
-| Tipo de cena | Cenas | Estimado |
-| --- | --- | --- |
-| Tópicos da escola (15 s cada) | 97 | 26:05 |
-| Seus espaços de C&N e revelação pessoal (30 s cada) | 22 | 11:00 |
-| Versículos do plano (35 s) | 12 | 7:00 |
-| Pistas (20 s) | 11 | 3:40 |
-| Aberturas de etapa (10 s) | 18 | 3:20 |
-| Minijogos da Etapa 1 | 3 | 2:00 |
-| Abertura e conclusão | 2 | 1:00 |
-
-| Etapa | Estimado | Etapa | Estimado |
-| --- | --- | --- | --- |
-| 1 · O começo | 6:40 | 10 · Os profetas avisam | 3:35 |
-| 2 · O mundo se afasta | 0:55 | 11 · Exílio e esperança | 4:05 |
-| 3 · A promessa | 1:10 | 12 · A volta para casa | 3:20 |
-| 4 · No Egito | 0:55 | 13 · Entre os Testamentos | 1:25 |
-| 5 · Libertação | 0:25 | 14 · Jesus | 4:05 |
-| 6 · Deus no meio do povo | 4:05 | 15 · A Igreja | 4:35 |
-| 7 · A terra | 2:30 | 16 · Paulo | 3:35 |
-| 8 · O reino | 5:45 | 17 · Apocalipse | 3:20 |
-| 9 · O reino dividido | 2:10 | | |
-
-- [ ] **Ensaiar no modo Ensaio** (o cronômetro grava o tempo real de cada cena) e dizer onde gastar mais tempo.
-- [ ] **Escolher o que cortar** para chegar a 45 (as decisões são suas):
-  - juntar os espaços de C&N e revelação pessoal em uma pausa só por semana (−5,5 min);
-  - juntar os subitens da escola (a., b., c.) no slide do item principal (−5 min);
-  - juntar o versículo do plano e a pista da semana em um slide (−3,7 min);
-  - encurtar os minijogos da Etapa 1 (−2 min).
-- **Onde ajustar:** `src/content/etapas/escola.ts` (a lista da escola) e `src/content/etapas/index.ts` (tempo dos jogos e momentos). A Área de preparação mostra os tempos por etapa.
+- [ ] **Ensaiar no modo Ensaio** (o cronômetro grava o tempo real de cada cena) e dizer onde gastar mais tempo ou cortar. Alavancas, se passar: versículo de 20 para 15 s (−1 min), pista de 20 para 15 s (−55 s), ênfase curta de 20 para 15 s.
 
 ## Imagens
 
 - [x] **Lote 1 (Etapa 1):** 28 imagens instaladas em 4/11 (créditos em `public/art/credits.json`).
-- [ ] **Imagens da apresentação e dos jogos (119):** prompts e marcação na página “Imagens para gerar” (https://claude.ai/artifact/FN3asUfhacNHyLnoayapWv). Salve com o nome indicado em `public/art/` e me avise.
+- [x] **Imagens de 2/12 e 7/12:** 85 instaladas (Samuel até o Fim do NT, os fundos e as peças dos jogos).
+- [ ] **Faltam ou precisam ser refeitas** (página “Imagens para gerar”, https://claude.ai/artifact/FN3asUfhacNHyLnoayapWv, filtro “Faltam”, atualizada em 7/12/2026):
+  - **Sem imagem:** Amós (slide de Amós, Oseias e Jonas) e Ester.
+  - **Morte de João:** a imagem que veio mostra a cabeça de **João Batista**, mas o slide é a morte do **apóstolo** João (100 d.C.). O prompt agora diz isso. A imagem do banquete pode ir para o slide de Herodes Antipas, se você quiser.
+  - **Sem o Coliseu** (só foi construído depois de 70 d.C.): Augusto, a prisão de Paulo em Roma e Roma queimada.
+  - **Opcionais:** Jesus, Ministério de Jesus e Ressurreição com o rosto em sombra (a página pedia assim; as que vieram mostram o rosto e já estão no ar), e uma imagem própria para Simeão.
 - [ ] **Opcional:** gerar de novo “sol, lua e estrelas” **em pé** (9:16). A que veio tem faixas borradas em cima e embaixo; por enquanto o celular mostra a versão deitada inteira.
 
 ## Para conferir
 
-- [ ] **Semana 9 (Igreja):** o resumo entrou no painel (tópicos e “Aprofundar”), sem frase no telão. As cartas (Hebreus, Tiago, 1 e 2 Pedro, Judas) e o discipulado ficaram no Concílio de Jerusalém, seguindo a ordem do resumo. Falta: frase do telão para os slides das semanas 8 e 9.
+- [x] **Semana 9 (Igreja):** o resumo entrou no painel e no telão (1/12/2026). As cartas (Hebreus, Tiago, 1 e 2 Pedro, Judas) e o discipulado ficaram no Concílio de Jerusalém, seguindo a ordem do resumo.
 
 - [x] **Revisar todos os textos da tela** na página “Revisão dos textos” (https://claude.ai/artifact/QaKbAT6P7JBbLnm7uLd5kU): feito em 11/11/2026 (194 aprovados, 12 mudanças já aplicadas).
 - [ ] **Diferenças na linha do tempo da escola** (datas de Isaque e Jacó trocadas, “Reinado de Davi 1406 a 1399”, Babilônia 529, Jesus “até 39 DC”): o app seguiu o texto bíblico e a sua linha do tempo. Detalhes no relatório, seção 9.
@@ -141,7 +117,7 @@ A estimativa caiu de **71 para cerca de 54 min** (164 cenas). Os jogos das etapa
 - [ ] **Semana 7, conferir:** “40 anos” para o templo (sua linha do tempo diz 536–516), “dentre você/vocês” em Ed 1:3 e o ano dos Macabeus (aula: 167; linha do tempo: 164). Detalhes no relatório, seção 8.
 - [ ] **Escrever a correção de 9 textos** marcados “Mudar” sem nota (aba “Falta escrever” da mesma página): Noé (resumo), as pragas, a expiação, Números, a abertura e o “grande arquiteto” da Etapa 8, Jonas, a abertura da Etapa 11 e “Puxe e solte para mirar”.
 
-- [ ] **Minijogos das etapas 2 a 11** (`src/content/etapas/jogos.ts`): rodam no slide do tópico só quando você aperta “Jogar agora” (tecla J). Na Área de preparação, marque “vou jogar ao vivo” nos que quiser: cada um soma uns 75 s à estimativa.
+- [ ] **Minijogos das etapas 2 a 11** (`src/content/etapas/jogos.ts`): rodam no slide do tópico só quando você aperta “Jogar agora” (tecla J). Cada um é uma parada de uns 20 s.
 
 - [ ] **Linhas da tela tiradas da sua fala** (etapas 1 a 4): veja se dizem o que você quer.
   - **Onde estão:** em `src/content/etapas/falas.ts`. A Área de preparação mostra a sua fala completa ao lado de cada momento.

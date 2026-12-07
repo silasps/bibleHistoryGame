@@ -12,6 +12,7 @@ import { resumo06 } from "./resumos/semana-06"
 import { resumo07 } from "./resumos/semana-07"
 import { resumo08 } from "./resumos/semana-08"
 import { resumo09 } from "./resumos/semana-09"
+import { resumo10 } from "./resumos/semana-10"
 import { ContextNote, ResumoExcerpt, TimelineItem, TimelineWeek, type ContextNote as CN } from "./schema"
 import { ITEMS, WEEKS } from "./timeline"
 
@@ -22,7 +23,7 @@ export const weeks: TimelineWeek[] = z.array(TimelineWeek).parse(WEEKS)
 export const items: TimelineItem[] = z.array(TimelineItem).parse(ITEMS)
 export const excerpts: ResumoExcerpt[] = z
   .array(ResumoExcerpt)
-  .parse([...resumo01, ...resumo02, ...resumo03, ...resumo04, ...resumo05, ...resumo06, ...resumo07, ...resumo08, ...resumo09])
+  .parse([...resumo01, ...resumo02, ...resumo03, ...resumo04, ...resumo05, ...resumo06, ...resumo07, ...resumo08, ...resumo09, ...resumo10])
 export const contextNotes: CN[] = z.array(ContextNote).parse(contexto)
 
 const itemById = new Map(items.map((i) => [i.id, i]))

@@ -17,6 +17,14 @@
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-02"
     },
+    "/art/cenas/coracao-celular.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/cenas/coracao.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
     "/art/cenas/criacao-2-celular.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-11-04"
@@ -125,6 +133,14 @@
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
     },
+    "/art/cenas/ninive-celular.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/cenas/ninive.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
     "/art/cenas/querubins.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-11-04"
@@ -181,21 +197,57 @@
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
     },
+    "/art/items/ascensao.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
     "/art/items/assiria.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-02"
+    },
+    "/art/items/augusto.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
     },
     "/art/items/babel.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
     },
+    "/art/items/babilonia.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/cerco-jerusalem.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/cinco-paes.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/ciro.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/concilio.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
     "/art/items/conquista.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
     },
+    "/art/items/conversao-paulo.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
     "/art/items/criacao.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
+    },
+    "/art/items/daniel.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
     },
     "/art/items/davi-ungido.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
@@ -221,17 +273,57 @@
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-02"
     },
+    "/art/items/esdras.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
     "/art/items/espioes.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
+    },
+    "/art/items/estevao.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/exilio.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
     },
     "/art/items/exodo.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
     },
+    "/art/items/ezequias.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/ezequiel.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/fim-at.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/fim-nt.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
     "/art/items/gideao.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
+    },
+    "/art/items/grecia.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/herodes.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/isaias.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
     },
     "/art/items/isaque.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
@@ -241,21 +333,53 @@
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
     },
+    "/art/items/jeremias.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
     "/art/items/jeroboao.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-02"
+    },
+    "/art/items/jesus.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/josias.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
     },
     "/art/items/josue.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
     },
+    "/art/items/jovem-rico.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
     "/art/items/juizes.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
     },
+    "/art/items/macabeus.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/manasses.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/martirio.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
     "/art/items/migracao-egito.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
+    },
+    "/art/items/ministerio-jesus.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
     },
     "/art/items/moises.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
@@ -265,13 +389,57 @@
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
     },
+    "/art/items/nao-se-preocupem.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/nascimento-jesus.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/neemias.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
     "/art/items/noe.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
     },
+    "/art/items/patmos.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/paulo.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/pedro.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/pentecostes.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
     "/art/items/peregrinacao.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
+    },
+    "/art/items/persia.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/pilatos.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/prisao.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/queda-jerusalem.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
     },
     "/art/items/queda-samaria.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
@@ -281,9 +449,25 @@
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
     },
+    "/art/items/ressurreicao.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/retorno.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
     "/art/items/roboao.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-02"
+    },
+    "/art/items/roma-queimada.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/roma.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
     },
     "/art/items/rute-boaz.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
@@ -309,6 +493,14 @@
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
     },
+    "/art/items/templo-artemis.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/templo-reconstruido.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
     "/art/items/templo.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-02"
@@ -317,9 +509,21 @@
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
     },
+    "/art/items/timoteo.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
     "/art/items/uncao-josue.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
+    },
+    "/art/items/viagem.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/items/visao-pedro.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
     },
     "/art/objetos/arca-barco.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
@@ -433,6 +637,18 @@
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
     },
+    "/art/objetos/coracao-de-pedra.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/objetos/coracao-vivo.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/objetos/dedo.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
     "/art/objetos/estrela.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
@@ -477,6 +693,14 @@
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
     },
+    "/art/objetos/povo-ninive.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
+    "/art/objetos/povo-pano-de-saco.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
     "/art/personagens/adao.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-11-04"
@@ -505,6 +729,10 @@
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
     },
+    "/art/reliquias/coracao-novo.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
+    },
     "/art/reliquias/estrela.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-01"
@@ -516,6 +744,10 @@
     "/art/reliquias/funda.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",
       "data": "2026-12-02"
+    },
+    "/art/reliquias/planta-jonas.webp": {
+      "origem": "Gerada pelo autor com IA (ChatGPT)",
+      "data": "2026-12-07"
     },
     "/art/reliquias/semente.webp": {
       "origem": "Gerada pelo autor com IA (ChatGPT)",

@@ -78,10 +78,10 @@ describe("visão geral (material do autor)", () => {
 
   it("PRD do autor fica só no módulo server-only", () => {
     const connections = allWeekConnections()
-    expect(connections.map((c) => c.week)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9])
+    expect(connections.map((c) => c.week)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
     // Semanas com parágrafo "PRD -" próprio: o texto não está nos trechos públicos do resumo.
-    // Nas outras (3, 6, 7, 8 e 9), o autor pediu a breve explicação do corpo do resumo (03/12/2026).
-    const doCorpo = new Set([3, 6, 7, 8, 9])
+    // Nas outras (3, 6, 7, 8, 9 e 10), o autor pediu a breve explicação do corpo do resumo (03/12/2026).
+    const doCorpo = new Set([3, 6, 7, 8, 9, 10])
     for (const c of connections.filter((c) => !doCorpo.has(c.week))) for (const b of c.blocks) for (const e of excerpts) expect(e.text).not.toContain(b)
     for (const c of connections) expect(c.blocks.length, `semana ${c.week}`).toBeGreaterThan(0)
   })
@@ -95,17 +95,35 @@ describe("tópicos para falar (só no painel)", () => {
     expect(validateTopicos(new Set(items.map((i) => i.id)), openingIds)).toEqual([])
   })
 
-  it("semanas 8 e 9: todo slide tem frase no telão, e o versículo do plano não vira frase", () => {
+  it("semanas 8 a 10: todo slide tem frase no telão, e o versículo do plano não vira frase", () => {
     const week8 = excerpts.filter((e) => e.week === 8)
     expect(week8.length).toBeGreaterThan(10)
-    for (const id of [...getEtapa(14)!.itemIds, ...getEtapa(15)!.itemIds]) expect(slideLineFor(id), id).toBeTruthy()
+    for (const id of [...getEtapa(14)!.itemIds, ...getEtapa(15)!.itemIds, ...getEtapa(16)!.itemIds]) expect(slideLineFor(id), id).toBeTruthy()
     const frases = excerpts.filter((e) => e.week >= 8).map((e) => e.stageLine ?? "")
-    expect(frases.some((f) => /ressuscitou, como tinha dito|receberão poder/i.test(f))).toBe(false)
+    expect(frases.some((f) => /ressuscitou, como tinha dito|receberão poder|reconciliados com Deus/i.test(f))).toBe(false)
     const jesus = scenes.find((s) => s.id === "item-jesus")!
     const t = topicosDaCena(jesus)
     expect(t.proprios).toBe(true)
     expect(t.linhas.some((l) => l.includes("Mc 10:45"))).toBe(true)
     expect(topicosDaCena(scenes.find((s) => s.id === "etapa-14")!).linhas[0]).toContain("Ele chegou")
+  })
+
+  it("semana 10: cada slide da Etapa 16 tem a sua frase, e a explicação de Rm 5:10 fica só no PRD", () => {
+    const ids = getEtapa(16)!.itemIds
+    const linhas = ids.map((id) => slideLineFor(id))
+    expect(new Set(linhas).size, "uma frase diferente por slide").toBe(ids.length)
+    expect(slideLineFor("timoteo")).toMatch(/um jovem chamado Timóteo/)
+    expect(slideLineFor("prisao-roma")).toMatch(/Epístolas da Prisão/)
+    expect(excerpts.find((e) => e.id === "r10-romanos")!.stageLine).toBeUndefined()
+    // Romanos é escrita na 3ª viagem, antes de Roma (Rm 15:23–25): versículo e pista depois de Éfeso, antes da prisão.
+    const at = (id: string) => scenes.findIndex((s) => s.id === id)
+    expect(at("versiculo-10")).toBe(at("item-templo-artemis") + 1)
+    expect(at("pista-10")).toBe(at("versiculo-10") + 1)
+    expect(at("pista-10")).toBeLessThan(at("item-prisao-roma"))
+    expect(topicosDaCena(scenes.find((s) => s.id === "etapa-16")!).linhas[0]).toContain("inimigo declarado")
+    for (const s of scenes.filter((s) => s.overview?.etapa === 16)) {
+      for (const l of topicosDaCena(s).linhas) expect(l, s.id).not.toMatch(/segurança duradoura|não abandonará/)
+    }
   })
 
   it("slides sem tópicos próprios usam as frases do resumo; versículo e pista não têm tópicos", () => {

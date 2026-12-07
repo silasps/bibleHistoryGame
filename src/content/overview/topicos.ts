@@ -95,6 +95,36 @@ export const TOPICOS: Record<string, Topico[]> = {
     { de: "r09-1pedro", text: "1 Pedro: perseguidos por serem cristãos, sigam o exemplo de Cristo (1Pe 4:16; 2:21–25)" },
     { de: "r09-pedro-judas", text: "2 Pedro e Judas: contra os falsos mestres, o senhorio de Jesus e a fé entregue (2Pe 1:16–21; Jd 3)" },
   ],
+  // ── Semana 10 · Paulo (Etapa 16) ─────────────────────────────────────────
+  // Rm 5:10 (r10-romanos) fica fora: é o versículo do plano, e a explicação dele é o PRD, oculto no painel.
+  "etapa-16": [
+    { de: "r10-inimigo", text: "Paulo era inimigo declarado e perseguidor dos seguidores de Jesus" },
+    { de: "r10-inimigo", text: "Conheceu pessoalmente Jesus como o rei ressurreto e se tornou um defensor fervoroso dele" },
+  ],
+  "segunda-viagem": [
+    { de: "r10-viagens", text: "Diversas viagens missionárias, registradas no livro de Atos" },
+    { de: "r10-viagens", text: "Elas o levaram por toda a Ásia Menor, Grécia e, finalmente, a Roma" },
+    { de: "r10-viagens", text: "Estabeleceu igrejas, pregou a judeus e a gentios e escreveu cartas a várias congregações" },
+  ],
+  timoteo: [
+    { de: "r10-timoteo", text: "Na caminhada, Paulo escolhe um jovem chamado Timóteo para acompanhá-lo" },
+    { de: "r10-timoteo", text: "Provavelmente se converteu na primeira viagem: “meu verdadeiro filho na fé” (1Tm 1:2)" },
+  ],
+  "terceira-viagem": [
+    { de: "r10-epistolas", text: "As epístolas abordam questões práticas da igreja e a vida cristã" },
+    { de: "r10-epistolas", text: "Os escritos de Paulo são fundamentais para a doutrina cristã" },
+    { de: "r10-epistolas", text: "A salvação pela graça mediante a fé em Jesus Cristo (Ef 2:8–9)" },
+    { de: "r10-epistolas", text: "A universalidade do evangelho (Rm 1:16)" },
+    { de: "r10-epistolas", text: "A unidade dos crentes no corpo de Cristo (1Co 12:12–13)" },
+  ],
+  "prisao-roma": [
+    { de: "r10-prisao", text: "Paulo foi preso diversas vezes por sua fé" },
+    { de: "r10-prisao", text: "Em Roma, escreveu as Epístolas da Prisão: Efésios, Filipenses, Colossenses e Filemom" },
+  ],
+  "martirio-paulo-pedro": [
+    { de: "r10-martirio", text: "A tradição afirma: Paulo martirizado em Roma, sob o imperador Nero" },
+    { de: "r10-martirio", text: "Provavelmente por decapitação, como era de praxe para um cidadão romano" },
+  ],
 }
 
 const MAX = 10

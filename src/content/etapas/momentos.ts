@@ -16,6 +16,8 @@ const AULA_PENTATEUCO = "Aula Pentateuco (semana 2)"
 const RESUMO_6 = "Seu resumo (semana 6, Prof. Diego)"
 /** Rodada 6: momentos que o autor escolheu como ênfase para os jovens (NAA conferida em 03/12/2026). */
 const ESCOLHA = "Sua escolha de ênfase (03/12/2026)"
+const SIMEAO = "Seu pedido (05/12/2026)"
+const AULA_8 = "Classes da semana 8 (Simeão: “Basta! É o suficiente!”)"
 
 export const MOMENTOS: Record<string, Momento> = {
   // Briefing, item 5 (Êx 32).
@@ -39,6 +41,15 @@ export const MOMENTOS: Record<string, Momento> = {
   },
   // Briefing, item 3: o autor vai mandar o material de Jó. Até lá, só a imagem.
   jo: { passos: [] },
+  // Pedido do autor (05/12/2026): a fala de Simeão quando vê o menino no templo (Lc 2:25–32), com a aula da semana 8.
+  simeao: {
+    principal: { text: "Simeão toma o menino Jesus nos braços e louva a Deus: os meus olhos já viram a tua salvação.", refs: [ref("Luke", 2, 27, 30)], kind: "parafrase", fonte: SIMEAO },
+    passos: [
+      { text: "Simeão era justo e piedoso, e o Espírito Santo tinha revelado que ele não morreria antes de ver o Cristo do Senhor.", refs: [ref("Luke", 2, 25, 26)], kind: "narracao", fonte: SIMEAO },
+      { text: "Luz para revelação aos gentios e glória do teu povo de Israel.", refs: [ref("Luke", 2, 32)], kind: "parafrase", fonte: SIMEAO },
+      { text: "Simeão não viu a obra completa de Jesus, mas ver Jesus já bastou: é o suficiente, estou satisfeito.", refs: [ref("Luke", 2, 29, 30)], kind: "interpretacao", fonte: AULA_8 },
+    ],
+  },
   // Rodada 6 (ênfases para jovens): três momentos do ministério de Jesus, na ordem da Bíblia.
   "nao-se-preocupem": {
     principal: { text: "Jesus ensina: não se preocupem com a sua vida, com o que irão comer ou beber.", refs: [ref("Matt", 6, 25)], kind: "parafrase", fonte: ESCOLHA },

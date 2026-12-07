@@ -3,31 +3,36 @@
 import { useState } from "react"
 import type { ProjectorView } from "@/domain/projection"
 import { SilentSound } from "@/fx/useSound"
+import { cn } from "@/lib/utils"
 import { ProjectorStage } from "./ProjectorStage"
 
-const KEY = "bph-proximo-slide"
-
-function readOpen() {
+function readOpen(key: string) {
   try {
-    return localStorage.getItem(KEY) !== "fechado"
+    return localStorage.getItem(key) !== "fechado"
   } catch {
     return true
   }
 }
 
-/** Mostrar ou esconder o próximo slide (o painel lembra a escolha neste navegador). */
-export function useNextSlideOpen(): [boolean, (open: boolean) => void] {
-  const [open, setOpen] = useState(readOpen)
+/** Mostrar ou esconder algo do painel (ele lembra a escolha neste navegador). */
+function useRememberedOpen(key: string): [boolean, (open: boolean) => void] {
+  const [open, setOpen] = useState(() => readOpen(key))
   const toggle = (v: boolean) => {
     setOpen(v)
     try {
-      localStorage.setItem(KEY, v ? "aberto" : "fechado")
+      localStorage.setItem(key, v ? "aberto" : "fechado")
     } catch {
       // ignorado: só lembra a escolha neste navegador
     }
   }
   return [open, toggle]
 }
+
+/** Mostrar ou esconder o próximo slide no canto da prévia. */
+export const useNextSlideOpen = () => useRememberedOpen("bph-proximo-slide")
+
+/** Controle no celular: mostrar ou esconder o telão e o próximo slide no rodapé. */
+export const useRemoteStripOpen = () => useRememberedOpen("bph-telao-no-rodape")
 
 /** O palco do próximo slide, sem som e sem efeitos: só imagem, fora da leitura de tela e sem foco. */
 function Thumb({ view, joinUrl }: { view: ProjectorView; joinUrl: string }) {
@@ -59,20 +64,25 @@ export function NextSlidePip({ view, joinUrl, title }: { view: ProjectorView; jo
 }
 
 /**
- * Controle no celular (pedido do autor, 05/12/2026): quando a prévia sai da
- * tela ao rolar, o próximo slide aparece bem pequeno no rodapé, ao lado do
- * título, para antecipar o assunto e pensar na ligação entre os dois.
+ * Controle no celular (pedido do autor, 07/12/2026): logo abaixo de Voltar e
+ * Próxima, o telão de agora e o próximo slide, bem pequenos, para ver a
+ * apresentação e o que vem depois sem rolar até a prévia.
  */
-export function NextSlideMini({ view, joinUrl, title }: { view: ProjectorView; joinUrl: string; title: string }) {
-  return (
-    <aside className="flex items-center gap-2.5" aria-label={`Próximo slide: ${title}`}>
-      <div className="w-24 shrink-0 overflow-hidden rounded-md border border-gold/50 bg-night">
-        <Thumb view={view} joinUrl={joinUrl} />
+export function RemoteStrip({ now, next, joinUrl, nowTitle, nextTitle }: { now: ProjectorView; next?: ProjectorView; joinUrl: string; nowTitle?: string; nextTitle?: string }) {
+  const cell = (label: string, view: ProjectorView | undefined, title: string | undefined, current: boolean) => (
+    <figure className="min-w-0" aria-label={`${label}: ${title ?? "fim"}`}>
+      <div className={cn("overflow-hidden rounded-md border bg-night", current ? "border-gold/70" : "border-border")}>
+        {view ? <Thumb view={view} joinUrl={joinUrl} /> : <div className="grid aspect-video place-items-center text-xs text-mist">Fim</div>}
       </div>
-      <p className="min-w-0 text-xs leading-snug text-parchment">
-        <span className="block font-semibold uppercase tracking-[0.2em] text-gold">A seguir</span>
-        <span className="line-clamp-2">{title}</span>
-      </p>
-    </aside>
+      <figcaption className="mt-1 truncate text-[0.7rem] leading-tight text-parchment">
+        <span className={cn("font-semibold uppercase tracking-[0.15em]", current ? "text-gold-bright" : "text-gold")}>{label}</span> {title}
+      </figcaption>
+    </figure>
+  )
+  return (
+    <div className="mx-auto grid max-w-[19rem] grid-cols-2 gap-2.5">
+      {cell("Agora", now, nowTitle, true)}
+      {cell("A seguir", next, nextTitle, false)}
+    </div>
   )
 }

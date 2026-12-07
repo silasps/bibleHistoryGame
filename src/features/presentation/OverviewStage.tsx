@@ -88,12 +88,13 @@ export function OverviewStage({ overview, game, hideVerse = false }: { overview:
 
       <LayoutGroup>
         {etapa && (overview.role === "abertura" || overview.role === "item" || overview.role === "beat") && (
-          // Sozinha (abertura da etapa), a linha fica em destaque: todos os itens da etapa, eixo forte, acima da legenda.
+          // Sozinha (abertura da etapa), a linha fica em destaque: todos os itens da etapa, eixo forte, acima da legenda
+          // (24%: folga para a legenda de duas linhas quando um cartão de baixo também tem duas, como na Etapa 16).
           // Com um slide na frente, ela vai para o fundo, apagada (pedido do autor, 03/12/2026).
           <motion.div
             className="absolute inset-x-0 top-[6cqh]"
             initial={false}
-            animate={{ opacity: item || overview.beatId ? 0.32 : 1, filter: item || overview.beatId ? "blur(1.5px)" : "blur(0px)", bottom: overview.role === "abertura" ? "21%" : "0%" }}
+            animate={{ opacity: item || overview.beatId ? 0.32 : 1, filter: item || overview.beatId ? "blur(1.5px)" : "blur(0px)", bottom: overview.role === "abertura" ? "24%" : "0%" }}
             transition={{ duration: fx.motion ? 0.8 : 0 }}
           >
             <BibleTimeline

@@ -154,12 +154,20 @@ export function BibleTimeline({ week, etapa, items, title: titleProp, variant = 
                 </span>
               )}
             </div>
-            <p className="mt-[0.3cqh] text-[1.95cqh] font-semibold leading-tight" style={{ color }}>
-              {c.item.label}
-            </p>
-            <p className="text-[1.55cqh] leading-tight text-mist">
-              {[c.item.sub, formatSpan(c.item)].filter(Boolean).join(" · ")}
-            </p>
+            {/* No telão, fundo da cor do céu: a linha tracejada de um cartão vizinho passa por trás sem riscar o nome (Etapa 16). */}
+            <div
+              className={cn(
+                "mt-[0.3cqh] max-w-full",
+                variant === "stage" && "rounded-[0.6cqh] bg-night/95 px-[0.5cqh] shadow-[0_0_1cqh_0.6cqh_color-mix(in_oklab,var(--color-night)_95%,transparent)]",
+              )}
+            >
+              <p className="text-[1.95cqh] font-semibold leading-tight" style={{ color }}>
+                {c.item.label}
+              </p>
+              <p className="text-[1.55cqh] leading-tight text-mist">
+                {[c.item.sub, formatSpan(c.item)].filter(Boolean).join(" · ")}
+              </p>
+            </div>
           </Tag>
         )
       })}

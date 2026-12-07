@@ -228,8 +228,8 @@ const ETAPAS = z.array(Etapa).parse([
     // Fecho do Antigo Testamento: "a plenitude dos tempos" (Gl 4:4), onde Jesus é dito por extenso.
     beats: [{ id: "plenitude", afterItemId: "herodes", label: "A plenitude dos tempos", momento: "plenitude", art: "estrela-belem" }],
   },
-  // Semanas 8–11 (Novo Testamento): itens e datas da linha do tempo da escola. As frases dos slides
-  // esperam o resumo do autor; por enquanto o slide mostra nome, data e referência bíblica.
+  // Semanas 8–11 (Novo Testamento): itens e datas da linha do tempo da escola. As semanas 8, 9 e 10
+  // já têm o resumo do autor; a 11 espera o resumo e, por enquanto, mostra nome, data e referência.
   {
     n: 14, id: "jesus", title: "Jesus", color: "dourado", status: "com_material",
     intros: ["r08-chegou"],
@@ -239,11 +239,13 @@ const ETAPAS = z.array(Etapa).parse([
     // quem toca na cruz recebe todos os pontos de volta e alcança a meta (src/content/etapas/pontos.ts).
     games: [{ id: "cruz", kind: "cruz", max: 1, itemId: "morte-ressurreicao", on: "item", seconds: 20, pontos: "restaura" }],
     // Rodada 6 (ênfases para jovens): três momentos do ministério, com slide próprio, na ordem da Bíblia (Mt 6, Jo 6, Mt 19).
-    // Até chegarem as imagens (public/art/items/<id do momento>.webp), usam o ícone do Ministério de Jesus.
+    // Cada um com a imagem do autor (07/12/2026); Simeão usa a do nascimento.
     beats: [
-      { id: "nao-se-preocupem", afterItemId: "ministerio-jesus", label: "Não se preocupem com o amanhã", momento: "nao-se-preocupem", art: "ministerio-jesus", slide: true },
-      { id: "cinco-paes", afterItemId: "ministerio-jesus", label: "O menino dos cinco pães", momento: "cinco-paes", art: "ministerio-jesus", slide: true },
-      { id: "jovem-rico", afterItemId: "ministerio-jesus", label: "O jovem rico", momento: "jovem-rico", art: "ministerio-jesus", slide: true },
+      // Pedido do autor (05/12/2026): a fala de Simeão no templo (Lc 2:25–32), depois do nascimento e antes dos 12 anos (Lc 2:42).
+      { id: "simeao", afterItemId: "nascimento-jesus", label: "Simeão no templo", momento: "simeao", art: "nascimento-jesus", slide: true },
+      { id: "nao-se-preocupem", afterItemId: "ministerio-jesus", label: "Não se preocupem com o amanhã", momento: "nao-se-preocupem", art: "nao-se-preocupem", slide: true },
+      { id: "cinco-paes", afterItemId: "ministerio-jesus", label: "O menino dos cinco pães", momento: "cinco-paes", art: "cinco-paes", slide: true },
+      { id: "jovem-rico", afterItemId: "ministerio-jesus", label: "O jovem rico", momento: "jovem-rico", art: "jovem-rico", slide: true },
     ],
     prd: [
       { week: 8, afterItemId: "morte-ressurreicao" },
@@ -261,8 +263,12 @@ const ETAPAS = z.array(Etapa).parse([
   },
   {
     n: 16, id: "paulo", title: "Paulo", color: "magenta", status: "com_material",
+    // Semana 10 (resumo do autor, 06/12/2026): a abertura é o perseguidor que se torna defensor de Jesus.
+    intros: ["r10-inimigo"],
     itemIds: ["segunda-viagem", "timoteo", "terceira-viagem", "templo-artemis", "prisao-roma", "martirio-paulo-pedro"],
-    prd: [{ week: 10, afterItemId: "prisao-roma" }],
+    // Rm 5:10 é escrito na 3ª viagem, antes de Paulo ir a Roma (Rm 15:23–25), como no resumo: depois de Éfeso
+    // (At 19) e antes da prisão em Roma (autor, 07/12/2026).
+    prd: [{ week: 10, afterItemId: "templo-artemis" }],
   },
   {
     n: 17, id: "apocalipse", title: "Apocalipse", color: "carmim", status: "com_material",

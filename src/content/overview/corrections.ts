@@ -15,4 +15,5 @@ export const CORRECTIONS: Correction[] = [
   { id: "c10", week: 3, file: "resumo", original: "2Sm 2:2a", corrected: "2Sm 2:1", note: "“Davi consultou o Senhor”" },
   { id: "c11", week: 2, file: "resumo", original: "Êx 6-11", corrected: "Êx 7–11", note: "As pragas" },
   { id: "c12", week: 6, file: "resumo", original: "Ez 8:3-4", corrected: "Ez 10:18–19", note: "A glória sai do templo (em 8:3–4 ela ainda está no templo; a saída da cidade é 11:23)" },
+  { id: "c13", week: 10, file: "contexto", original: "1TM 4.11", corrected: "2Tm 4:11", note: "“Traga Marcos”: é a última carta a Timóteo" },
 ]

@@ -8,7 +8,8 @@ export const resumo01: ResumoExcerptInput[] = [
     id: "r01-intro",
     week: 1,
     text: "O livro de Gênesis se divide em 2 partes macros, a criação e a aliança de Deus com esta criação. Mas, qual o porquê dessa aliança?",
-    stageLine: "Gênesis se divide em duas partes: a criação e a aliança de Deus com esta criação. Mas por que essa aliança?",
+    // A abertura da Etapa 1 fala só do que a etapa mostra (o jardim); a pergunta do resumo continua (autor, 05/12/2026).
+    stageLine: "Deus cria todas as coisas e coloca a humanidade no jardim. Mas o que acontece ali que leva Deus a fazer aliança?",
     refs: [chapters("Gen", 1, 11), chapters("Gen", 12, 50)],
   },
   {
