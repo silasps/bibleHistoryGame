@@ -5,15 +5,19 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { getEnfase } from "@/content/etapas/enfases"
 import { getTema, perguntaKey, TEMPO_TEMA } from "@/content/overview/roteiro"
-import { topicosDoTema } from "@/content/overview/sequence"
+import { semanaDaCena, topicosDoTema } from "@/content/overview/sequence"
 import { topicosDaCena } from "@/content/overview/topicos"
 import type { Scene } from "@/content/schema"
 import { PERGUNTA_MAX } from "@/domain/session"
 import { cn } from "@/lib/utils"
 import type { NotesApi } from "./PresenterNotes"
 
-/** O tema da cena atual: o dela ou, nas cenas que vêm depois de um tópico (jogo, versículo, pista), o último tema. */
+/**
+ * O tema da cena atual: o dela ou, nas cenas que vêm depois de um tópico (jogo, versículo, pista), o último tema.
+ * Na abertura e no fechamento (fora das semanas), nenhum.
+ */
 export function temaAtual(scenes: Scene[], index: number): { id: string; n: number } | undefined {
+  if (!scenes[index] || semanaDaCena(scenes[index].id) === undefined) return undefined
   for (let i = index; i >= 0; i--) {
     const t = scenes[i]?.overview?.tema
     if (t) return i === index ? t : { id: t.id, n: topicosDoTema(t.id).length }

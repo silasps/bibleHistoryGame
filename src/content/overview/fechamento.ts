@@ -4,9 +4,12 @@ import { ContentBlock } from "../schema"
 
 // FECHAMENTO da apresentação (Rodada 6, pedido do autor em 03/12/2026): a
 // resposta para o problema do público, a incerteza do futuro. Ordem, depois do
-// Apocalipse: a linha do tempo inteira até hoje → a certeza do futuro
-// espiritual (Ap 22:20) → a nossa responsabilidade (1Jo 2:15–17) → o que já
-// temos em Cristo (Ef 1:10 e 2:10) → a conclusão do autor.
+// Apocalipse: a linha do tempo inteira até hoje → a nossa responsabilidade
+// (1Jo 2:15–17) → o que já temos em Cristo (Ef 1:10 e 2:10) → a conclusão do
+// autor → o futuro: Cristo voltará (Ap 22:20). Autor, 08/12/2026: "Cristo
+// voltará tem que ser o fechamento de tudo porque conclui o livro e aponta para
+// uma esperança"; depois, a última frase dele, "Se o Cordeiro venceu, a Igreja
+// vencerá", e a pergunta de reflexão dele, que é a última tela de tudo.
 //
 // As frases (`interpretacao`) saem das palavras do autor nesta conversa e são
 // RASCUNHO para a revisão dele. As citações (`texto_biblico`) foram conferidas
@@ -26,24 +29,19 @@ const Slide = z.object({
   versiculoDaSemana: z.number().int().optional(),
   /** Mostra a pergunta do tema (TEMA_ENFASE) como a pergunta que o slide responde. */
   pergunta: z.boolean().default(false),
+  /** A última frase do slide (do autor), revelada com "Aprofundar" depois das citações. */
+  fecho: ContentBlock.optional(),
+  /** A pergunta de reflexão do autor, revelada por último (depois do fecho), grande no telão. */
+  perguntaFinal: ContentBlock.optional(),
+  /** Imagem de fundo (public/art/cenas/<fundo>.webp), quando o autor gerar: fraca no começo, inteira com o fecho. */
+  fundo: z.string().regex(/^[a-z0-9-]+$/).optional(),
+  /** O slide vem depois da conclusão do autor: é a última tela da apresentação. */
+  depoisDaConclusao: z.boolean().default(false),
   seconds: z.number().int().positive(),
 })
 export type SlideFechamento = z.infer<typeof Slide>
 
 export const FECHAMENTO: SlideFechamento[] = z.array(Slide).parse([
-  {
-    id: "futuro",
-    rotulo: "O futuro",
-    pergunta: true,
-    frase: {
-      kind: "interpretacao",
-      text: "Não temos certeza do futuro terreno, mas temos certeza do futuro espiritual.",
-      refs: [ref("Rev", 22, 20)],
-      label: FALA,
-    },
-    versiculoDaSemana: 11,
-    seconds: 20,
-  },
   {
     id: "responsabilidade",
     rotulo: "A nossa responsabilidade",
@@ -94,6 +92,38 @@ export const FECHAMENTO: SlideFechamento[] = z.array(Slide).parse([
       },
     ],
     seconds: 30,
+  },
+  {
+    id: "futuro",
+    rotulo: "O futuro",
+    pergunta: true,
+    frase: {
+      kind: "interpretacao",
+      text: "Não temos certeza do futuro terreno, mas temos certeza do futuro espiritual.",
+      refs: [ref("Rev", 22, 20)],
+      label: FALA,
+    },
+    versiculoDaSemana: 11,
+    // Autor, 08/12/2026. Base: Ap 17:14 (o Cordeiro vence, e vencem também os que estão com ele).
+    fecho: {
+      kind: "interpretacao",
+      text: "Se o Cordeiro venceu, a Igreja vencerá.",
+      refs: [ref("Rev", 17, 14)],
+      label: "Sua fala (08/12/2026)",
+    },
+    // Autor, 08/12/2026: "pergunta de reflexão no fim" (texto dele).
+    perguntaFinal: {
+      kind: "interpretacao",
+      text: "Será que, mesmo sabendo como vai ser o fim, você ainda está com medo do futuro?",
+      label: "Sua pergunta (08/12/2026)",
+    },
+    // Autor, 08/12/2026: "a imagem do Jesus como o rei e todos os inimigos, dragões e outros reis caídos no chão,
+    // com a mensagem de que ele venceu, então não precisamos ter medo" (Ap 19:11–21; 20:2, 10; 1Co 15:25).
+    // Ele gera a imagem (prompt na página "Imagens para gerar"); sem ela, o slide fica como está.
+    fundo: "cristo-vence",
+    depoisDaConclusao: true,
+    // 20 s do versículo e da frase, 5 s do fecho e 30 s da pergunta (como cada pergunta ao público).
+    seconds: 55,
   },
 ])
 

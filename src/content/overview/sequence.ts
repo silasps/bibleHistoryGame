@@ -318,8 +318,11 @@ const linhaFinal: SceneInput = {
   estimatedSeconds: LINHA_FINAL.seconds,
 }
 
-/** Fechamento: o futuro, a nossa responsabilidade e o que já temos em Cristo (Rodada 6). */
-const fechamento: SceneInput[] = FECHAMENTO.map((f) => ({
+/**
+ * Fechamento: a nossa responsabilidade e o que já temos em Cristo (Rodada 6); depois da
+ * conclusão, o futuro: Cristo voltará (Ap 22:20) fecha tudo (autor, 08/12/2026).
+ */
+const fechamentoScene = (f: (typeof FECHAMENTO)[number]): SceneInput => ({
   id: `fechamento-${f.id}`,
   type: "presenter_pause",
   title: f.rotulo,
@@ -328,10 +331,17 @@ const fechamento: SceneInput[] = FECHAMENTO.map((f) => ({
   illumination: 0.4,
   overview: { role: "fechamento", fechamentoId: f.id, stageLine: f.frase?.text },
   // A primeira citação já aparece; as outras, com "Aprofundar". No painel, só a referência (o texto está na prévia).
-  steps: f.citacoes.slice(1).map((c, i) => ({ id: `fechamento-${f.id}-${i + 2}`, label: "Aprofundar", text: formatRefs(c.refs, "long") })),
+  // Depois, a frase final do autor (o fecho) e a pergunta de reflexão dele, também com "Aprofundar".
+  steps: [
+    ...f.citacoes.slice(1).map((c, i) => ({ id: `fechamento-${f.id}-${i + 2}`, label: "Aprofundar", text: formatRefs(c.refs, "long") })),
+    ...(f.fecho ? [{ id: `fechamento-${f.id}-fecho`, label: "Da sua fala", text: f.fecho.text }] : []),
+    ...(f.perguntaFinal ? [{ id: `fechamento-${f.id}-pergunta`, label: "Pergunta de reflexão", text: f.perguntaFinal.text }] : []),
+  ],
   presenterCue: "conexao",
   estimatedSeconds: f.seconds,
-}))
+})
+const fechamento = FECHAMENTO.filter((f) => !f.depoisDaConclusao).map(fechamentoScene)
+const fechoFinal = FECHAMENTO.filter((f) => f.depoisDaConclusao).map(fechamentoScene)
 
 /**
  * Pontos da linha em destaque no C&N de cada semana: os tópicos apresentados
@@ -377,6 +387,7 @@ const etapaOrder: SceneInput[] = [
   linhaFinal,
   ...fechamento,
   ...slotFor((s) => s.position.kind === "conclusao").map((s) => slotScene(s)),
+  ...fechoFinal,
 ]
 
 // ─── Rodada 7: a apresentação por temas (src/content/overview/roteiro.ts) ───

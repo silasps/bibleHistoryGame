@@ -3,6 +3,7 @@
 import { AnimatePresence, LayoutGroup, motion } from "motion/react"
 import { useMemo } from "react"
 import { ITEM_COLORS, ItemArt } from "@/components/art/ItemArt"
+import { artFile } from "@/components/art/art-files"
 import { ContextMap } from "@/components/art/maps/ContextMap"
 import { getCharacter } from "@/content/characters"
 import { etapaOfItem, getBeat, getEtapa, prdMoments, type Etapa } from "@/content/etapas"
@@ -24,7 +25,7 @@ import { BibleTimeline, EtapaStrip } from "../timeline/BibleTimeline"
 import { LinhaUnica } from "../timeline/LinhaUnica"
 import { BeatStage, CnSeal } from "./BeatCard"
 import { EnfaseFrame, EnfasePassos } from "./EnfaseParts"
-import { TemaStage } from "./TemaStage"
+import { Pergunta, TemaStage } from "./TemaStage"
 import { PlanThread } from "./PlanThread"
 
 /**
@@ -320,30 +321,62 @@ function CnTrecho({ pontos, slotId, week }: { pontos: readonly string[]; slotId?
   )
 }
 
-/** Fechamento (Rodada 6): o futuro, a nossa responsabilidade e o que já temos em Cristo. */
+/** Fechamento (Rodada 6): a nossa responsabilidade, o que já temos em Cristo e, por último, o futuro (Cristo voltará). */
 function FechamentoStage({ id, line, depth }: { id: string; line?: string; depth: number }) {
   const fx = useFx()
   const f = getFechamento(id)
   if (!f) return null
   const week = f.versiculoDaSemana ? getWeek(f.versiculoDaSemana) : undefined
+  // Os passos do "Aprofundar": primeiro as outras citações; por último, o fecho (a frase final do autor).
+  const extras = Math.max(0, f.citacoes.length - 1)
+  const fecho = f.fecho && depth > extras ? f.fecho.text : undefined
+  const perguntaFinal = f.perguntaFinal && depth > extras + (f.fecho ? 1 : 0) ? f.perguntaFinal.text : undefined
+  // A imagem do autor (Jesus, o Rei, e os inimigos caídos): fraca atrás do texto; com o fecho, ela ocupa a tela.
+  const fundo = f.fundo ? artFile("cenas", f.fundo) : undefined
+  const vitoria = Boolean(fundo && fecho)
   const quotes = [
     ...(week?.memoryVerseText?.[0] ? [{ text: week.memoryVerseText[0], ref: formatRef(week.memoryVerse[0], "long") }] : []),
-    ...f.citacoes.slice(0, depth + 1).map((c) => ({ text: c.text, ref: formatRefs(c.refs, "long") })),
+    ...f.citacoes.slice(0, Math.min(depth, extras) + 1).map((c) => ({ text: c.text, ref: formatRefs(c.refs, "long") })),
   ]
   return (
     <div className="absolute inset-0 overflow-hidden bg-night">
-      <div className="stage-glow absolute inset-0" style={{ ["--illumination" as string]: 0.35 }} />
-      <ParticleField preset="stars" density={0.4} intensity={0.3} />
-      <div className="absolute inset-x-[8cqw] bottom-[6cqh] top-[7cqh] flex flex-col items-center justify-center gap-[2.6cqh] text-center">
+      {fundo && (
+        <motion.img
+          src={fundo}
+          alt=""
+          aria-hidden
+          draggable={false}
+          className="absolute inset-0 h-full w-full object-cover"
+          initial={false}
+          animate={{ opacity: vitoria ? 1 : 0.2 }}
+          transition={{ duration: fx.motion ? 1.6 : 0 }}
+        />
+      )}
+      <div className="stage-glow absolute inset-0" style={{ ["--illumination" as string]: 0.35, opacity: vitoria ? 0 : 1 }} />
+      {!vitoria && <ParticleField preset="stars" density={0.4} intensity={0.3} />}
+      {vitoria && <div aria-hidden className="absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t from-night via-night/75 to-transparent" />}
+      <motion.div
+        className="absolute inset-x-[8cqw] bottom-[6cqh] top-[7cqh] flex flex-col items-center justify-center gap-[2.6cqh] text-center"
+        animate={{ opacity: vitoria ? 0 : 1 }}
+        transition={{ duration: fx.motion ? 0.8 : 0 }}
+      >
         <p className="text-[1.5cqw] font-semibold uppercase tracking-[0.4em] text-gold">{f.rotulo}</p>
         {f.pergunta && <p className="font-display text-[2.6cqw] italic text-sand">{TEMA_ENFASE}</p>}
         {line && (
-          <SplitReveal key={line} text={line} as="p" by="words" className="max-w-[76cqw] font-display text-[3.6cqw] leading-tight text-gold-bright [text-wrap:balance] [text-shadow:0_0_3cqw_rgba(0,0,0,0.8)]" />
+          <motion.div animate={{ opacity: fecho ? 0.7 : 1 }} transition={{ duration: 0.6 }}>
+            <SplitReveal
+              key={line}
+              text={line}
+              as="p"
+              by="words"
+              className={cn("max-w-[76cqw] font-display leading-tight text-gold-bright [text-wrap:balance] [text-shadow:0_0_3cqw_rgba(0,0,0,0.8)] transition-[font-size] duration-500", fecho ? "text-[2.6cqw]" : "text-[3.6cqw]")}
+            />
+          </motion.div>
         )}
         <div className="space-y-[2cqh]">
           <AnimatePresence>
             {quotes.map((q, i) => {
-              const current = i === quotes.length - 1
+              const current = !fecho && i === quotes.length - 1
               return (
                 <motion.figure key={q.ref} initial={fx.motion ? { opacity: 0, y: 14 } : false} animate={{ opacity: current ? 1 : 0.6, y: 0 }} transition={{ duration: 0.6, delay: line && i === 0 ? 0.8 : 0 }}>
                   <blockquote className={`mx-auto max-w-[78cqw] font-display leading-snug text-parchment [text-wrap:balance] ${current ? (q.text.length > 120 ? "text-[2.5cqw]" : "text-[2.9cqw]") : "text-[1.9cqw]"}`}>“{q.text}”</blockquote>
@@ -355,7 +388,31 @@ function FechamentoStage({ id, line, depth }: { id: string; line?: string; depth
             })}
           </AnimatePresence>
         </div>
-      </div>
+        {/* A frase final do autor (autor, 08/12/2026). Sem a imagem, entra embaixo do versículo. */}
+        {fecho && !fundo && (
+          <SplitReveal
+            key={fecho}
+            text={fecho}
+            as="p"
+            by="words"
+            className="mt-[1cqh] max-w-[80cqw] font-display text-[4.6cqw] font-semibold leading-tight text-gold-bright [text-wrap:balance] [text-shadow:0_0_4cqw_rgba(216,169,72,0.45)]"
+          />
+        )}
+      </motion.div>
+      {/* Com a imagem: só ela e a frase, embaixo, sobre a sombra. */}
+      {fecho && fundo && (
+        <div className="absolute inset-x-[6cqw] bottom-[7cqh] text-center">
+          <SplitReveal
+            key={fecho}
+            text={fecho}
+            as="p"
+            by="words"
+            className="font-display text-[4.6cqw] font-semibold leading-tight text-gold-bright [text-wrap:balance] [text-shadow:0_0.3cqw_2cqw_rgba(0,0,0,0.95)]"
+          />
+        </div>
+      )}
+      {/* A pergunta de reflexão do autor: a última tela da apresentação. */}
+      {perguntaFinal && <Pergunta text={perguntaFinal} />}
     </div>
   )
 }

@@ -122,6 +122,23 @@ describe("sessão ao vivo", () => {
     expect(s.index).toBe(noe + 2)
   })
 
+  it("na última cena (Cristo voltará), a Próxima mostra o que falta do Aprofundar, até a frase final", () => {
+    const seq = getSequence("visao-geral")!
+    const scenes = seq.sceneIds.map((id) => getSceneEntry(id)!.scene) as Scene[]
+    const ctx = (now: number): Ctx => ({ now, narrative: { scenes } })
+    const last = scenes.length - 1
+    const steps = scenes[last].steps?.length ?? 0
+    expect(steps).toBeGreaterThan(0)
+    let s = host(createSession({ roomCode: "ABC123", sequenceId: seq.id, sceneIds: seq.sceneIds, now: 0 }), ctx(0), { type: "start" }, { type: "goto", index: last })
+    for (let k = 1; k <= steps + 2; k++) s = host(s, ctx(k), { type: "next" })
+    expect(s.index).toBe(last)
+    expect(s.step).toBe(steps)
+    // Antes da última cena, a Próxima continua avançando de cena (o Aprofundar fica no botão dele).
+    s = host(s, ctx(10), { type: "goto", index: last - 1 }, { type: "next" })
+    expect(s.index).toBe(last)
+    expect(s.step).toBe(0)
+  })
+
   it("Rodada 7: a pergunta do autor aparece no telão só enquanto ele mostra, e some ao trocar de cena", () => {
     const { state: s0, ctx } = genesisSession()
     let s = host(s0, ctx(0), { type: "start" }, { type: "pergunta", text: "  O que você faria no lugar de Abraão?  " })

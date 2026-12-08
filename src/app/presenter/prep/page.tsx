@@ -197,6 +197,18 @@ export default async function PrepPage({ searchParams }: Props) {
                             “{c.text}” <span className="block font-sans text-xs text-mist">{formatRefs(c.refs, "long")} · NAA conferida em 03/12/2026</span>
                           </p>
                         ))}
+                        {fech.fecho && (
+                          <p className="rounded-lg border border-gold/25 p-3 text-parchment/90">
+                            <span className="mr-2 text-[0.65rem] uppercase tracking-widest text-gold">Frase final · interpretação</span>
+                            {fech.fecho.text} <span className="block text-xs text-mist">{formatRefs(fech.fecho.refs, "long")} · {fech.fecho.label} · aparece no “Aprofundar” (ou na Próxima)</span>
+                          </p>
+                        )}
+                        {fech.perguntaFinal && (
+                          <p className="rounded-lg border border-sky-300/30 p-3 text-parchment/90">
+                            <span className="mr-2 text-[0.65rem] uppercase tracking-widest text-sky-200">Pergunta de reflexão · sua</span>
+                            {fech.perguntaFinal.text} <span className="block text-xs text-mist">{fech.perguntaFinal.label} · depois da frase final, é a última tela da apresentação</span>
+                          </p>
+                        )}
                       </>
                     )}
                   </div>

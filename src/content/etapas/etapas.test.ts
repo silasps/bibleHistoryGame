@@ -260,14 +260,20 @@ describe("Rodada 6: ênfases para jovens, linha em destaque e fechamento", () =>
     expect([...order].sort((a, b) => a - b)).toEqual(order)
   })
 
-  it("a linha vazia abre a história; a linha final abre o fechamento, que vem antes da conclusão", () => {
+  it("a linha vazia abre a história; a linha final abre o fechamento, e Cristo voltará (Ap 22:20) fecha tudo, depois da conclusão", () => {
     expect(ids.indexOf("linha-inicio")).toBe(ids.indexOf("pausa-abertura") + 1)
     // Rodada 7: depois da linha vazia, o primeiro tema ("O começo").
     expect(ids.indexOf("tema-o-comeco")).toBe(ids.indexOf("linha-inicio") + 1)
     expect(scenes.find((s) => s.id === "linha-inicio")?.steps).toBeUndefined()
     // A linha final vem logo depois do C&N da última semana.
     expect(ids.indexOf("linha-final")).toBe(ids.indexOf("pausa-s11-carater-natureza") + 1)
-    expect(ids.slice(ids.indexOf("linha-final"), ids.length)).toEqual(["linha-final", "fechamento-futuro", "fechamento-responsabilidade", "fechamento-em-cristo", "pausa-conclusao"])
+    // Autor, 08/12/2026: "Cristo voltará tem que ser o fechamento de tudo porque conclui o livro e aponta para uma esperança".
+    expect(ids.slice(ids.indexOf("linha-final"), ids.length)).toEqual(["linha-final", "fechamento-responsabilidade", "fechamento-em-cristo", "pausa-conclusao", "fechamento-futuro"])
+    // Depois de Ap 22:20, a frase final dele e, por último, a pergunta de reflexão dele (passos do "Aprofundar").
+    expect(scenes.at(-1)?.steps?.slice(-2).map((p) => p.text)).toEqual([
+      "Se o Cordeiro venceu, a Igreja vencerá.",
+      "Será que, mesmo sabendo como vai ser o fim, você ainda está com medo do futuro?",
+    ])
   })
 
   it("no C&N de cada semana, a linha mostra exatamente os tópicos apresentados desde o C&N anterior", () => {
@@ -301,10 +307,13 @@ describe("Rodada 6: ênfases para jovens, linha em destaque e fechamento", () =>
 
   it("o fechamento cita a NAA conferida e as frases do autor são interpretação", async () => {
     const { FECHAMENTO, LINHA_FINAL } = await import("../overview/fechamento")
-    expect(FECHAMENTO.map((f) => f.id)).toEqual(["futuro", "responsabilidade", "em-cristo"])
+    expect(FECHAMENTO.map((f) => f.id)).toEqual(["responsabilidade", "em-cristo", "futuro"])
+    expect(FECHAMENTO.filter((f) => f.depoisDaConclusao).map((f) => f.id)).toEqual(["futuro"])
     for (const f of FECHAMENTO) {
       for (const c of f.citacoes) expect(c.kind === "texto_biblico" && c.quoteVerified, c.text).toBe(true)
       if (f.frase) expect(f.frase.kind).toBe("interpretacao")
+      if (f.fecho) expect(f.fecho.kind).toBe("interpretacao")
+      if (f.perguntaFinal) expect(f.perguntaFinal.text).toMatch(/\?$/)
     }
     expect(LINHA_FINAL.hoje).toBe("Hoje · 2026")
   })

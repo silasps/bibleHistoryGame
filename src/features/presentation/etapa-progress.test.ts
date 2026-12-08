@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { sequenceScenes } from "@/content"
 import { etapaProgress } from "./RehearsalTimer"
+import { temaAtual } from "./TemaPanorama"
 
 describe("barra da semana no painel (Rodada 7; antes, da etapa: pedido do autor, 07/12/2026)", () => {
   const scenes = sequenceScenes("visao-geral")
@@ -35,5 +36,12 @@ describe("barra da semana no painel (Rodada 7; antes, da etapa: pedido do autor,
   it("antes do primeiro tema é a abertura; depois da última semana, o fechamento", () => {
     expect(etapaProgress(scenes, 0, {})!.label).toBe("Abertura")
     expect(etapaProgress(scenes, at("linha-final"), {})!.label).toBe("Fechamento")
+    expect(etapaProgress(scenes, at("fechamento-futuro"), {})!.label).toBe("Fechamento")
+  })
+
+  it("o panorama do tema fica nas semanas: some na abertura e no fechamento", () => {
+    expect(temaAtual(scenes, at("versiculo-10"))?.id).toBe("paulo")
+    expect(temaAtual(scenes, at("pausa-s11-carater-natureza"))?.id).toBe("o-fim-do-novo-testamento")
+    for (const id of ["pausa-abertura", "linha-inicio", "linha-final", "fechamento-responsabilidade", "pausa-conclusao", "fechamento-futuro"]) expect(temaAtual(scenes, at(id)), id).toBeUndefined()
   })
 })

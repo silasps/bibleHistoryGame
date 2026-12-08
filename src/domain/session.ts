@@ -224,6 +224,11 @@ export function reduceHost(state: SessionState, cmd: HostCommand, ctx: Ctx): Hos
       if (game?.startable && state.gameLive?.id !== game.id) {
         return { state: bump({ ...state, gameLive: { id: game.id, phase: "on", startedAt: now } }) }
       }
+      // Na última cena (Cristo voltará), a Próxima mostra o que falta do "Aprofundar", até a frase final.
+      if (state.index === state.sceneIds.length - 1) {
+        const max = narrative.scenes[state.index]?.steps?.length ?? 0
+        return state.step < max ? { state: bump({ ...state, step: state.step + 1 }) } : { state }
+      }
       // O pódio é opcional (pedido do autor, 26/11/2026): Próximo segue direto, mesmo com jogo.
       return { state: bump(moveTo(state, state.index + 1, now)) }
     }
