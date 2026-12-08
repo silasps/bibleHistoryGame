@@ -8,8 +8,9 @@ import { ContentBlock } from "../schema"
 // (1Jo 2:15–17) → o que já temos em Cristo (Ef 1:10 e 2:10) → a conclusão do
 // autor → o futuro: Cristo voltará (Ap 22:20). Autor, 08/12/2026: "Cristo
 // voltará tem que ser o fechamento de tudo porque conclui o livro e aponta para
-// uma esperança"; depois, a última frase dele, "Se o Cordeiro venceu, a Igreja
-// vencerá", e a pergunta de reflexão dele, que é a última tela de tudo.
+// uma esperança"; depois, com a imagem de Jesus Rei, a frase dos chefões que ele
+// escolheu, a última frase dele, "Se o Cordeiro venceu, a Igreja vencerá", e a
+// pergunta de reflexão dele, que é a última tela de tudo.
 //
 // As frases (`interpretacao`) saem das palavras do autor nesta conversa e são
 // RASCUNHO para a revisão dele. As citações (`texto_biblico`) foram conferidas
@@ -29,6 +30,8 @@ const Slide = z.object({
   versiculoDaSemana: z.number().int().optional(),
   /** Mostra a pergunta do tema (TEMA_ENFASE) como a pergunta que o slide responde. */
   pergunta: z.boolean().default(false),
+  /** Frase no tema de jogo (os chefões), revelada antes do fecho, junto com a imagem. */
+  chefoes: ContentBlock.optional(),
   /** A última frase do slide (do autor), revelada com "Aprofundar" depois das citações. */
   fecho: ContentBlock.optional(),
   /** A pergunta de reflexão do autor, revelada por último (depois do fecho), grande no telão. */
@@ -104,6 +107,15 @@ export const FECHAMENTO: SlideFechamento[] = z.array(Slide).parse([
       label: FALA,
     },
     versiculoDaSemana: 11,
+    // Autor, 08/12/2026: "entrando no tema de jogo, todos os chefões ou outros termos que remetem a seres
+    // poderosos em games quero que tenha uma outra frase que mostre isso". Ele escolheu esta, com a imagem,
+    // antes do Cordeiro. Base: 1Co 15:26 (o último inimigo a ser destruído é a morte) e Ap 20:14.
+    chefoes: {
+      kind: "interpretacao",
+      text: "Até o último chefão, a morte, vai cair.",
+      refs: [ref("1Cor", 15, 26), ref("Rev", 20, 14)],
+      label: "Sua escolha (08/12/2026)",
+    },
     // Autor, 08/12/2026. Base: Ap 17:14 (o Cordeiro vence, e vencem também os que estão com ele).
     fecho: {
       kind: "interpretacao",
@@ -122,8 +134,8 @@ export const FECHAMENTO: SlideFechamento[] = z.array(Slide).parse([
     // Ele gera a imagem (prompt na página "Imagens para gerar"); sem ela, o slide fica como está.
     fundo: "cristo-vence",
     depoisDaConclusao: true,
-    // 20 s do versículo e da frase, 5 s do fecho e 30 s da pergunta (como cada pergunta ao público).
-    seconds: 55,
+    // 20 s do versículo e da frase, 5 s dos chefões, 5 s do fecho e 30 s da pergunta (como cada pergunta ao público).
+    seconds: 60,
   },
 ])
 

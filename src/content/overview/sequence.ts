@@ -331,9 +331,10 @@ const fechamentoScene = (f: (typeof FECHAMENTO)[number]): SceneInput => ({
   illumination: 0.4,
   overview: { role: "fechamento", fechamentoId: f.id, stageLine: f.frase?.text },
   // A primeira citação já aparece; as outras, com "Aprofundar". No painel, só a referência (o texto está na prévia).
-  // Depois, a frase final do autor (o fecho) e a pergunta de reflexão dele, também com "Aprofundar".
+  // Depois, a frase dos chefões, a frase final do autor (o fecho) e a pergunta de reflexão dele, também com "Aprofundar".
   steps: [
     ...f.citacoes.slice(1).map((c, i) => ({ id: `fechamento-${f.id}-${i + 2}`, label: "Aprofundar", text: formatRefs(c.refs, "long") })),
+    ...(f.chefoes ? [{ id: `fechamento-${f.id}-chefoes`, label: "Da sua fala", text: f.chefoes.text }] : []),
     ...(f.fecho ? [{ id: `fechamento-${f.id}-fecho`, label: "Da sua fala", text: f.fecho.text }] : []),
     ...(f.perguntaFinal ? [{ id: `fechamento-${f.id}-pergunta`, label: "Pergunta de reflexão", text: f.perguntaFinal.text }] : []),
   ],

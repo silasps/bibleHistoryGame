@@ -269,8 +269,9 @@ describe("Rodada 6: ênfases para jovens, linha em destaque e fechamento", () =>
     expect(ids.indexOf("linha-final")).toBe(ids.indexOf("pausa-s11-carater-natureza") + 1)
     // Autor, 08/12/2026: "Cristo voltará tem que ser o fechamento de tudo porque conclui o livro e aponta para uma esperança".
     expect(ids.slice(ids.indexOf("linha-final"), ids.length)).toEqual(["linha-final", "fechamento-responsabilidade", "fechamento-em-cristo", "pausa-conclusao", "fechamento-futuro"])
-    // Depois de Ap 22:20, a frase final dele e, por último, a pergunta de reflexão dele (passos do "Aprofundar").
-    expect(scenes.at(-1)?.steps?.slice(-2).map((p) => p.text)).toEqual([
+    // Depois de Ap 22:20, a frase dos chefões (escolhida por ele), a frase final dele e, por último, a pergunta de reflexão.
+    expect(scenes.at(-1)?.steps?.slice(-3).map((p) => p.text)).toEqual([
+      "Até o último chefão, a morte, vai cair.",
       "Se o Cordeiro venceu, a Igreja vencerá.",
       "Será que, mesmo sabendo como vai ser o fim, você ainda está com medo do futuro?",
     ])

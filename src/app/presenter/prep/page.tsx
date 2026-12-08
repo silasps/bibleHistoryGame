@@ -197,6 +197,12 @@ export default async function PrepPage({ searchParams }: Props) {
                             “{c.text}” <span className="block font-sans text-xs text-mist">{formatRefs(c.refs, "long")} · NAA conferida em 03/12/2026</span>
                           </p>
                         ))}
+                        {fech.chefoes && (
+                          <p className="rounded-lg border border-gold/25 p-3 text-parchment/90">
+                            <span className="mr-2 text-[0.65rem] uppercase tracking-widest text-gold">Chefões · escolhida por você</span>
+                            {fech.chefoes.text} <span className="block text-xs text-mist">{formatRefs(fech.chefoes.refs, "long")} · {fech.chefoes.label} · entra com a imagem, antes da frase final</span>
+                          </p>
+                        )}
                         {fech.fecho && (
                           <p className="rounded-lg border border-gold/25 p-3 text-parchment/90">
                             <span className="mr-2 text-[0.65rem] uppercase tracking-widest text-gold">Frase final · interpretação</span>

@@ -256,6 +256,25 @@ export function OverviewStage({ overview, game, hideVerse = false }: { overview:
   )
 }
 
+/** "Até o último chefão…" e "Se o Cordeiro venceu…": a primeira fica menor quando a segunda entra. */
+function FrasesFinais({ chefoes, fecho, sobreImagem }: { chefoes?: string; fecho?: string; sobreImagem?: boolean }) {
+  const sombra = sobreImagem ? "[text-shadow:0_0.3cqw_2cqw_rgba(0,0,0,0.95)]" : "[text-shadow:0_0_4cqw_rgba(216,169,72,0.45)]"
+  return (
+    <div className="space-y-[1.4cqh]">
+      {chefoes && (
+        <SplitReveal
+          key={chefoes}
+          text={chefoes}
+          as="p"
+          by="words"
+          className={cn("font-display font-semibold leading-tight text-parchment [text-wrap:balance] transition-[font-size] duration-500", sombra, fecho ? "text-[2.8cqw]" : sobreImagem ? "text-[4.2cqw]" : "text-[3.6cqw]")}
+        />
+      )}
+      {fecho && <SplitReveal key={fecho} text={fecho} as="p" by="words" className={cn("font-display text-[4.6cqw] font-semibold leading-tight text-gold-bright [text-wrap:balance]", sombra)} />}
+    </div>
+  )
+}
+
 /** Versículo para memorizar (NAA conferida): texto grande, referência e o fio do plano. Nunca a palavra PRD. */
 function StageVerse({ week, refIndex, etapa, knot, hidden }: { week: TimelineWeek; refIndex: number; etapa?: Etapa; knot?: number; hidden: boolean }) {
   const fx = useFx()
@@ -327,13 +346,20 @@ function FechamentoStage({ id, line, depth }: { id: string; line?: string; depth
   const f = getFechamento(id)
   if (!f) return null
   const week = f.versiculoDaSemana ? getWeek(f.versiculoDaSemana) : undefined
-  // Os passos do "Aprofundar": primeiro as outras citações; por último, o fecho (a frase final do autor).
+  // Os passos do "Aprofundar": primeiro as outras citações; depois, na ordem, os chefões, o fecho e a pergunta.
   const extras = Math.max(0, f.citacoes.length - 1)
-  const fecho = f.fecho && depth > extras ? f.fecho.text : undefined
-  const perguntaFinal = f.perguntaFinal && depth > extras + (f.fecho ? 1 : 0) ? f.perguntaFinal.text : undefined
-  // A imagem do autor (Jesus, o Rei, e os inimigos caídos): fraca atrás do texto; com o fecho, ela ocupa a tela.
+  const finais = [f.chefoes, f.fecho, f.perguntaFinal]
+  const mostrado = (k: number) => {
+    const b = finais[k]
+    return b && depth > extras + finais.slice(0, k).filter(Boolean).length ? b.text : undefined
+  }
+  const chefoes = mostrado(0)
+  const fecho = mostrado(1)
+  const perguntaFinal = mostrado(2)
+  const fim = Boolean(chefoes || fecho)
+  // A imagem do autor (Jesus, o Rei, e os inimigos caídos): fraca atrás do texto; com as frases finais, ela ocupa a tela.
   const fundo = f.fundo ? artFile("cenas", f.fundo) : undefined
-  const vitoria = Boolean(fundo && fecho)
+  const vitoria = Boolean(fundo && fim)
   const quotes = [
     ...(week?.memoryVerseText?.[0] ? [{ text: week.memoryVerseText[0], ref: formatRef(week.memoryVerse[0], "long") }] : []),
     ...f.citacoes.slice(0, Math.min(depth, extras) + 1).map((c) => ({ text: c.text, ref: formatRefs(c.refs, "long") })),
@@ -363,20 +389,20 @@ function FechamentoStage({ id, line, depth }: { id: string; line?: string; depth
         <p className="text-[1.5cqw] font-semibold uppercase tracking-[0.4em] text-gold">{f.rotulo}</p>
         {f.pergunta && <p className="font-display text-[2.6cqw] italic text-sand">{TEMA_ENFASE}</p>}
         {line && (
-          <motion.div animate={{ opacity: fecho ? 0.7 : 1 }} transition={{ duration: 0.6 }}>
+          <motion.div animate={{ opacity: fim ? 0.7 : 1 }} transition={{ duration: 0.6 }}>
             <SplitReveal
               key={line}
               text={line}
               as="p"
               by="words"
-              className={cn("max-w-[76cqw] font-display leading-tight text-gold-bright [text-wrap:balance] [text-shadow:0_0_3cqw_rgba(0,0,0,0.8)] transition-[font-size] duration-500", fecho ? "text-[2.6cqw]" : "text-[3.6cqw]")}
+              className={cn("max-w-[76cqw] font-display leading-tight text-gold-bright [text-wrap:balance] [text-shadow:0_0_3cqw_rgba(0,0,0,0.8)] transition-[font-size] duration-500", fim ? "text-[2.6cqw]" : "text-[3.6cqw]")}
             />
           </motion.div>
         )}
         <div className="space-y-[2cqh]">
           <AnimatePresence>
             {quotes.map((q, i) => {
-              const current = !fecho && i === quotes.length - 1
+              const current = !fim && i === quotes.length - 1
               return (
                 <motion.figure key={q.ref} initial={fx.motion ? { opacity: 0, y: 14 } : false} animate={{ opacity: current ? 1 : 0.6, y: 0 }} transition={{ duration: 0.6, delay: line && i === 0 ? 0.8 : 0 }}>
                   <blockquote className={`mx-auto max-w-[78cqw] font-display leading-snug text-parchment [text-wrap:balance] ${current ? (q.text.length > 120 ? "text-[2.5cqw]" : "text-[2.9cqw]") : "text-[1.9cqw]"}`}>“{q.text}”</blockquote>
@@ -388,27 +414,13 @@ function FechamentoStage({ id, line, depth }: { id: string; line?: string; depth
             })}
           </AnimatePresence>
         </div>
-        {/* A frase final do autor (autor, 08/12/2026). Sem a imagem, entra embaixo do versículo. */}
-        {fecho && !fundo && (
-          <SplitReveal
-            key={fecho}
-            text={fecho}
-            as="p"
-            by="words"
-            className="mt-[1cqh] max-w-[80cqw] font-display text-[4.6cqw] font-semibold leading-tight text-gold-bright [text-wrap:balance] [text-shadow:0_0_4cqw_rgba(216,169,72,0.45)]"
-          />
-        )}
+        {/* As frases finais (autor, 08/12/2026). Sem a imagem, entram embaixo do versículo. */}
+        {!fundo && <FrasesFinais chefoes={chefoes} fecho={fecho} />}
       </motion.div>
-      {/* Com a imagem: só ela e a frase, embaixo, sobre a sombra. */}
-      {fecho && fundo && (
+      {/* Com a imagem: só ela e as frases, embaixo, sobre a sombra. */}
+      {fundo && fim && (
         <div className="absolute inset-x-[6cqw] bottom-[7cqh] text-center">
-          <SplitReveal
-            key={fecho}
-            text={fecho}
-            as="p"
-            by="words"
-            className="font-display text-[4.6cqw] font-semibold leading-tight text-gold-bright [text-wrap:balance] [text-shadow:0_0.3cqw_2cqw_rgba(0,0,0,0.95)]"
-          />
+          <FrasesFinais chefoes={chefoes} fecho={fecho} sobreImagem />
         </div>
       )}
       {/* A pergunta de reflexão do autor: a última tela da apresentação. */}
