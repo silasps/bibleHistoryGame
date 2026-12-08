@@ -67,6 +67,11 @@ export interface SessionState {
   cue: { kind: CueKind; at: number } | null
   /** Objeto da skin do personagem em destaque na cena atual. */
   spotlight?: string | null
+  /**
+   * Rodada 7: pergunta ao público, escrita pelo autor e mostrada no telão só
+   * quando ele aperta "Mostrar pergunta". Some ao trocar de cena.
+   */
+  pergunta?: string | null
   /** Salas antigas: o pódio agora acontece no próprio slide (veja `gameLive`). */
   lastGame?: { gameId: string; sceneIndex: number; at: number } | null
   /**
@@ -101,6 +106,7 @@ export type HostCommand =
   | { type: "step"; delta: 1 | -1 }
   | { type: "cue"; kind: CueKind }
   | { type: "spotlight"; skinId: string | null }
+  | { type: "pergunta"; text: string | null }
   | { type: "game_start" }
   | { type: "podium" }
   | { type: "set_rehearsal"; value: boolean }
@@ -187,6 +193,7 @@ function moveTo(state: SessionState, index: number, now: number): SessionState {
     step: 0,
     cue: null,
     spotlight: null,
+    pergunta: null,
     lastGame: null,
     gameLive: null,
     timing: { ...timing, sceneEnteredAt: state.paused ? undefined : now },
@@ -194,6 +201,9 @@ function moveTo(state: SessionState, index: number, now: number): SessionState {
 }
 
 const bump = (s: SessionState): SessionState => ({ ...s, version: s.version + 1 })
+
+/** Tamanho máximo da pergunta ao público no telão. */
+export const PERGUNTA_MAX = 200
 
 export function reduceHost(state: SessionState, cmd: HostCommand, ctx: Ctx): HostResult {
   const { now, narrative } = ctx
@@ -208,9 +218,15 @@ export function reduceHost(state: SessionState, cmd: HostCommand, ctx: Ctx): Hos
       return {
         state: bump({ ...state, status: "running", timing: { ...state.timing, startedAt: now, sceneEnteredAt: now } }),
       }
-    case "next":
+    case "next": {
+      // Rodada 7 (autor, 08/12/2026): no tópico com jogo, a Próxima seguinte começa o jogo; depois, segue.
+      const game = narrative.scenes[state.index]?.game
+      if (game?.startable && state.gameLive?.id !== game.id) {
+        return { state: bump({ ...state, gameLive: { id: game.id, phase: "on", startedAt: now } }) }
+      }
       // O pódio é opcional (pedido do autor, 26/11/2026): Próximo segue direto, mesmo com jogo.
       return { state: bump(moveTo(state, state.index + 1, now)) }
+    }
     case "podium": {
       // "Mostrar pódio": só quando o apresentador quiser, se alguém pontuou no jogo do slide.
       const game = narrative.scenes[state.index]?.game
@@ -282,6 +298,11 @@ export function reduceHost(state: SessionState, cmd: HostCommand, ctx: Ctx): Hos
     }
     case "cue":
       return { state: bump({ ...state, cue: { kind: cmd.kind, at: now } }) }
+    case "pergunta": {
+      const text = cmd.text?.trim().slice(0, PERGUNTA_MAX) || null
+      if ((state.pergunta ?? null) === text) return { state }
+      return { state: bump({ ...state, pergunta: text }) }
+    }
     case "spotlight":
       if ((state.spotlight ?? null) === cmd.skinId) return { state }
       return { state: bump({ ...state, spotlight: cmd.skinId }) }

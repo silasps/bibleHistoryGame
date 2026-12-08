@@ -1,0 +1,179 @@
+import { z } from "zod"
+
+// Rodada 7 (autor, 08/12/2026): a apresentação por TEMAS. O telão mostra o título
+// do tema no centro e, a cada "Próxima", a imagem do tópico de que o autor está
+// falando, com um título pequeno. O painel mostra o panorama do tema inteiro.
+//
+// Cada tópico é uma cena que já existe (item-<id> ou momento-<id>): assim as
+// "Minhas notas", os passos do "Aprofundar", as ênfases e os jogos continuam
+// presos aos mesmos ids. `depois` são as cenas que vêm logo depois do tópico
+// (jogo da Etapa 1, versículo); `fim` são as que fecham o tema (versículo e
+// pista, C&N da semana). Os títulos dos temas são rascunhos para o autor aprovar.
+
+const Id = z.string().regex(/^[a-z0-9-]+$/)
+
+const Topico = z.object({
+  /** Cena do tópico (a imagem aparece nela). `topico-<item>`: cena só com a imagem, antes da cena do jogo. */
+  cena: Id,
+  depois: z.array(Id).default([]),
+})
+
+export const Tema = z.object({
+  id: Id,
+  week: z.number().int().min(1).max(11),
+  /** Título no centro do telão (rascunho, para o autor aprovar). */
+  title: z.string().min(1).max(34),
+  /** Trecho do resumo do autor que abre a semana (só no 1º tema dela). */
+  intro: Id.optional(),
+  topicos: z.array(Topico).min(1).max(6),
+  fim: z.array(Id).default([]),
+})
+export type Tema = z.infer<typeof Tema>
+
+const t = (cena: string, ...depois: string[]) => ({ cena, depois })
+
+export const TEMAS: Tema[] = z.array(Tema).parse([
+  // ── Semana 1 · Origens e Cosmovisão ─────────────────────────────────────
+  // Etapa 1: a imagem aparece primeiro; a Próxima seguinte abre o jogo da cena de hoje.
+  // Gn 3:15 logo depois da Queda, antes das vestes (3:21) e da expulsão (3:23).
+  {
+    id: "o-comeco", week: 1, title: "O começo", intro: "r01-intro",
+    topicos: [t("topico-criacao", "item-criacao"), t("topico-adao-eva", "item-adao-eva", "jogo-arvore"), t("topico-queda", "item-queda", "versiculo-01", "jogo-vestes", "jogo-fora")],
+    fim: ["pista-01"],
+  },
+  { id: "o-mundo-se-afasta", week: 1, title: "O mundo se afasta", topicos: [t("item-noe"), t("item-diluvio"), t("momento-arco-iris"), t("item-babel")] },
+  { id: "a-promessa", week: 1, title: "A promessa", topicos: [t("item-abraao"), t("item-alianca-abraamica"), t("item-isaque"), t("item-jaco")] },
+  {
+    id: "o-povo-no-egito", week: 1, title: "O povo no Egito e a libertação",
+    topicos: [t("item-migracao-egito"), t("item-tempo-egito"), t("item-moises"), t("item-exodo")],
+    fim: ["pausa-s1-carater-natureza"],
+  },
+
+  // ── Semana 2 · Pentateuco ───────────────────────────────────────────────
+  {
+    id: "deus-no-meio-do-povo", week: 2, title: "Deus no meio do povo", intro: "r02-intro",
+    topicos: [t("item-alianca-sinai"), t("item-tabernaculo"), t("item-arao")],
+    fim: ["versiculo-02", "pista-02"],
+  },
+  {
+    id: "quarenta-anos-no-deserto", week: 2, title: "Quarenta anos no deserto",
+    topicos: [t("item-espioes"), t("item-peregrinacao"), t("item-alianca-deuteronomica"), t("item-uncao-josue"), t("item-morte-moises")],
+    fim: ["pausa-s2-carater-natureza"],
+  },
+
+  // ── Semana 3 · Tribos e Davi ────────────────────────────────────────────
+  { id: "a-terra-prometida", week: 3, title: "A terra prometida", intro: "r03-intro", topicos: [t("item-josue", "versiculo-03-1"), t("item-conquista-canaa")] },
+  {
+    id: "dos-juizes-ao-primeiro-rei", week: 3, title: "Dos juízes ao primeiro rei",
+    topicos: [t("item-periodo-juizes"), t("item-gideao"), t("item-sansao"), t("item-rute-boaz"), t("item-samuel"), t("item-saul")],
+  },
+  {
+    id: "o-reino-de-davi", week: 3, title: "O reino de Davi",
+    topicos: [t("item-davi-ungido"), t("item-davi"), t("item-alianca-davidica")],
+    fim: ["versiculo-03-2", "pista-03", "pausa-s3-carater-natureza"],
+  },
+
+  // ── Semana 4 · Reis ─────────────────────────────────────────────────────
+  { id: "salomao-e-o-templo", week: 4, title: "Salomão e o templo", intro: "r04-intro", topicos: [t("item-salomao"), t("item-templo")], fim: ["versiculo-04", "pista-04"] },
+  { id: "o-reino-dividido", week: 4, title: "O reino dividido", topicos: [t("item-roboao"), t("item-divisao-reino"), t("item-jeroboao")] },
+  {
+    id: "israel-no-norte", week: 4, title: "Israel, no norte",
+    topicos: [t("item-acabe"), t("item-elias"), t("item-aram"), t("item-eliseu")],
+    fim: ["pausa-s4-carater-natureza"],
+  },
+
+  // ── Semana 5 · Primeiros Profetas ───────────────────────────────────────
+  // Amós, Oseias e Jonas (Israel) e Isaías, Joel e Miqueias (Judá) já dividem um slide cada: as imagens entram juntas.
+  { id: "os-profetas-avisam", week: 5, title: "Os profetas avisam", intro: "r05-intro", topicos: [t("item-amos"), t("item-isaias")], fim: ["versiculo-05", "pista-05"] },
+  {
+    id: "a-assiria-e-os-reis-de-juda", week: 5, title: "A Assíria e os reis de Judá",
+    topicos: [t("item-assiria"), t("item-queda-samaria"), t("item-ezequias"), t("item-cerco-jerusalem"), t("item-manasses")],
+    fim: ["pausa-s5-carater-natureza"],
+  },
+
+  // ── Semana 6 · Últimos Profetas ─────────────────────────────────────────
+  { id: "os-ultimos-avisos", week: 6, title: "Os últimos avisos", intro: "r06-intro", topicos: [t("item-josias"), t("item-babilonia"), t("item-jeremias")] },
+  { id: "jerusalem-cai", week: 6, title: "Jerusalém cai", topicos: [t("item-queda-jerusalem"), t("item-inicio-exilio")] },
+  { id: "deus-fala-no-exilio", week: 6, title: "Deus continua falando no exílio", topicos: [t("item-daniel"), t("item-ezequiel")], fim: ["versiculo-06", "pista-06"] },
+  { id: "deus-levanta-ciro", week: 6, title: "Deus levanta Ciro", topicos: [t("item-persia"), t("item-ciro")], fim: ["pausa-s6-carater-natureza"] },
+
+  // ── Semana 7 · Pós-exílio e Intertestamentário ──────────────────────────
+  { id: "a-volta-para-casa", week: 7, title: "A volta para casa", intro: "r07-intro", topicos: [t("item-primeiro-retorno")], fim: ["versiculo-07", "pista-07"] },
+  { id: "a-casa-de-deus-primeiro", week: 7, title: "A casa de Deus primeiro", topicos: [t("item-reconstrucao-templo"), t("item-segundo-retorno"), t("item-ester")] },
+  { id: "o-fim-do-antigo-testamento", week: 7, title: "O fim do Antigo Testamento", topicos: [t("item-terceiro-retorno"), t("item-fim-at")] },
+  {
+    id: "entre-os-testamentos", week: 7, title: "Entre os Testamentos",
+    topicos: [t("item-imperio-grego"), t("item-macabeus"), t("item-pompeu"), t("item-imperio-romano"), t("item-herodes")],
+    fim: ["pausa-s7-carater-natureza"],
+  },
+
+  // ── Semana 8 · Jesus ────────────────────────────────────────────────────
+  // "Jesus" por extenso só depois de Gl 4:4, no "Aprofundar" de Herodes (decisão do autor).
+  {
+    id: "a-plenitude-dos-tempos", week: 8, title: "A plenitude dos tempos", intro: "r08-chegou",
+    topicos: [t("item-augusto"), t("item-nascimento-jesus"), t("momento-simeao"), t("item-jesus"), t("item-herodes-antipas")],
+  },
+  {
+    id: "o-reino-chegou", week: 8, title: "O Reino chegou",
+    topicos: [t("item-pilatos"), t("item-ministerio-jesus"), t("momento-nao-se-preocupem"), t("momento-cinco-paes"), t("momento-jovem-rico")],
+  },
+  // A cruz: a imagem primeiro; a Próxima seguinte abre a cruz no celular. At 1:8 vem antes da ascensão (At 1:9).
+  { id: "a-cruz-e-a-ressurreicao", week: 8, title: "A cruz e a ressurreição", topicos: [t("topico-morte-ressurreicao", "item-morte-ressurreicao")], fim: ["versiculo-08", "pista-08", "versiculo-09"] },
+  { id: "a-ascensao", week: 8, title: "A ascensão", topicos: [t("item-ascensao")], fim: ["pausa-s8-carater-natureza"] },
+
+  // ── Semana 9 · Igreja ───────────────────────────────────────────────────
+  { id: "a-igreja-nasce", week: 9, title: "A Igreja nasce", intro: "r09-ordenanca", topicos: [t("item-pentecostes")], fim: ["pista-09"] },
+  { id: "o-evangelho-se-espalha", week: 9, title: "O evangelho se espalha", topicos: [t("item-ministerio-pedro"), t("item-estevao"), t("item-conversao-paulo"), t("item-visao-pedro")] },
+  {
+    id: "ate-os-gentios", week: 9, title: "Até os gentios",
+    topicos: [t("item-ministerio-paulo"), t("item-primeira-viagem"), t("item-concilio"), t("item-nero"), t("item-roma-queimada")],
+    fim: ["pausa-s9-carater-natureza"],
+  },
+
+  // ── Semana 10 · Paulo ───────────────────────────────────────────────────
+  {
+    id: "paulo", week: 10, title: "Paulo", intro: "r10-inimigo",
+    topicos: [t("item-segunda-viagem"), t("item-timoteo"), t("item-terceira-viagem"), t("item-templo-artemis")],
+    fim: ["versiculo-10", "pista-10"],
+  },
+  { id: "ate-o-fim", week: 10, title: "Até o fim", topicos: [t("item-prisao-roma"), t("item-martirio-paulo-pedro")], fim: ["pausa-s10-carater-natureza"] },
+
+  // ── Semana 11 · João ────────────────────────────────────────────────────
+  {
+    id: "o-apocalipse", week: 11, title: "O Apocalipse",
+    topicos: [t("item-queda-jerusalem-70"), t("item-domiciano"), t("item-patmos"), t("item-morte-joao")],
+    fim: ["versiculo-11", "pista-11"],
+  },
+  { id: "o-fim-do-novo-testamento", week: 11, title: "O fim do Novo Testamento", topicos: [t("item-fim-nt")], fim: ["pausa-s11-carater-natureza"] },
+])
+
+/**
+ * Os grandes marcos (autor, 08/12/2026: "Saul, Davi, Salomão, o templo etc."):
+ * selo ★, ponto grande na linha do tempo e mais tempo de fala. Lista para ele ajustar.
+ */
+export const MARCOS: ReadonlySet<string> = new Set([
+  "criacao", "queda", "diluvio", "babel", "alianca-abraamica", "exodo",
+  "alianca-sinai", "conquista-canaa",
+  "saul", "davi", "salomao", "templo", "divisao-reino",
+  "queda-jerusalem", "primeiro-retorno",
+  "nascimento-jesus", "morte-ressurreicao", "pentecostes",
+])
+export const isMarco = (itemId: string | undefined) => !!itemId && MARCOS.has(itemId)
+
+/** Tempos de referência da Rodada 7 (o ensaio decide; o painel só guia). */
+export const TEMPO_TEMA = {
+  titulo: 5,
+  /** Tópico comum, de forma corrida (por imagem). */
+  comum: 5,
+  marco: 15,
+  enfaseForte: 40,
+  enfaseCurta: 20,
+  /** Ênfase que também é marco. */
+  marcoComEnfase: 8,
+  /** Cada pergunta ao público que o autor escrever. */
+  pergunta: 30,
+} as const
+
+export const getTema = (id: string) => TEMAS.find((t) => t.id === id)
+/** Chave da pergunta ao público do tema nas notas do apresentador (nuvem). */
+export const perguntaKey = (temaId: string) => `pergunta-${temaId}`

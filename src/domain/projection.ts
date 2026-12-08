@@ -32,7 +32,11 @@ export interface PollView {
 
 /** Cena da visão geral no telão/celular: só dados públicos do material do autor. */
 export interface OverviewView {
-  role: "abertura" | "item" | "jogo" | "beat" | "versiculo" | "pista" | "reflexao" | "conclusao" | "linha" | "fechamento"
+  role: "abertura" | "item" | "jogo" | "beat" | "versiculo" | "pista" | "reflexao" | "conclusao" | "linha" | "fechamento" | "tema"
+  /** Rodada 7: o tema no centro do telão e quantos tópicos dele já apareceram. */
+  tema?: { id: string; n: number }
+  /** Pergunta ao público que o autor está mostrando agora (texto dele). */
+  pergunta?: string
   week?: number
   etapa?: number
   itemId?: string
@@ -270,6 +274,8 @@ function overviewView(state: SessionState, narrative: SessionNarrative): Overvie
     depth: (scene.steps ?? []).slice(0, state.step).map((st) => st.text),
     revealedItemIds,
     spotlightSkinId: state.spotlight ?? undefined,
+    tema: o.tema,
+    pergunta: state.pergunta ?? undefined,
     linha: o.linha,
     pontos: o.pontos,
     enfaseId: o.enfaseId,

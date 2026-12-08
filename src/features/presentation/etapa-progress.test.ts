@@ -2,20 +2,20 @@ import { describe, expect, it } from "vitest"
 import { sequenceScenes } from "@/content"
 import { etapaProgress } from "./RehearsalTimer"
 
-describe("barra da etapa no painel (pedido do autor, 07/12/2026)", () => {
+describe("barra da semana no painel (Rodada 7; antes, da etapa: pedido do autor, 07/12/2026)", () => {
   const scenes = sequenceScenes("visao-geral")
   const at = (id: string) => scenes.findIndex((s) => s.id === id)
 
-  it("mostra a etapa, a posição da cena nela e o que resta pela estimativa", () => {
+  it("mostra a semana, a posição da cena nela e o que resta pela estimativa", () => {
     const i = at("item-timoteo")
-    const first = at("etapa-16")
-    const last = at("etapa-17") - 1
+    const first = at("tema-paulo")
+    const last = at("pausa-s10-carater-natureza")
     const p = etapaProgress(scenes, i, {})!
-    expect(p.label).toBe("Etapa 16 · Paulo")
+    expect(p.label).toBe("Semana 10 · Paulo")
     expect(p.position).toBe(i - first + 1)
     expect(p.count).toBe(last - first + 1)
     expect(p.remainingMs).toBe(p.estimatedMs)
-    // Com o tempo gasto nas cenas da etapa, o que resta diminui; passou da estimativa, fica negativo.
+    // Com o tempo gasto nas cenas da semana, o que resta diminui; passou da estimativa, fica negativo.
     const gasto = Object.fromEntries(scenes.slice(first, i + 1).map((s) => [s.id, s.estimatedSeconds * 1000]))
     const q = etapaProgress(scenes, i, gasto)!
     expect(q.remainingMs).toBe(scenes.slice(i + 1, last + 1).reduce((t, s) => t + s.estimatedSeconds * 1000, 0))
@@ -23,14 +23,17 @@ describe("barra da etapa no painel (pedido do autor, 07/12/2026)", () => {
     expect(etapaProgress(scenes, i, { [scenes[i].id]: q.estimatedMs * 2 })!.remainingMs).toBeLessThan(0)
   })
 
-  it("o C&N e o versículo da semana contam dentro da etapa", () => {
+  it("o C&N, o versículo e a pista contam dentro da semana", () => {
     const p = etapaProgress(scenes, at("pausa-s10-carater-natureza"), {})!
-    expect(p.label).toBe("Etapa 16 · Paulo")
+    expect(p.label).toBe("Semana 10 · Paulo")
     expect(p.position).toBe(p.count)
-    expect(etapaProgress(scenes, at("versiculo-10"), {})!.label).toBe("Etapa 16 · Paulo")
+    expect(etapaProgress(scenes, at("versiculo-10"), {})!.label).toBe("Semana 10 · Paulo")
+    // At 1:8 é dito antes da ascensão: conta na semana 8, onde ele aparece.
+    expect(etapaProgress(scenes, at("versiculo-09"), {})!.label).toBe("Semana 8 · Jesus")
   })
 
-  it("antes da primeira etapa é a abertura", () => {
+  it("antes do primeiro tema é a abertura; depois da última semana, o fechamento", () => {
     expect(etapaProgress(scenes, 0, {})!.label).toBe("Abertura")
+    expect(etapaProgress(scenes, at("linha-final"), {})!.label).toBe("Fechamento")
   })
 })

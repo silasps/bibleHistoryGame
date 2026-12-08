@@ -4,7 +4,7 @@ import { cincoMotoristas } from "./analogies/cinco-motoristas"
 import { muroTrem } from "./analogies/muro-trem"
 import { getBook } from "./books"
 import { genesis13 } from "./episodes/genesis-1-3/episode"
-import { OVERVIEW_EPISODE_ID, overviewEpisode } from "./overview/sequence"
+import { overviewEpisode, PRESENTATION_SCENE_IDS, SOLO_SCENE_IDS } from "./overview/sequence"
 import { filledGameSlots, pauseSceneId, reflectionSlots, soloPauseScene } from "./reflections"
 import { scaffolds } from "./scaffolds"
 import { Act, Episode, type BibleRef, type EpisodeInput, type Evidence, type Scene } from "./schema"
@@ -87,7 +87,8 @@ export const sequences: PresentationSequence[] = [
     id: "visao-geral",
     title: "Visão Geral da Bíblia",
     description: "Linha do tempo + seus resumos · semanas com material",
-    sceneIds: ids(OVERVIEW_EPISODE_ID),
+    // Rodada 7: por temas (src/content/overview/roteiro.ts). O modo solo usa a ordem por etapas (`soloEtapaScenes`).
+    sceneIds: PRESENTATION_SCENE_IDS.filter((id) => !gameOnlyScenes.has(id)),
     presentable: true,
   },
   {
@@ -184,6 +185,11 @@ export function validateNarrative(): string[] {
 
   for (const seq of sequences) for (const id of seq.sceneIds) if (!sceneIndex.has(id)) issues.push(`sequência ${seq.id}: cena inexistente ${id}`)
   return issues
+}
+
+/** Cenas da visão geral na ordem por etapas (modo solo; a apresentação ao vivo vai por temas). */
+export function soloEtapaScenes(): Scene[] {
+  return SOLO_SCENE_IDS.filter((id) => !gameOnlyScenes.has(id)).map((id) => sceneIndex.get(id)!.scene)
 }
 
 /** Cenas de uma sequência, na ordem da apresentação. */

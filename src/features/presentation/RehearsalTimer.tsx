@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react"
 import { getSceneEntry } from "@/content"
 import { etapaBudgetSeconds, getEtapa } from "@/content/etapas"
+import { getWeek } from "@/content/overview"
+import { semanaDaCena } from "@/content/overview/sequence"
 import type { Scene } from "@/content/schema"
 import type { SessionState } from "@/domain/session"
 import { formatDuration, timingReport } from "@/domain/timing"
@@ -20,6 +22,9 @@ function useNow(active: boolean) {
 
 const groupOf = (scene: Scene) => {
   const etapa = scene.overview?.etapa
+  // Rodada 7: a apresentação vai por temas; o bloco de tempo é a semana da escola.
+  const semana = semanaDaCena(scene.id)
+  if (semana) return { key: `semana-${semana}`, label: `Semana ${semana} · ${getWeek(semana)?.title ?? ""}` }
   if (scene.overview)
     return etapa
       ? { key: `etapa-${etapa}`, label: `Etapa ${etapa} · ${getEtapa(etapa)?.title} (ref. ${formatDuration(etapaBudgetSeconds(etapa) * 1000)})` }
@@ -29,7 +34,7 @@ const groupOf = (scene: Scene) => {
 }
 
 /**
- * Onde estou dentro da etapa (pedido do autor, 07/12/2026): as cenas seguidas do
+ * Onde estou dentro da semana (Rodada 7; antes, da etapa: pedido do autor, 07/12/2026): as cenas seguidas do
  * mesmo bloco da cena atual, a posição nele e quanto tempo ainda resta, pela soma
  * das estimativas das cenas do bloco menos o tempo já gasto nelas.
  */
@@ -44,7 +49,8 @@ export function etapaProgress(scenes: Scene[], index: number, perScene: Record<s
   while (b < scenes.length - 1 && key(scenes[b + 1]) === k) b++
   const block = scenes.slice(a, b + 1)
   const etapa = current.overview?.etapa
-  const label = etapa ? `Etapa ${etapa} · ${getEtapa(etapa)?.title ?? ""}` : a === 0 ? "Abertura" : "Fechamento"
+  const semana = semanaDaCena(current.id)
+  const label = semana ? `Semana ${semana} · ${getWeek(semana)?.title ?? ""}` : etapa ? `Etapa ${etapa} · ${getEtapa(etapa)?.title ?? ""}` : a === 0 ? "Abertura" : "Fechamento"
   const estimatedMs = block.reduce((t, s) => t + s.estimatedSeconds * 1000, 0)
   const spentMs = block.reduce((t, s) => t + (perScene[s.id] ?? 0), 0)
   const segments = block.map((s, i) => {

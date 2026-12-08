@@ -228,7 +228,12 @@ export const Scene = z
     /** Cena da visão geral (linha do tempo + resumo do autor). */
     overview: z
       .object({
-        role: z.enum(["abertura", "item", "jogo", "beat", "versiculo", "pista", "reflexao", "conclusao", "linha", "fechamento"]),
+        role: z.enum(["abertura", "item", "jogo", "beat", "versiculo", "pista", "reflexao", "conclusao", "linha", "fechamento", "tema"]),
+        /**
+         * Rodada 7: apresentação por temas. `n` = quantos tópicos do tema já
+         * apareceram no telão (0 no título; k no k-ésimo tópico).
+         */
+        tema: z.object({ id: z.string().regex(/^[a-z0-9-]+$/), n: z.number().int().min(0) }).optional(),
         /** Linha do tempo em destaque (Rodada 6): vazia no começo, inteira até hoje no fim. */
         linha: z.enum(["vazia", "final"]).optional(),
         /**

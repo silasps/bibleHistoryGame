@@ -8,7 +8,7 @@ import { isLiveConfigured } from "@/data/supabase/admin"
 import { applyHostCommand, broadcast, castVote, createRoom, deleteRoom, isHost, joinRoom, lightUp, recordPlay } from "@/data/supabase/rooms"
 import { sealRemoteLink } from "@/data/supabase/remote-link"
 import { COOKIE_OPTIONS, hostCookie, participantCookie } from "@/data/supabase/secrets"
-import type { HostCommand, SessionState } from "@/domain/session"
+import { PERGUNTA_MAX, type HostCommand, type SessionState } from "@/domain/session"
 
 // Toda ação valida a entrada e a credencial no servidor. Nada confia em
 // "isHost" vindo do cliente.
@@ -33,6 +33,8 @@ const HostCommandSchema: z.ZodType<HostCommand> = z.discriminatedUnion("type", [
   z.object({ type: z.literal("step"), delta: z.union([z.literal(1), z.literal(-1)]) }),
   z.object({ type: z.literal("cue"), kind: z.enum(["trem", "muro", "selo"]) }),
   z.object({ type: z.literal("spotlight"), skinId: z.string().max(40).regex(/^[a-z0-9-]+$/).nullable() }),
+  // Rodada 7: pergunta ao público (texto do autor), só enquanto ele a mostra no telão.
+  z.object({ type: z.literal("pergunta"), text: z.string().trim().max(PERGUNTA_MAX).nullable() }),
   z.object({ type: z.literal("set_rehearsal"), value: z.boolean() }),
   z.object({ type: z.literal("game_start") }),
   z.object({ type: z.literal("podium") }),

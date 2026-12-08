@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { allWeekConnections } from "../released/overview"
-import { sequenceScenes } from "@/content"
+import { sequenceScenes, soloEtapaScenes } from "@/content"
 import { getEtapa } from "../etapas"
 import { getSlot } from "../reflections"
 import { slideLineFor } from "./sequence"
@@ -90,7 +90,8 @@ describe("visão geral (material do autor)", () => {
 
 describe("tópicos para falar (só no painel)", () => {
   const scenes = sequenceScenes("visao-geral")
-  const openingIds = new Set(scenes.filter((s) => s.overview?.role === "abertura").map((s) => s.id))
+  // As aberturas de etapa ficam no modo solo; na apresentação, o 1º tema de cada semana usa os tópicos delas.
+  const openingIds = new Set(soloEtapaScenes().filter((s) => s.overview?.role === "abertura").map((s) => s.id))
 
   it("cada tópico aponta um trecho do resumo, cabe no quadro e não fala do PRD", () => {
     expect(validateTopicos(new Set(items.map((i) => i.id)), openingIds)).toEqual([])
@@ -106,7 +107,7 @@ describe("tópicos para falar (só no painel)", () => {
     const t = topicosDaCena(jesus)
     expect(t.proprios).toBe(true)
     expect(t.linhas.some((l) => l.includes("Mc 10:45"))).toBe(true)
-    expect(topicosDaCena(scenes.find((s) => s.id === "etapa-14")!).linhas[0]).toContain("Ele chegou")
+    expect(topicosDaCena(scenes.find((s) => s.id === "tema-a-plenitude-dos-tempos")!).linhas[0]).toContain("Ele chegou")
   })
 
   it("semana 10: cada slide da Etapa 16 tem a sua frase, e a explicação de Rm 5:10 fica só no PRD", () => {
@@ -121,7 +122,7 @@ describe("tópicos para falar (só no painel)", () => {
     expect(at("versiculo-10")).toBe(at("item-templo-artemis") + 1)
     expect(at("pista-10")).toBe(at("versiculo-10") + 1)
     expect(at("pista-10")).toBeLessThan(at("item-prisao-roma"))
-    expect(topicosDaCena(scenes.find((s) => s.id === "etapa-16")!).linhas[0]).toContain("inimigo declarado")
+    expect(topicosDaCena(scenes.find((s) => s.id === "tema-paulo")!).linhas[0]).toContain("inimigo declarado")
     for (const s of scenes.filter((s) => s.overview?.etapa === 16)) {
       for (const l of topicosDaCena(s).linhas) expect(l, s.id).not.toMatch(/segurança duradoura|não abandonará/)
     }

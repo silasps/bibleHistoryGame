@@ -42,17 +42,23 @@ test("demonstração local: a linha do tempo conduz e a pista da semana só abre
   await host.keyboard.press("PageDown")
   await expect(host.getByText(/^Cena 2 de/)).toBeVisible()
   await projector.keyboard.press("PageDown")
-  await expect(host.getByText(/^Cena 3 de/)).toBeVisible()
+  // Rodada 7: a 3ª cena é o primeiro tema; o contador passa a contar temas.
+  await expect(host.getByText(/^Tema 1 de/)).toBeVisible()
   await projector.keyboard.press("PageUp")
   await expect(host.getByText(/^Cena 2 de/)).toBeVisible()
-  await gotoScene(host, /Etapa 1 · O começo/)
+  await gotoScene(host, /^\d+\s*O começo/)
   await expect(projector.getByText("O começo").first()).toBeVisible()
   await expect(projector.locator("[data-surface=projector]")).not.toContainText(/Semana \d/)
 
-  await gotoScene(host, /^\d+\s*Criação/)
+  // Rodada 7: primeiro a imagem do tópico (com o título pequeno); a frase do resumo fica no panorama do painel.
+  await host.getByRole("navigation", { name: "Roteiro da sequência" }).getByRole("button", { name: /^\d+\s*Criação/ }).first().click()
   const stage = projector.locator("[data-surface=projector]")
-  await expect(stage).toContainText("Deus cria e organiza, de forma esplêndida, todas as coisas.")
-  // Na Criação, o celular vira o minijogo (toque para a luz).
+  await expect(stage).toContainText("Criação")
+  await expect(stage).toContainText("± 4000 a.C.")
+  await expect(stage).not.toContainText("Deus cria e organiza, de forma esplêndida, todas as coisas.")
+  await expect(host.getByText("Deus cria e organiza, de forma esplêndida, todas as coisas.").first()).toBeVisible()
+  // A Próxima seguinte abre o jogo da Criação: o celular vira o minijogo (toque para a luz).
+  await host.keyboard.press("PageDown")
   await expect(phone.getByRole("button", { name: /haja luz/ })).toBeVisible()
 
   // O versículo (NAA) é público no telão; o parágrafo do PRD não. O celular só aparece na hora de uma ação.

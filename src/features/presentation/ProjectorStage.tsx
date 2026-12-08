@@ -33,7 +33,7 @@ interface Props {
 }
 
 /** Papéis da visão geral que o OverviewStage desenha (os outros usam o fundo genérico). */
-const OVERVIEW_ROLES = ["abertura", "item", "jogo", "beat", "versiculo", "reflexao", "conclusao", "linha", "fechamento"]
+const OVERVIEW_ROLES = ["abertura", "item", "jogo", "beat", "versiculo", "reflexao", "conclusao", "linha", "fechamento", "tema"]
 
 /**
  * Telão 16:9. Recebe apenas o ProjectorView: não tem acesso a notas do

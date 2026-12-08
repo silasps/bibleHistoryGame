@@ -105,6 +105,35 @@ describe("sessão ao vivo", () => {
     expect(s.spotlight).toBeNull()
   })
 
+  it("Rodada 7: no tópico com jogo, a Próxima começa o jogo; a seguinte avança", () => {
+    const seq = getSequence("visao-geral")!
+    const scenes = seq.sceneIds.map((id) => getSceneEntry(id)!.scene) as Scene[]
+    const ctx = (now: number): Ctx => ({ now, narrative: { scenes } })
+    const noe = scenes.findIndex((s) => s.id === "item-noe")
+    let s = host(createSession({ roomCode: "ABC123", sequenceId: seq.id, sceneIds: seq.sceneIds, now: 0 }), ctx(0), { type: "start" }, { type: "goto", index: noe })
+    s = host(s, ctx(1), { type: "next" })
+    expect(s.index).toBe(noe)
+    expect(s.gameLive).toMatchObject({ id: "arca", phase: "on" })
+    s = host(s, ctx(2), { type: "next" })
+    expect(s.index).toBe(noe + 1)
+    expect(s.gameLive).toBeNull()
+    // Num tópico sem jogo, a Próxima avança direto.
+    s = host(s, ctx(3), { type: "next" })
+    expect(s.index).toBe(noe + 2)
+  })
+
+  it("Rodada 7: a pergunta do autor aparece no telão só enquanto ele mostra, e some ao trocar de cena", () => {
+    const { state: s0, ctx } = genesisSession()
+    let s = host(s0, ctx(0), { type: "start" }, { type: "pergunta", text: "  O que você faria no lugar de Abraão?  " })
+    expect(s.pergunta).toBe("O que você faria no lugar de Abraão?")
+    s = host(s, ctx(1), { type: "pergunta", text: null })
+    expect(s.pergunta).toBeNull()
+    s = host(s, ctx(2), { type: "pergunta", text: "x".repeat(400) })
+    expect(s.pergunta).toHaveLength(200)
+    s = host(s, ctx(3), { type: "next" })
+    expect(s.pergunta).toBeNull()
+  })
+
   it("reconexão mantém a ordem de entrada; luz é idempotente", () => {
     const { state: s0, ctx } = genesisSession()
     let s = host(s0, ctx(0), { type: "start" })

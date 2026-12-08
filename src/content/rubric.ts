@@ -21,6 +21,7 @@ export function weekBudgetMinutes(week: number): number {
   return SHARE_MINUTES_CUMULATIVE[i] - (i > 0 ? SHARE_MINUTES_CUMULATIVE[i - 1] : 0)
 }
 
+export const PRESENTATION_MIN_MINUTES = 30
 export const PRESENTATION_MAX_MINUTES = 45
 
 export const RUBRIC = {

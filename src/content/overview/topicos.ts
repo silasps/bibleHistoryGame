@@ -1,7 +1,8 @@
-import { getEtapa } from "../etapas"
+import { etapas, getEtapa } from "../etapas"
 import type { Scene } from "../schema"
 import { excerpts, excerptsForItem } from "."
 import { aprofundarDe } from "./aprofundar"
+import { getTema } from "./roteiro"
 
 /**
  * Tópicos para falar: pontos do resumo do autor, por slide, SÓ no painel do
@@ -138,12 +139,17 @@ export function topicosDaCena(scene: Scene): { linhas: string[]; proprios: boole
   if (!o) return { linhas: [], proprios: false }
   let proprios = false
   let linhas: string[] = []
-  if (o.role === "abertura") {
-    if (TOPICOS[scene.id]) {
+  // Rodada 7: o primeiro tema de cada semana usa os tópicos da abertura da etapa que ele abre.
+  const temaIntro = o.role === "tema" && o.tema ? getTema(o.tema.id)?.intro : undefined
+  const etapaDoTema = temaIntro ? etapas.find((e) => e.intros.includes(temaIntro)) : undefined
+  const aberturaId = o.role === "abertura" ? scene.id : etapaDoTema ? `etapa-${String(etapaDoTema.n).padStart(2, "0")}` : undefined
+  const aberturaEtapa = o.role === "abertura" ? o.etapa : etapaDoTema?.n
+  if (aberturaId) {
+    if (TOPICOS[aberturaId]) {
       proprios = true
-      linhas = TOPICOS[scene.id].map((t) => t.text)
-    } else if (o.etapa !== undefined) {
-      const intros = getEtapa(o.etapa)?.intros ?? []
+      linhas = TOPICOS[aberturaId].map((t) => t.text)
+    } else if (aberturaEtapa !== undefined) {
+      const intros = getEtapa(aberturaEtapa)?.intros ?? []
       linhas = stageLines(intros.map((id) => excerpts.find((e) => e.id === id)).filter((e) => !!e))
     }
   } else if (o.itemId) {

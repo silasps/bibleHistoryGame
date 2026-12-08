@@ -1,14 +1,15 @@
-import { guestsOf, presentableEtapas, prdMoments, slideItemsOfEtapa, type Etapa } from "../etapas"
+import { etapaOfItem, getBeat, guestsOf, presentableEtapas, prdMoments, slideItemsOfEtapa, type Etapa } from "../etapas"
 import { beatContent } from "../etapas/beat-content"
-import { enfaseDoItem, enfaseDoMomento, enfaseSeconds } from "../etapas/enfases"
+import { enfaseDoItem, enfaseDoMomento, enfaseSeconds, getEnfase } from "../etapas/enfases"
 import { FALAS } from "../etapas/falas"
 import { isFilled, reflectionSlots, type ReflectionSlot } from "../reflections"
 import { formatRef, formatRefs } from "../refs"
 import type { EpisodeInput, EvidenceInput, SceneInput } from "../schema"
-import { excerpts, excerptsForItem, getItem, getWeek, stageLineForItem, weeks, type ResumoExcerpt } from "."
+import { excerpts, excerptsForItem, formatSpan, getItem, getWeek, stageLineForItem, weeks, type ResumoExcerpt } from "."
 import { aprofundarDe } from "./aprofundar"
 import { FECHAMENTO, LINHA_FINAL, LINHA_INICIO } from "./fechamento"
 import { mapaDoItem } from "./mapas"
+import { isMarco, TEMAS, TEMPO_TEMA, type Tema } from "./roteiro"
 
 // Monta a apresentação "Visão Geral da Bíblia" a partir APENAS do material do
 // autor: linha do tempo (ordem e datas) + resumo (linhas e profundidade) +
@@ -345,8 +346,9 @@ function withPontos(list: SceneInput[]): SceneInput[] {
   const isCn = (s?: SceneInput) => s?.overview?.role === "reflexao" && /-carater-natureza$/.test(s.overview.slotId ?? "")
   out.forEach((s, i) => {
     const o = s.overview
-    if (o?.role === "item" && o.itemId) pending.push(o.itemId, ...(o.alsoItemIds ?? []))
-    if (o?.role === "beat" && o.beatId) pending.push(`m-${o.beatId}`)
+    const add = (...ids: string[]) => ids.forEach((id) => !pending.includes(id) && pending.push(id))
+    if (o?.role === "item" && o.itemId) add(o.itemId, ...(o.alsoItemIds ?? []))
+    if (o?.role === "beat" && o.beatId) add(`m-${o.beatId}`)
     if (o?.role === "pista" && o.week) cut.set(o.week, pending.length)
     if (!isCn(s) || isCn(out[i - 1])) return
     // Bloco de C&N seguidos: cada um fica com o trecho até a pista da sua semana; o último, com o resto.
@@ -367,14 +369,170 @@ function withPontos(list: SceneInput[]): SceneInput[] {
   return out
 }
 
-const scenes: SceneInput[] = withPontos([
+// A ordem por etapas (a de antes da Rodada 7): é a do modo solo, que continua igual.
+const etapaOrder: SceneInput[] = [
   ...slotFor((s) => s.position.kind === "abertura").map((s) => slotScene(s)),
   linhaInicio,
   ...presentableEtapas.flatMap(etapaScenes),
   linhaFinal,
   ...fechamento,
   ...slotFor((s) => s.position.kind === "conclusao").map((s) => slotScene(s)),
-])
+]
+
+// ─── Rodada 7: a apresentação por temas (src/content/overview/roteiro.ts) ───
+
+/** Cartão de um tópico no telão: imagem, título pequeno e data. Só conteúdo público. */
+export interface TemaCard {
+  key: string
+  label: string
+  sub: string
+  art: string
+  color: NonNullable<ReturnType<typeof getItem>>["color"]
+  marco: boolean
+}
+/** Um tópico do tema: a cena dele, os cartões que aparecem e o que o painel precisa saber. */
+export interface TemaTopico {
+  sceneId: string
+  cards: TemaCard[]
+  /** Frase do resumo do autor (só no painel). */
+  line?: string
+  enfaseId?: string
+  /** Jogo do tópico (o da cena ou o da cena que vem logo depois). */
+  game?: string
+  /** Versículo logo depois da imagem. */
+  verse?: string
+}
+
+function itemCard(id: string): TemaCard | undefined {
+  const i = getItem(id)
+  if (!i) return undefined
+  return { key: i.id, label: i.label, sub: formatSpan(i) || i.sub || "", art: i.art, color: i.color, marco: isMarco(i.id) }
+}
+
+function cardsOf(scene: SceneInput): TemaCard[] {
+  const o = scene.overview!
+  if (o.role === "beat" && o.beatId) {
+    const b = getBeat(o.beatId)!
+    const host = getItem(b.afterItemId)!
+    return [{ key: `m-${b.id}`, label: b.label, sub: "", art: b.art, color: host.color, marco: false }]
+  }
+  const ids = [o.itemId, ...(o.alsoItemIds ?? [])].filter((id): id is string => !!id)
+  // Na ordem da história quando todos têm data (ex.: Alexandre antes do Império Grego).
+  const from = (id: string) => getItem(id)?.from
+  const sorted = ids.every((id) => from(id) !== undefined) ? [...ids].sort((a, b) => from(a)! - from(b)!) : ids
+  return sorted.map(itemCard).filter((c): c is TemaCard => !!c)
+}
+
+/** Tempo do tópico (Rodada 7): de forma corrida; mais nos marcos e nas ênfases. */
+function topicoSeconds(scene: SceneInput): number {
+  const o = scene.overview!
+  const cards = cardsOf(scene)
+  const enfase = o.enfaseId ? getEnfase(o.enfaseId) : undefined
+  if (enfase) {
+    const main = enfase.nivel === "forte" ? TEMPO_TEMA.enfaseForte : TEMPO_TEMA.enfaseCurta
+    return main + (cards[0]?.marco ? TEMPO_TEMA.marcoComEnfase : 0) + TEMPO_TEMA.comum * (cards.length - 1)
+  }
+  return cards.reduce((n, c) => n + (c.marco ? TEMPO_TEMA.marco : TEMPO_TEMA.comum), 0) || TEMPO_TEMA.comum
+}
+
+/** Só a imagem do tópico, antes da cena do jogo da Etapa 1 (ou da cruz): a Próxima seguinte abre o jogo. */
+function topicoScene(itemId: string): SceneInput {
+  const item = getItem(itemId)!
+  return {
+    id: `topico-${itemId}`,
+    type: "historical_context",
+    title: item.label,
+    perspective: "historical_observer",
+    visual: "timeline",
+    illumination: 0.55,
+    overview: { role: "item", week: item.week, etapa: etapaOfItem(itemId)?.n, itemId, stageLine: slideLineFor(itemId) },
+    presenterCue: "historia",
+    estimatedSeconds: TEMPO_TEMA.comum,
+  }
+}
+
+/** Etapa da história de um tópico do roteiro (para o clima da música e o tempo por etapa). */
+function etapaDoTopico(cena: string): number | undefined {
+  if (cena.startsWith("momento-")) return getBeat(cena.slice("momento-".length))?.etapa
+  return etapaOfItem(cena.replace(/^(topico|item)-/, ""))?.n
+}
+
+/** O título do tema sozinho no centro do telão. */
+function temaScene(tema: Tema): SceneInput {
+  const intro = tema.intro ? excerpts.find((e) => e.id === tema.intro) : undefined
+  return {
+    id: `tema-${tema.id}`,
+    type: "cinematic_intro",
+    title: tema.title,
+    perspective: "historical_observer",
+    visual: "timeline",
+    fxCue: "stars",
+    illumination: 0.4,
+    overview: { role: "tema", week: tema.week, etapa: etapaDoTopico(tema.topicos[0].cena), tema: { id: tema.id, n: 0 }, stageLine: intro?.stageLine },
+    presenterCue: "historia",
+    estimatedSeconds: TEMPO_TEMA.titulo,
+  }
+}
+
+const oldById = new Map(etapaOrder.map((s) => [s.id, s]))
+const take = (id: string) => {
+  const s = oldById.get(id)
+  if (!s) throw new Error(`roteiro: cena inexistente ${id}`)
+  return s
+}
+const temaTopicos = new Map<string, TemaTopico[]>()
+const presentation: SceneInput[] = [...etapaOrder.slice(0, 2)]
+for (const tema of TEMAS) {
+  presentation.push(temaScene(tema))
+  const list: TemaTopico[] = []
+  tema.topicos.forEach((tp, k) => {
+    const scene = tp.cena.startsWith("topico-") ? topicoScene(tp.cena.slice("topico-".length)) : take(tp.cena)
+    scene.overview = { ...scene.overview!, tema: { id: tema.id, n: k + 1 } }
+    scene.estimatedSeconds = topicoSeconds(scene)
+    const after = tp.depois.map(take)
+    const game = scene.game ?? after.find((a) => a.game)?.game
+    const verse = after.find((a) => a.overview?.role === "versiculo")
+    list.push({
+      sceneId: scene.id,
+      cards: cardsOf(scene),
+      line: scene.overview.stageLine,
+      enfaseId: scene.overview.enfaseId,
+      game: game ? (game.title ?? game.id) : undefined,
+      verse: verse?.title.replace(/^Versículo do plano · /, ""),
+    })
+    presentation.push(scene, ...after)
+  })
+  temaTopicos.set(tema.id, list)
+  presentation.push(...tema.fim.map(take))
+}
+presentation.push(...etapaOrder.slice(etapaOrder.indexOf(linhaFinal)))
+
+/** Os tópicos de um tema, na ordem (cartões do telão e panorama do painel). */
+export function topicosDoTema(temaId: string): TemaTopico[] {
+  return temaTopicos.get(temaId) ?? []
+}
+
+const finalScenes = withPontos(presentation)
+const finalIds = new Set(finalScenes.map((s) => s.id))
+/** Semana de cada cena da apresentação: a do último tema (o C&N, o versículo e a pista ficam na semana do bloco). */
+const semanaPorCena = new Map<string, number>()
+{
+  let week: number | undefined
+  for (const s of finalScenes) {
+    if (s.overview?.role === "tema") week = s.overview.week
+    if (s.id === linhaFinal.id) week = undefined
+    if (week !== undefined) semanaPorCena.set(s.id, week)
+  }
+}
+/** Semana do bloco da apresentação em que a cena está (undefined na abertura e no fechamento). */
+export const semanaDaCena = (sceneId: string) => semanaPorCena.get(sceneId)
+
+/** Ordem da apresentação ao vivo (Rodada 7: por temas). */
+export const PRESENTATION_SCENE_IDS = finalScenes.map((s) => s.id)
+/** Ordem do modo solo (por etapas, como antes). */
+export const SOLO_SCENE_IDS = etapaOrder.map((s) => s.id)
+// As cenas que só o solo usa (as aberturas de etapa) ficam no episódio, depois das da apresentação.
+const scenes: SceneInput[] = [...finalScenes, ...etapaOrder.filter((s) => !finalIds.has(s.id))]
 
 const presentableWeeks = weeks.filter((w) => w.status === "com_material")
 

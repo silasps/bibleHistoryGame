@@ -103,6 +103,8 @@ interface Props {
   scene: Scene
   index: number
   total: number
+  /** Rodada 7: "Tema 4 de 33 · tópico 3 de 4" no lugar de "Cena N de M". */
+  counter?: string
   nextTitle?: string
   step: number
   /** +1 avança uma linha do Aprofundar; −1 volta. */
@@ -182,7 +184,7 @@ export function PreviewDock(p: Props) {
         {/* Sem espaço, os ícones descem para a linha de baixo e o nome da cena fica inteiro. */}
         <div className="order-1 min-w-0 flex-1 basis-24 sm:order-none sm:basis-32 sm:border-l sm:border-border sm:pl-3">
           <p className="flex items-center gap-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-gold">
-            Cena {p.index + 1} de {p.total}
+            {p.counter ?? `Cena ${p.index + 1} de ${p.total}`}
             {p.cue}
           </p>
           {/* O título da cena atual é o título principal do painel. */}

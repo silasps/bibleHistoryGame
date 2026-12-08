@@ -62,7 +62,8 @@ test("Etapa 1 na apresentação: o celular joga, o telão soma e a Queda apaga o
   await phone.goto(`/join/${code}?modo=demo`)
   await phone.getByRole("button", { name: "Entrar" }).click()
 
-  const go = (title: RegExp) => host.getByRole("navigation", { name: "Roteiro da sequência" }).getByRole("button", { name: title }).click()
+  // Rodada 7: na Criação e na Queda, a imagem do tópico vem antes da cena do jogo (o mesmo título): o jogo é a última.
+  const go = (title: RegExp) => host.getByRole("navigation", { name: "Roteiro da sequência" }).getByRole("button", { name: title }).last().click()
   await host.getByRole("button", { name: /Começar a apresentação/ }).click()
   await go(/^\d+\s*Criação/)
   await phone.getByRole("button", { name: /haja luz/ }).click()

@@ -2,11 +2,12 @@ import "server-only"
 
 import { sequenceScenes } from "@/content"
 import { etapaBudgetSeconds, etapaOfItem, etapas } from "@/content/etapas"
-import { items, weeks } from "@/content/overview"
+import { excerpts, items, weeks } from "@/content/overview"
+import { perguntaKey, TEMAS, TEMPO_TEMA } from "@/content/overview/roteiro"
 import { getReflectionNotes } from "@/content/private/reflections"
 import { getWeekConnection } from "@/content/released/overview"
 import { reflectionSlots, isFilled, type ReflectionSlot } from "@/content/reflections"
-import { PRESENTATION_MAX_MINUTES, RUBRIC, RUBRIC_DATES, RUBRIC_SOURCE, SHARE_MINUTES_CUMULATIVE } from "@/content/rubric"
+import { PRESENTATION_MAX_MINUTES, PRESENTATION_MIN_MINUTES, RUBRIC, RUBRIC_DATES, RUBRIC_SOURCE } from "@/content/rubric"
 import { formatDuration } from "@/domain/timing"
 import { authorTaskLinks } from "@/lib/author-sources"
 import { cn } from "@/lib/utils"
@@ -32,11 +33,18 @@ function Pill({ status, children }: { status: Status; children: React.ReactNode 
  * Folha de notas do Manual: o que a apresentação pede e o que ainda falta.
  * Só aponta; nunca preenche nada pelo autor.
  */
-export function RubricChecklist({ cnDigitado = {} }: { cnDigitado?: Record<string, { carater?: string; natureza?: string }> }) {
+export function RubricChecklist({ cnDigitado = {}, notas = {} }: { cnDigitado?: Record<string, { carater?: string; natureza?: string }>; notas?: Record<string, string> }) {
   const slot = (id: string) => reflectionSlots.find((s) => s.id === id)
+  // O que o autor escreveu em "Minhas notas" no painel, na cena do espaço (a revelação pessoal fica no slide de C&N).
+  const comNota = (slotId: string) => !!notas[`pausa-${slotId}`]?.trim()
+  const pronto = (slotId: string) => written(slot(slotId)) || comNota(slotId)
+  // A apresentação final tem as 11 semanas: a semana conta como pronta pelo conteúdo, não pelo status antigo.
+  const temResumo = (week: number) => excerpts.some((e) => e.week === week)
   const tasks = authorTaskLinks()
   const scenes = sequenceScenes("visao-geral")
-  const minutes = Math.round(scenes.filter((s) => !s.optional).reduce((n, s) => n + s.estimatedSeconds, 0) / 60)
+  // Rodada 7: cada pergunta ao público que o autor escreveu soma uns 30 s.
+  const perguntas = TEMAS.filter((t) => notas[perguntaKey(t.id)]?.trim()).length
+  const minutes = Math.round((scenes.filter((s) => !s.optional).reduce((n, s) => n + s.estimatedSeconds, 0) + perguntas * TEMPO_TEMA.pergunta) / 60)
   const optionalMinutes = Math.round(scenes.filter((s) => s.optional).reduce((n, s) => n + s.estimatedSeconds, 0) / 60)
   // Tempo estimado × referência do Manual, por etapa.
   const timeRows = etapas.map((e) => ({
@@ -44,47 +52,50 @@ export function RubricChecklist({ cnDigitado = {} }: { cnDigitado?: Record<strin
     estimated: scenes.filter((s) => s.overview?.etapa === e.n).reduce((n, s) => n + s.estimatedSeconds, 0),
     budget: etapaBudgetSeconds(e.n),
   }))
-  const lastWeek = Math.max(...weeks.filter((w) => w.status === "com_material").map((w) => w.week))
-  const referenceSoFar = SHARE_MINUTES_CUMULATIVE[lastWeek - 1]
 
   const weekRows = weeks.map((w) => {
-    const has = w.status === "com_material"
     const etapas = [...new Set(items.filter((i) => i.week === w.week).map((i) => etapaOfItem(i.id)?.n))].filter(Boolean)
     return {
       week: w,
       etapas,
-      stories: has && etapas.length > 0,
+      stories: temResumo(w.week) && etapas.length > 0,
       verse: !!w.memoryVerseText?.length,
       prd: (getWeekConnection(w.week)?.blocks.length ?? 0) > 0,
       // Conta também o atributo digitado pelo lápis no painel (nuvem).
       character: written(slot(`s${w.week}-carater-natureza`)) || !!(cnDigitado[`s${w.week}-carater-natureza`]?.carater || cnDigitado[`s${w.week}-carater-natureza`]?.natureza),
-      personal: written(slot(`s${w.week}-revelacao-pessoal`)),
+      personal: written(slot(`s${w.week}-revelacao-pessoal`)) || comNota(`s${w.week}-carater-natureza`),
       task: tasks[String(w.week)]?.carater,
     }
   })
-  const withMaterial = weekRows.filter((r) => r.week.status === "com_material")
-  const characterDone = withMaterial.filter((r) => r.character).length
-  const personalDone = withMaterial.filter((r) => r.personal).length
+  const characterDone = weekRows.filter((r) => r.character).length
+  const personalDone = weekRows.filter((r) => r.personal).length
+  const semResumo = weekRows.filter((r) => !r.stories).map((r) => r.week.week)
+  const semPrd = weekRows.filter((r) => !r.prd).map((r) => r.week.week)
+  const lista = (ns: number[]) => (ns.length > 1 ? `${ns.slice(0, -1).join(", ")} e ${ns[ns.length - 1]}` : String(ns[0]))
 
   const rows: { label: string; points: string; status: Status; note: string }[] = [
-    { ...RUBRIC.intro, status: written(slot("abertura")) ? "ok" : "falta", note: written(slot("abertura")) ? "Espaço da abertura preenchido." : "Falta o seu texto no espaço “abertura”." },
+    { ...RUBRIC.intro, status: pronto("abertura") ? "ok" : "falta", note: pronto("abertura") ? "Abertura com texto seu (espaço ou “Minhas notas”). Ela precisa dizer a finalidade: mostrar o PRD." : "Falta o seu texto da abertura (no espaço “abertura” ou em “Minhas notas” da cena). Ela precisa dizer a finalidade: mostrar o PRD." },
     {
       ...RUBRIC.weeks,
-      status: withMaterial.every((r) => r.stories && r.verse && r.prd) ? "ok" : "falta",
-      note: `Semanas com material: ${withMaterial.map((r) => r.week.week).join(", ")}. As semanas 7 a 11 aguardam material.`,
+      status: weekRows.every((r) => r.stories && r.verse && r.prd) ? "ok" : "falta",
+      note: [
+        semResumo.length ? `Sem o seu resumo: semana ${lista(semResumo)}.` : "Todas as semanas com o seu resumo.",
+        semPrd.length ? `Sem PRD: semana ${lista(semPrd)}.` : "Todas as semanas com PRD.",
+        "Versículos: as 11 semanas.",
+      ].join(" "),
     },
     {
       ...RUBRIC.personal,
       status: personalDone > 0 ? "ok" : "lembrete",
-      note: `Rodada 6: a revelação pessoal fica junto do C&N, no fim de cada semana (o slide de C&N tem 25 s). ${personalDone} de ${withMaterial.length} espaços com notas suas.`,
+      note: `Rodada 6: a revelação pessoal fica junto do C&N, no fim de cada semana (o slide de C&N tem 25 s). ${personalDone} de ${weekRows.length} semanas com nota sua (“Minhas notas” no slide de C&N).`,
     },
-    { ...RUBRIC.character, status: characterDone === withMaterial.length ? "ok" : "falta", note: `${characterDone} de ${withMaterial.length} espaços de C&N preenchidos.` },
-    { ...RUBRIC.conclusion, status: written(slot("conclusao")) ? "ok" : "falta", note: written(slot("conclusao")) ? "Espaço da conclusão preenchido." : "Falta o seu texto no espaço “conclusão”." },
-    { ...RUBRIC.timeline, status: "ok", note: "A faixa da linha do tempo fica visível em todas as etapas." },
+    { ...RUBRIC.character, status: characterDone === weekRows.length ? "ok" : "falta", note: `${characterDone} de ${weekRows.length} semanas com o atributo de C&N.` },
+    { ...RUBRIC.conclusion, status: pronto("conclusao") ? "ok" : "falta", note: pronto("conclusao") ? "Conclusão com texto seu (espaço ou “Minhas notas”)." : "Falta o seu texto da conclusão (no espaço “conclusão” ou em “Minhas notas” da cena)." },
+    { ...RUBRIC.timeline, status: "ok", note: "Em cada tema, a linha do tempo dele acende ponto a ponto, com os 18 marcos em destaque; no C&N, a linha da semana; no fim, a linha inteira até hoje." },
     {
       ...RUBRIC.time,
-      status: minutes <= referenceSoFar ? "ok" : "falta",
-      note: `Estimativa atual: ${minutes} min só com as semanas 1–${lastWeek}, sem contar os jogos (cada jogo ao vivo é uma parada de uns 20 s; marque abaixo)${optionalMinutes ? `, mais ${optionalMinutes} min de cenas opcionais` : ""}. Pela referência do Manual, até a semana ${lastWeek} são ${referenceSoFar} min, e a apresentação inteira (11 semanas) tem no máximo ${PRESENTATION_MAX_MINUTES} min.`,
+      status: minutes >= PRESENTATION_MIN_MINUTES && minutes <= PRESENTATION_MAX_MINUTES ? "ok" : "falta",
+      note: `Estimativa da apresentação inteira (11 semanas): ${minutes} min${perguntas ? `, com ${perguntas} ${perguntas === 1 ? "pergunta" : "perguntas"} ao público` : ""}, sem contar os jogos (cada jogo ao vivo é uma parada de uns 20 s; marque abaixo)${optionalMinutes ? `, mais ${optionalMinutes} min de cenas opcionais` : ""}. O Manual pede entre ${PRESENTATION_MIN_MINUTES} e ${PRESENTATION_MAX_MINUTES} min.`,
     },
     { ...RUBRIC.guests, status: "lembrete", note: "Convide com antecedência." },
   ]
@@ -127,7 +138,7 @@ export function RubricChecklist({ cnDigitado = {} }: { cnDigitado?: Record<strin
           </thead>
           <tbody className="divide-y divide-border">
             {weekRows.map((r) => {
-              const mark = (ok: boolean) => (r.week.status === "com_material" ? <Pill status={ok ? "ok" : "falta"}>{ok ? "ok" : "falta"}</Pill> : <span className="text-mist">—</span>)
+              const mark = (ok: boolean) => <Pill status={ok ? "ok" : "falta"}>{ok ? "ok" : "falta"}</Pill>
               return (
                 <tr key={r.week.week}>
                   <td className="py-2 pr-3 text-parchment">
@@ -188,7 +199,7 @@ export function RubricChecklist({ cnDigitado = {} }: { cnDigitado?: Record<strin
         </p>
       </div>
 
-      <LiveGamesPicker baseSeconds={scenes.filter((s) => !s.optional).reduce((n, s) => n + s.estimatedSeconds, 0)} maxMinutes={PRESENTATION_MAX_MINUTES} />
+      <LiveGamesPicker baseSeconds={scenes.filter((s) => !s.optional).reduce((n, s) => n + s.estimatedSeconds, 0) + perguntas * TEMPO_TEMA.pergunta} maxMinutes={PRESENTATION_MAX_MINUTES} />
       <ManualChecks items={[{ id: "convidado-1", label: "1º convidado de fora da escola" }, { id: "convidado-2", label: "2º convidado de fora da escola" }, { id: "ensaio-at", label: RUBRIC_DATES.rehearsal }]} />
       <p className="text-sm text-sand">{RUBRIC_DATES.final}.</p>
     </section>

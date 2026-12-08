@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest"
-import { sequenceScenes } from "@/content"
+import { sequenceScenes, soloEtapaScenes } from "@/content"
 import { items, weeks } from "../overview"
 import { getBook } from "../books"
 import { PRESENTATION_MAX_MINUTES } from "../rubric"
+import { isMarco, TEMPO_TEMA } from "../overview/roteiro"
 import { AUTHOR_SLIDES, isSchoolItem } from "./escola"
 import { ROOM_GAMES } from "./jogos"
 import { ALL_RELICS } from "./relics"
@@ -47,7 +48,9 @@ describe("etapas da história", () => {
     expect(ids).not.toContain("item-debora")
     // At 1:8 é dito antes da ascensão; a pista 9 e as pausas da semana 9 ficam depois de Pentecostes.
     expect(ids.indexOf("versiculo-09")).toBe(ids.indexOf("pista-08") + 1)
-    expect(ids.indexOf("item-ascensao")).toBe(ids.indexOf("versiculo-09") + 1)
+    // Rodada 7: entre o versículo e a imagem da ascensão, o título do tema "A ascensão".
+    expect(ids.indexOf("tema-a-ascensao")).toBe(ids.indexOf("versiculo-09") + 1)
+    expect(ids.indexOf("item-ascensao")).toBe(ids.indexOf("versiculo-09") + 2)
     expect(ids.indexOf("pista-09")).toBe(ids.indexOf("item-pentecostes") + 1)
     expect(ids.indexOf("pausa-s9-carater-natureza")).toBeGreaterThan(ids.indexOf("item-roma-queimada"))
     // Js 1:7: Deus fala com Josué antes de entrar na terra (autor, 26/11/2026).
@@ -71,7 +74,8 @@ describe("etapas da história", () => {
 })
 
 describe("roteiro do briefing (16/11/2026)", () => {
-  const scenes = sequenceScenes("visao-geral")
+  // A ordem por etapas continua no modo solo; a apresentação ao vivo vai por temas (Rodada 7).
+  const scenes = soloEtapaScenes()
   const ids = scenes.map((s) => s.id)
 
   it("o jogo da arca fica no slide de Noé, antes do Dilúvio; a funda, no Reinado de Davi", () => {
@@ -242,12 +246,13 @@ describe("Rodada 6: ênfases para jovens, linha em destaque e fechamento", () =>
   })
 
   it("cada ênfase está num slide da história, ganha o tempo dela e segue a ordem da Bíblia", async () => {
-    const { ENFASES, enfaseSeconds } = await import("./enfases")
+    const { ENFASES } = await import("./enfases")
     const order = ENFASES.map((e) => scenes.findIndex((s) => s.overview?.enfaseId === e.id))
     for (const [i, e] of ENFASES.entries()) {
       const s = scenes[order[i]]
       expect(s, e.id).toBeDefined()
-      expect(s.estimatedSeconds, e.id).toBe(enfaseSeconds(e))
+      const marco = isMarco(e.itemId ?? undefined) && s.overview?.itemId === e.itemId
+      expect(s.estimatedSeconds - TEMPO_TEMA.comum * (s.overview?.alsoItemIds?.length ?? 0), e.id).toBe((e.nivel === "forte" ? TEMPO_TEMA.enfaseForte : TEMPO_TEMA.enfaseCurta) + (marco ? TEMPO_TEMA.marcoComEnfase : 0))
       if (e.itemId) expect([s.overview?.itemId, ...(s.overview?.alsoItemIds ?? [])], e.id).toContain(e.itemId)
       // Os passos da ênfase são os primeiros do "Aprofundar".
       e.passos.forEach((p, k) => expect(s.steps?.[k]?.text, e.id).toBe(p.text))
@@ -257,10 +262,11 @@ describe("Rodada 6: ênfases para jovens, linha em destaque e fechamento", () =>
 
   it("a linha vazia abre a história; a linha final abre o fechamento, que vem antes da conclusão", () => {
     expect(ids.indexOf("linha-inicio")).toBe(ids.indexOf("pausa-abertura") + 1)
-    expect(ids.indexOf("etapa-01")).toBe(ids.indexOf("linha-inicio") + 1)
+    // Rodada 7: depois da linha vazia, o primeiro tema ("O começo").
+    expect(ids.indexOf("tema-o-comeco")).toBe(ids.indexOf("linha-inicio") + 1)
     expect(scenes.find((s) => s.id === "linha-inicio")?.steps).toBeUndefined()
-    const lastEtapa = scenes.map((s) => s.overview?.etapa).lastIndexOf(17)
-    expect(ids.indexOf("linha-final")).toBe(lastEtapa + 1)
+    // A linha final vem logo depois do C&N da última semana.
+    expect(ids.indexOf("linha-final")).toBe(ids.indexOf("pausa-s11-carater-natureza") + 1)
     expect(ids.slice(ids.indexOf("linha-final"), ids.length)).toEqual(["linha-final", "fechamento-futuro", "fechamento-responsabilidade", "fechamento-em-cristo", "pausa-conclusao"])
   })
 
@@ -268,7 +274,8 @@ describe("Rodada 6: ênfases para jovens, linha em destaque e fechamento", () =>
     const cn = scenes.filter((s) => /-carater-natureza$/.test(s.id))
     const shown = cn.flatMap((s) => s.overview?.pontos ?? [])
     const lastCn = ids.indexOf(cn.at(-1)!.id)
-    const presented = scenes.slice(0, lastCn).flatMap(pointsOf)
+    // A imagem do tópico e a cena do jogo da Etapa 1 são o mesmo item: o ponto entra uma vez só.
+    const presented = [...new Set(scenes.slice(0, lastCn).flatMap(pointsOf))]
     expect(shown).toEqual(presented)
     for (const s of cn) expect(s.overview?.pontos?.length, s.id).toBeGreaterThan(0)
     // Ester entra na linha da semana em que ela aparece.

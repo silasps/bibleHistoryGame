@@ -73,7 +73,7 @@ export default async function PrepPage({ searchParams }: Props) {
           ))}
         </nav>
       </div>
-      {seq.id === "visao-geral" && <RubricChecklist cnDigitado={cnDigitado} />}
+      {seq.id === "visao-geral" && <RubricChecklist cnDigitado={cnDigitado} notas={cloudNotes ?? {}} />}
       <ol className="space-y-4">
         {sequenceScenes(seq.id).map((scene, i) => {
           const notes = getPresenterNotes(scene.id)

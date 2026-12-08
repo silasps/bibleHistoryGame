@@ -9,7 +9,7 @@ import { PreferencesMenu } from "@/components/app/PreferencesMenu"
 import { ITEM_COLORS, ItemArt } from "@/components/art/ItemArt"
 import { ContextMap } from "@/components/art/maps/ContextMap"
 import { Button } from "@/components/ui/button"
-import { sequenceScenes } from "@/content"
+import { soloEtapaScenes } from "@/content"
 import { getEtapa, presentableEtapas } from "@/content/etapas"
 import { getRoomGame } from "@/content/etapas/jogos"
 import { formatSpan, getItem } from "@/content/overview"
@@ -32,7 +32,7 @@ const SCOPE = "solo"
 
 /** Passos da etapa no jogo solo: a mesma ordem da apresentação, sem a pista (que fica na jornada) nem pausas vazias. */
 function stepsOf(n: number): Scene[] {
-  return sequenceScenes("visao-geral").filter((s) => {
+  return soloEtapaScenes().filter((s) => {
     const o = s.overview
     if (o?.etapa !== n || o.role === "pista") return false
     if (o.role === "reflexao") {

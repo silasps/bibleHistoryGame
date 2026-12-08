@@ -17,6 +17,7 @@ import {
   Plus,
   Power,
   QrCode,
+  SkipForward,
   Smartphone,
   TrainFront,
   Trophy,
@@ -37,6 +38,7 @@ import { getItem, getWeek } from "@/content/overview"
 import { enfaseSeconds, getEnfase } from "@/content/etapas/enfases"
 import { getSlot } from "@/content/reflections"
 import { formatRef } from "@/content/refs"
+import { RUBRIC } from "@/content/rubric"
 import { ConfirmDialog } from "@/components/app/ConfirmDialog"
 import { ExitLink } from "@/components/app/ExitLink"
 import { FullscreenButton } from "@/components/app/FullscreenButton"
@@ -60,6 +62,9 @@ import { NextSlidePip, RemoteStrip, useNextSlideOpen, useRemoteStripOpen } from 
 import { PreviewDock } from "./PreviewDock"
 import { PresenterSound } from "./PresenterSound"
 import { PresenterTopics } from "./PresenterTopics"
+import { proximaLabel, TemaPanorama, temaAtual } from "./TemaPanorama"
+import { TEMAS } from "@/content/overview/roteiro"
+import { semanaDaCena, topicosDoTema } from "@/content/overview/sequence"
 import type { Scene } from "@/content/schema"
 import type { SessionState } from "@/domain/session"
 import { clock, useElapsed } from "../etapas/games/LiveGameCard"
@@ -130,6 +135,15 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
   // Rodada 6: ênfase para jovens (mais tempo; a sua revelação pessoal da semana cabe aqui) e C&N sem o seu atributo.
   const enfase = scene?.overview?.enfaseId ? getEnfase(scene.overview.enfaseId) : undefined
   const cnSlot = scene?.overview?.role === "reflexao" && scene.overview.pontos && scene.overview.slotId ? getSlot(scene.overview.slotId) : undefined
+  // Folha de notas do Manual (p. 18): o que a abertura e a conclusão precisam ter. Só no painel.
+  const rubrica = scene?.id === "pausa-abertura" ? RUBRIC.intro : scene?.id === "pausa-conclusao" ? RUBRIC.conclusion : undefined
+  // Rodada 7: o tema da cena (ou do tópico de que vieram o jogo e o versículo), para o panorama.
+  const temaDoPainel = state ? temaAtual(scenes, state.index) : undefined
+  const temaContador = (t: { id: string; n: number }) => {
+    const k = TEMAS.findIndex((x) => x.id === t.id) + 1
+    const total = topicosDoTema(t.id).length
+    return `Tema ${k} de ${TEMAS.length}${scene?.overview?.tema && t.n > 0 ? ` · tópico ${t.n} de ${total}` : ""}`
+  }
   const verse = useMemo(() => {
     const o = scene?.overview
     if (o?.role !== "versiculo" || !o.week) return null
@@ -353,6 +367,7 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
                 scene={scene}
                 index={state.index}
                 total={scenes.length}
+                counter={temaDoPainel ? temaContador(temaDoPainel) : undefined}
                 nextTitle={next?.title}
                 step={state.step}
                 onStep={(delta) => void send({ type: "step", delta })}
@@ -387,9 +402,15 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
                   hasActions ? (
                     <>
                       {liveGame?.startable && liveGame.phase === "parado" && (
-                        <Button className="h-9 sm:h-10" onClick={() => send({ type: "game_start" })}>
-                          <Play /> Jogar agora
-                        </Button>
+                        <>
+                          <Button className="h-9 sm:h-10" onClick={() => send({ type: "game_start" })}>
+                            <Play /> Jogar agora
+                          </Button>
+                          {/* Rodada 7: a Próxima começa o jogo; para seguir sem jogar, este botão. */}
+                          <Button variant="outline" className="h-9 sm:h-10" onClick={() => send({ type: "goto", index: state.index + 1 })} disabled={!next}>
+                            <SkipForward /> Pular o jogo
+                          </Button>
+                        </>
                       )}
                       {liveGame?.startable && liveGame.phase === "on" && (
                         <p className="flex h-9 items-center justify-center gap-2 rounded-md border border-gold/50 bg-gold/10 px-3 text-sm text-gold-bright sm:h-10" role="status">
@@ -457,6 +478,24 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
 
           {state.status === "running" && scene && (
             <>
+              {rubrica && (
+                <p className="rounded-2xl border border-gold/50 bg-gold/10 px-4 py-2.5 text-sm text-sand">
+                  <span className="font-semibold text-gold-bright">Folha de notas · {rubrica.points} pontos</span> · {rubrica.label}
+                </p>
+              )}
+
+              {temaDoPainel && (
+                <TemaPanorama
+                  scenes={scenes}
+                  index={state.index}
+                  notes={notes}
+                  next={proximaLabel(scene, next, liveGame?.phase !== "parado")}
+                  pergunta={state.pergunta ?? null}
+                  onPergunta={(text) => void send({ type: "pergunta", text })}
+                  podeMostrar={!!scene.overview?.tema}
+                />
+              )}
+
               {(enfase || cnSlot) && (
                 <div className="space-y-2 rounded-2xl border border-gold/30 bg-ink p-4">
                   {enfase && (
@@ -474,7 +513,8 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
                 </div>
               )}
 
-              <PresenterTopics scene={scene} />
+              {/* Na apresentação por temas, o panorama do tema já traz os tópicos de cada imagem. */}
+              {!temaDoPainel && <PresenterTopics scene={scene} />}
 
 
               <PresenterNotes notes={notes} sceneId={scene.id} sceneTitle={scene.title} />
@@ -623,9 +663,13 @@ function SceneList({ scenes, state, hasNote, onGo, center = false }: { scenes: S
       {scenes.map((s, i) => {
         const SCue = s.presenterCue ? CUE_ICON[s.presenterCue] : null
         const spent = state.timing.sceneMs[s.id]
-        const newEtapa = s.overview?.etapa !== undefined && s.overview.etapa !== scenes[i - 1]?.overview?.etapa
+        // Rodada 7: na apresentação por temas, a lista vai por semana; nas outras, por etapa.
+        const semana = semanaDaCena(s.id)
+        const newSemana = semana !== undefined && semana !== semanaDaCena(scenes[i - 1]?.id ?? "")
+        const newEtapa = semana === undefined && s.overview?.etapa !== undefined && s.overview.etapa !== scenes[i - 1]?.overview?.etapa
         return (
           <li key={s.id}>
+            {newSemana && <p className="px-3 pb-1 pt-3 text-[0.65rem] uppercase tracking-[0.3em] text-gold">Semana {semana} · {getWeek(semana)?.title}</p>}
             {newEtapa && <p className="px-3 pb-1 pt-3 text-[0.65rem] uppercase tracking-[0.3em] text-gold">Etapa {s.overview!.etapa} · {getEtapa(s.overview!.etapa!)?.title}</p>}
             <button
               onClick={() => state.status === "running" && onGo(i)}

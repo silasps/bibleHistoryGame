@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest"
+import { sequenceScenes, soloEtapaScenes } from "@/content"
+import { getEtapa } from "../etapas"
+import { ENFASES } from "../etapas/enfases"
+import { ROOM_GAMES } from "../etapas/jogos"
+import { isSchoolItem } from "../etapas/escola"
+import { excerpts, items } from "."
+import { MARCOS, TEMAS } from "./roteiro"
+import { semanaDaCena, topicosDoTema } from "./sequence"
+
+describe("Rodada 7: a apresentação por temas", () => {
+  const scenes = sequenceScenes("visao-geral")
+  const ids = scenes.map((s) => s.id)
+  const at = (id: string) => ids.indexOf(id)
+  const cards = TEMAS.flatMap((t) => topicosDoTema(t.id).flatMap((tp) => tp.cards))
+
+  it("cada cena do modo solo entra uma vez só na apresentação (menos as aberturas de etapa)", () => {
+    const solo = soloEtapaScenes().map((s) => s.id).filter((id) => !/^etapa-\d+$/.test(id))
+    for (const id of solo) expect(ids.filter((x) => x === id), id).toHaveLength(1)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(ids.some((id) => /^etapa-\d+$/.test(id))).toBe(false)
+  })
+
+  it("cada item da linha do tempo da escola aparece como imagem em exatamente um tópico", () => {
+    for (const i of items.filter((i) => isSchoolItem(i.id))) expect(cards.filter((c) => c.key === i.id), i.id).toHaveLength(1)
+  })
+
+  it("cada tema tem de 1 a 6 tópicos, no máximo 7 imagens, e o título de cada imagem cabe numa linha", () => {
+    for (const t of TEMAS) {
+      const tp = topicosDoTema(t.id)
+      expect(tp.length, t.id).toBeGreaterThan(0)
+      expect(tp.length, t.id).toBeLessThanOrEqual(6)
+      expect(tp.flatMap((x) => x.cards).length, t.id).toBeLessThanOrEqual(7)
+    }
+    for (const c of cards) expect(c.label.length, c.label).toBeLessThanOrEqual(32)
+  })
+
+  it("as semanas vêm em ordem, e cada uma termina no seu C&N, depois do versículo e da pista dela", () => {
+    expect(TEMAS.map((t) => t.week)).toEqual([...TEMAS.map((t) => t.week)].sort((a, b) => a - b))
+    for (let w = 1; w <= 11; w++) {
+      const first = at(`tema-${TEMAS.find((t) => t.week === w)!.id}`)
+      const cn = at(`pausa-s${w}-carater-natureza`)
+      expect(cn, `semana ${w}`).toBeGreaterThan(first)
+      const nextWeek = TEMAS.find((t) => t.week === w + 1)
+      expect(cn + 1, `semana ${w}`).toBe(nextWeek ? at(`tema-${nextWeek.id}`) : at("linha-final"))
+      expect(at(`pista-${String(w).padStart(2, "0")}`), `semana ${w}`).toBeLessThan(cn)
+      expect(semanaDaCena(`pausa-s${w}-carater-natureza`)).toBe(w)
+    }
+  })
+
+  it("na Próxima, primeiro a imagem do tópico, depois o jogo da Etapa 1 e a cruz", () => {
+    expect(ids.slice(at("tema-o-comeco"), at("tema-o-comeco") + 4)).toEqual(["tema-o-comeco", "topico-criacao", "item-criacao", "topico-adao-eva"])
+    expect(at("item-morte-ressurreicao")).toBe(at("topico-morte-ressurreicao") + 1)
+    // As cenas de jogo da Etapa 1 e a cruz não têm o tema: o jogo ocupa o telão.
+    for (const id of ["item-criacao", "item-adao-eva", "jogo-arvore", "item-queda", "item-morte-ressurreicao"]) expect(scenes[at(id)].overview?.tema, id).toBeUndefined()
+  })
+
+  it("todos os jogos, as ênfases e os marcos estão na apresentação", () => {
+    for (const g of ROOM_GAMES) expect(scenes.some((s) => s.game?.id === g.id && s.overview?.tema), g.id).toBe(true)
+    for (const id of ["criacao", "jardim", "arvore", "queda", "vestes", "fora", "cruz"]) expect(scenes.some((s) => s.game?.id === id), id).toBe(true)
+    for (const e of ENFASES) expect(scenes.some((s) => s.overview?.enfaseId === e.id && s.overview.tema), e.id).toBe(true)
+    expect(MARCOS.size).toBe(18)
+    for (const m of MARCOS) expect(cards.find((c) => c.key === m)?.marco, m).toBe(true)
+  })
+
+  it("o tópico mostra a imagem na sua vez: o título começa em 0, e cada tópico conta mais um", () => {
+    for (const t of TEMAS) {
+      expect(scenes[at(`tema-${t.id}`)].overview?.tema).toEqual({ id: t.id, n: 0 })
+      topicosDoTema(t.id).forEach((tp, k) => expect(scenes[at(tp.sceneId)].overview?.tema, tp.sceneId).toEqual({ id: t.id, n: k + 1 }))
+    }
+  })
+
+  it("“Jesus” por extenso só nos temas da semana 8 em diante (depois de Gl 4:4)", () => {
+    for (const t of TEMAS.filter((t) => t.week < 8)) {
+      expect(t.title).not.toMatch(/Jesus/)
+      for (const tp of topicosDoTema(t.id)) for (const c of tp.cards) expect(c.label, t.id).not.toMatch(/Jesus/)
+    }
+    // O fecho (Gl 4:4) é o último tópico do Antigo Testamento.
+    const herodes = getEtapa(13)!.beats.find((b) => b.id === "plenitude")
+    expect(herodes?.afterItemId).toBe("herodes")
+  })
+
+  it("os títulos são curtos, sem travessão, e a frase de abertura de cada semana é do resumo do autor", () => {
+    for (const t of TEMAS) {
+      expect(t.title, t.id).not.toContain("—")
+      if (t.intro) expect(excerpts.find((e) => e.id === t.intro)?.stageLine, t.id).toBeTruthy()
+    }
+    const weeksWithIntro = new Set(TEMAS.filter((t) => t.intro).map((t) => t.week))
+    expect(weeksWithIntro.size).toBe(10) // a semana 11 ganha a frase quando chegar o resumo
+  })
+})

@@ -2,29 +2,43 @@
 
 Lista para lembrar, atualizada em 7 de dezembro de 2026. O estado ao vivo de cada item fica na **Área de preparação** (`/presenter/prep`), na folha de notas.
 
-## Folha de notas da apresentação final: o que falta (conferido em 3/12/2026)
+## Folha de notas da apresentação final: o que falta (conferido com o Manual em 7/12/2026)
 
-Manual, p. 14 e 18 (100 pontos). O app só aponta; o texto e a fala são seus.
+Manual, p. 14 e 18 (100 pontos). O app só aponta; o texto e a fala são seus. A Área de preparação mostra o mesmo quadro, atualizado sozinho.
 
 | Item (pontos) | Situação |
 | --- | --- |
-| Introdução (3), **deve mencionar a finalidade de mostrar o PRD** | Falta o seu texto (espaço `abertura` vazio). |
-| Cada semana: histórias, versículos e PRD (36) | Versículos: as 11 semanas estão prontas (NAA). Histórias: falta o resumo da **semana 11**, que hoje aparece só com nome, data e referência (a semana 10 entrou em 7/12/2026). PRD: semanas 1, 2, 4 e 5 com o seu parágrafo “PRD -”; semanas 6, 7, 8, 9 e 10 com a breve explicação do corpo do seu resumo (3/12/2026; a 10 em 7/12/2026). **Semana 3: confirmar** (entrou o trecho de Js 1:7–8; o resumo não explica 2Sm 7:16). **Semana 11: falta.** O PRD aparece no telão quando o selo da pista abre; no painel, fica no ícone “PRD”, só no slide da pista, e um toque já mostra o texto (4/12/2026). |
-| Revelação pessoal (“não se esqueça”) | Nenhuma nota ainda. Ela fica junto do C&N de cada semana. Material seu: a parte C da Task 3 (semanas 1 a 8). |
-| C&N ao longo da apresentação (10) | Semana 10 com os dois atributos do seu documento (7/12/2026); as outras 10 semanas ainda sem. Agora dá para digitar direto no painel: no slide de C&N de cada semana, toque no lápis (“Escrever”). Vai para a nuvem e aparece no telão em segundos. |
-| Conclusão (2) | Falta o seu texto (espaço `conclusao` vazio). O fechamento (Ap 22:20, 1Jo 2:15–17, Ef 1:10 e 2:10) leva até ela. |
-| Linha do tempo (10) | Pronta: em destaque na abertura de cada etapa, a linha da semana no C&N e a linha inteira até hoje. Todos os itens da escola têm slide. Imagens: falta só a Morte de João; Jesus e Ministério de Jesus são opcionais (ver “Imagens” abaixo). |
+| Introdução (3), **deve mencionar a finalidade de mostrar o PRD** | **Falta o seu texto.** O espaço `abertura` e as “Minhas notas” da cena estão vazios. No painel, a cena da abertura agora lembra: “Introdução que mencione a finalidade de mostrar o PRD”. |
+| Cada semana: histórias principais, versículos e PRD (3 por semana) | Semanas 1 a 10 prontas: a frase do seu resumo nos slides, o versículo para memorizar (NAA; a semana 3 tem os dois, Js 1:7 e 2Sm 7:16) e o PRD na pista. **Semana 11: falta o resumo e o PRD** (hoje os slides dela só têm nome, data e referência). **Semana 3: confirmar o PRD** (entrou o trecho de Js 1:7–8; o resumo não explica 2Sm 7:16). |
+| “Não se esqueça de incluir alguma revelação pessoal” | **Nenhuma nota ainda.** Ela entra no slide de C&N de cada semana (25 s), e o painel lembra ali. Escreva o que vai dizer em “Minhas notas” dessa cena. O Manual também pede para mostrar “a transformação que você experimentou” (p. 14). |
+| C&N ao longo da apresentação (10) | **1 de 11 semanas** (a semana 10). Faltam as semanas 1 a 9 e 11: **você vai preenchendo** no lápis do slide de C&N de cada semana (7/12/2026). O que você digitar aparece no selo do telão e conta aqui na hora. Para consulta, as suas Task 3 estão na lista “Para a nota”, abaixo. |
+| Conclusão (2) | **Falta o seu texto.** O fechamento (Ap 22:20, 1Jo 2:15–17, Ef 1:10 e 2:10) leva até ela, e o painel lembra na cena. |
+| Qualidade e uso da linha do tempo (10) | Pronta. Conferi as 11 tabelas do Manual: todos os eventos, personagens e potências estrangeiras têm slide (Débora entra na fala do slide dos Juízes, a seu pedido). Cada semana mostra o título sugerido pelo Manual no slide de C&N, e a linha inteira aparece até “Hoje · 2026” no fim. Imagens: faltam a Morte de João e 19 pontos da linha do tempo que ainda aparecem com ícone (lista na seção “Imagens”). |
 | Compreensão (5) e entrega (10) | Ensaio. O controle no celular deixa você longe do computador (contato visual e linguagem corporal). |
-| Tempo 30 a 45 min (4) | Estimativa de 41 min sem jogos e 44 min com os 10 jogos. Ensaie com o cronômetro do modo Ensaio; a barra da etapa mostra quanto ainda resta em cada etapa (7/12/2026). |
-| 2 convidados de fora da escola (20) | Confirmar os convites: é o maior item sozinho. |
+| Tempo 30 a 45 min (4) | Rodada 7: cerca de 40 min sem jogos e 43 min com os 10 jogos; cada pergunta ao público soma uns 30 s. Ensaie com o cronômetro do modo Ensaio; a barra mostra quanto resta em cada semana. |
+| 2 convidados de fora da escola (20) | **Confirmar os convites:** é o maior item sozinho. |
 
-A banca avalia por **semana**: o slide de C&N de cada semana agora mostra o nome dela (por exemplo, “Pentateuco”), e as pistas (1º a 11º selo) marcam a passagem.
+O Manual (p. 14) pede que a apresentação use linhas do tempo, resumos, versículos memorizados ou impactantes, informações de contexto, estudos sobre o caráter de Deus e atividades especiais. As informações de contexto (Task 4) estão no “Aprofundar mais” dos slides. As tarefas especiais (Task 8) não estão na tela; entram só se você quiser, por exemplo na revelação pessoal.
+
+A banca avalia por **semana**: o slide de C&N de cada semana mostra o nome dela (por exemplo, “Pentateuco”), e as pistas (1º a 11º selo) marcam a passagem.
+
+## Rodada 7: a apresentação por temas (8/12/2026)
+
+Entrou no app: o telão mostra o **tema** no centro (por exemplo, “O povo no Egito e a libertação”). A cada Próxima, aparece em volta dele a imagem do tópico de que você está falando, com um título pequeno (nome e data). Embaixo, a linha do tempo do tema acende ponto a ponto. No painel, o **panorama do tema**: todos os tópicos de uma vez, o atual marcado, a frase do seu resumo e, ao tocar, os seus tópicos para falar e a sua nota antiga daquele item. São 33 temas (antes, 164 slides). O modo solo (o joguinho) continua igual, por etapas.
+
+- [ ] **Aprovar os títulos dos 33 temas** (rascunhos meus, em `src/content/overview/roteiro.ts`): O começo · O mundo se afasta · A promessa · O povo no Egito e a libertação · Deus no meio do povo · Quarenta anos no deserto · A terra prometida · Dos juízes ao primeiro rei · O reino de Davi · Salomão e o templo · O reino dividido · Israel, no norte · Os profetas avisam · A Assíria e os reis de Judá · Os últimos avisos · Jerusalém cai · Deus continua falando no exílio · Deus levanta Ciro · A volta para casa · A casa de Deus primeiro · O fim do Antigo Testamento · Entre os Testamentos · A plenitude dos tempos · O Reino chegou · A cruz e a ressurreição · A ascensão · A Igreja nasce · O evangelho se espalha · Até os gentios · Paulo · Até o fim · O Apocalipse · O fim do Novo Testamento.
+- [ ] **Conferir os 18 grandes marcos** (★, ponto grande na linha e mais tempo de fala): Criação, Queda, Dilúvio, Torre de Babel, Aliança Abraâmica, Êxodo do Egito, A Aliança do Sinai, Conquista de Canaã, Reinado de Saul, Reinado de Davi, Reinado de Salomão, Construção do Templo, Divisão do Reino, Queda de Jerusalém (586 a.C.), Primeiro Retorno, Nascimento de Jesus, Morte e Ressurreição de Jesus, Dia de Pentecostes. Tire ou acrescente o que quiser.
+- [ ] **Escrever as perguntas ao público** (você escreve; uma por tema, onde quiser): no painel, no quadro “Pergunta ao público” do panorama. Fica salva na nuvem e só vai ao telão quando você tocar em “Mostrar pergunta”; some sozinha quando você avança. Cada uma soma uns 30 s; a Área de preparação mostra o total.
+- [ ] **Ensaiar com o novo fluxo:** a Próxima mostra a imagem do tópico; no tópico com jogo (🎮), a Próxima seguinte começa o jogo, e a outra segue. Para não jogar, “Pular o jogo”. Na Etapa 1 e na cruz, primeiro a imagem, depois o jogo. O contador do painel agora diz “Tema 4 de 33 · tópico 3 de 4”, e a barra de tempo é a da semana.
+- [ ] **Tempo:** cerca de 40 min sem os jogos (tópico comum 5 s, marco 15 s, ênfase forte 40 s, curta 20 s) e cerca de 43 com os 10 jogos; cada pergunta soma uns 30 s. A semana 1 é a mais longa (uns 7 min, com 7 jogos).
+- [ ] **O C&N** fica agora no fim de cada semana da escola (antes, o da semana 1 vinha logo depois da Queda, e os das semanas 3 e 4 vinham juntos).
+- [x] **O que já está no app continua:** o PRD só no selo (no painel, oculto até “Mostrar”), as ênfases (Aprofundar mostra os passos no telão), os pontos ∞ e 0 e a cruz, o versículo para memorizar e as suas notas.
 
 ## Rodada 6: “Como vai ser o meu futuro?” (3/12/2026)
 
 Entrou no app: 20 ênfases para jovens nos slides da história, a linha do tempo em destaque (vazia no começo, a do trecho no C&N de cada semana e a linha inteira até “Hoje · 2026” no fim), o fechamento (Ap 22:20, 1Jo 2:16–17, Ef 1:10 e 2:10), os jogos como parada de uns 20 s e os pontos ∞ e 0 da Etapa 1. Os slides de revelação pessoal saíram: a revelação pessoal fica junto do C&N, no fim de cada semana (25 s). Os pontos contam a história: ∞ na Criação, 0 no fruto com a meta impossível de 1.000.000 pontos (a lei) e, na cruz, quem toca recupera tudo. O roteiro fica em cerca de **41 min** sem jogos ao vivo e **44 min** com os 10 jogos (folga pequena).
 
-- [ ] **Atributo de C&N de cada semana (11):** você identifica o caráter e/ou a natureza de Deus de cada trecho e me diz; entra em `cn` no espaço `sN-carater-natureza`. Até lá, o selo aparece apagado e o painel avisa. A semana 10 já tem (7/12/2026); faltam as outras 10.
+- [ ] **Atributo de C&N de cada semana (11):** você identifica o caráter e/ou a natureza de Deus de cada trecho e me diz; entra em `cn` no espaço `sN-carater-natureza`. Até lá, o selo aparece apagado e o painel avisa. A semana 10 já tem (7/12/2026); faltam as outras 10, que **você vai preenchendo** no lápis do slide de C&N (7/12/2026).
 - [ ] **Revisar os rascunhos da Rodada 6** na Área de preparação (cada cena mostra o texto, a referência e a fonte): os passos das 20 ênfases, os 3 momentos novos de Jesus, as 3 frases da linha final e os 3 slides do fechamento. As citações do fechamento foram conferidas na NAA.
 - [ ] **Etiqueta do tema:** confirmar “Como vai ser o meu futuro?” e dizer se ela entra também na sua abertura.
 - [x] **Revelação pessoal:** fica junto do C&N de cada semana (3/12/2026).
@@ -53,6 +67,11 @@ Entrou no app: 20 ênfases para jovens nos slides da história, a linha do tempo
 - [ ] **Controle no celular** (3/12/2026; corrigido em 4/12/2026): no painel, o botão “Controle no celular” mostra um QR. O seu celular vira um passador de slides com o mesmo painel (Voltar e Próxima grandes no rodapé), sem som; a música continua no computador. O QR vale por 10 minutos e dá ao celular o acesso de apresentador daquela sala (antes, o celular caía em “Sem permissão de apresentador”). Depois de entrar, o celular fica ligado durante o dia. Só funciona em sala **ao vivo** (na demonstração, só em abas do mesmo navegador). Teste antes do ensaio. No celular, o tempo (total, limite e cena) fica preso no topo quando você rola. Logo abaixo de Voltar e Próxima ficam o telão de agora e o próximo slide, bem pequenos; o botão do olho esconde e mostra (7/12/2026). No celular, a barra da etapa também fica presa no topo, junto do tempo.
 - [x] **Painel à mão** (3/12/2026): embaixo da prévia ficam os ícones de acesso rápido (Aprofundar, Tópicos, Aprofundar mais e a sua nota, só quando a cena tem) e o próximo slide, sem cobrir a prévia.
 - [x] **Simeão no templo** (5/12/2026; no ar em 7/12/2026): slide novo logo depois do Nascimento de Jesus e antes de Jesus aos 12 anos (Lc 2:25–32). No telão: “Simeão toma o menino Jesus nos braços e louva a Deus: os meus olhos já viram a tua salvação.” No Aprofundar: o Espírito Santo tinha revelado que ele veria o Cristo (Lc 2:25–26); “luz para revelação aos gentios” (Lc 2:32); e a frase da aula da semana 8 (“não viu a obra completa, mas ver Jesus já bastou”). A imagem própria (Simeão com o menino, Maria e José atrás) chegou e está no slide desde 7/12/2026. Junto, a abertura da Etapa 1 trocou para “Deus cria todas as coisas e coloca a humanidade no jardim. Mas o que acontece ali que leva Deus a fazer aliança?”.
+- [ ] **Jogos de 7/12, à noite** (ver no ensaio, com o seu celular):
+  - **Jericó:** ao tocar “Tocar as trombetas e gritar”, o celular de quem tocou toca o som da trombeta de chifre de carneiro, o grito do povo e as muralhas caindo (Js 6:20), mesmo com a trilha desligada. Com todo mundo jogando, a sala inteira faz o barulho. Peça para o público aumentar o volume. O som é sintetizado (`scripts/som-jerico.mjs`), sem gravação de terceiros. A cidade caída fica 2,4 s na tela antes da pontuação.
+  - **Elias:** o fogo cai do céu numa coluna, clareia a tela, acende o altar, lambe a água da valeta e consome as pedras (1Rs 18:38); a pontuação só aparece depois de uns 3,6 s. Tocar na lenha e no novilho agora coloca no altar (antes, contava como peça fora do lugar), e o “Como jogar” mostra o toque.
+  - **Placar de todos os jogos:** mais transparente, para ver o desfecho do jogo por trás.
+  - **Nínive:** era para tocar. O “Como jogar” agora mostra o dedinho tocando em cada lugar e Jonas andando até lá, com “toque em cada lugar”. A instrução virou “Toque em cada lugar da cidade para Jonas anunciar a mensagem”, e o próximo lugar pulsa durante o jogo.
 - [ ] **Barra da etapa** (7/12/2026): embaixo do cronômetro, a etapa em que você está (por exemplo “Etapa 16 · Paulo 3/10”), uma barra com um pedaço para cada cena, do tamanho do tempo dela, e quanto ainda resta na etapa pela estimativa (“restam 2:13”; passou do tempo, fica vermelho com “além”). Ver no ensaio.
 - [ ] **Imagens de 7/12** (58 instaladas, com créditos): Etapas 10 a 17, os jogos de Nínive e do coração, o dedinho do “Como jogar” e os três momentos de Jesus. Ficaram de fora: 3 arquivos repetidos e 5 versões alternativas (um segundo Isaías, um primeiro Josias, um primeiro Ezequiel, uma primeira Pérsia e outra Reconstrução do Templo). O que falta gerar ou refazer está na seção “Imagens”, abaixo, e na página “Imagens para gerar” (filtro “Faltam”).
 - [x] **Semana 10 · Paulo** (no ar em 7/12/2026, do seu resumo e da sua linha do tempo de 6/12): a linha do tempo tem os mesmos itens e datas da escola. Cada slide da Etapa 16 ganhou a frase do ponto alto do seu resumo: a abertura (o perseguidor que se torna defensor fervoroso), a 2ª viagem (Ásia Menor e Grécia, igrejas, judeus e gentios), Timóteo (“um jovem chamado Timóteo”), a 3ª viagem (os escritos: graça mediante a fé, Rm 1:16 e 1Co 12:12–13), a prisão em Roma (as Epístolas da Prisão) e o martírio (“a tradição afirma…”). O templo de Ártemis não está no resumo e usa o relato de At 19, com a fonte. O PRD é a sua explicação de Rm 5:10; o versículo e a pista 10 passaram para depois de Éfeso, antes da prisão em Roma, porque Romanos foi escrita na 3ª viagem (Rm 15:23–25), como no seu resumo. O contexto (Task 4) foi para o “Aprofundar mais” e o jogo; a referência de Marcos foi corrigida de “1TM 4.11” para **2Tm 4:11**. A parte pessoal do seu documento não vai para a tela.
@@ -64,15 +83,18 @@ Entrou no app: 20 ênfases para jovens nos slides da história, a linha do tempo
 
 - [ ] **Introdução** (3 pontos): precisa mencionar a finalidade de mostrar o PRD. Espaço `abertura` em `src/content/reflections/index.ts`; as notas faladas vão em `src/content/private/reflections.ts`.
 - [ ] **Conclusão** (2 pontos): espaço `conclusao`.
-- [ ] **Caráter e Natureza de Deus**, semanas 1 a 7 (10 pontos, ao longo da apresentação): espaços `s1-carater-natureza` a `s7-carater-natureza`. Rodada 6: o atributo é o que você identificar no trecho e me disser (não precisa ser o da Task 3). Para consulta, o que está na sua Task 3:
+- [ ] **Caráter e Natureza de Deus**, semanas 1 a 9 e 11 (10 pontos, ao longo da apresentação): você vai preenchendo no lápis do slide de C&N de cada semana (7/12/2026). O atributo é o que você identificar no trecho (não precisa ser o da Task 3). Para consulta, o que está na sua Task 3:
   - Semana 1: Criativo; Dá vida (Gn 2:7)
   - Semana 2: Sério (Lv 10:3); Santo (Lv 19:2)
   - Semana 3: Fiel mesmo quando não somos (Jz 2:1–2); Inclui na sua herança todo o que nele crê (Js 2:9–14)
   - Semana 4: Generoso para com um coração servo (1Rs 3:12–14); Zeloso para com seu nome
   - Semana 5: Compassivo (Jn 4:11); Soberano (Jn 2:10)
   - Semana 6: Justo (Sf 3:5); Eterno (Dn 4:34)
+  - Semana 7: Gracioso; Criador, Arquiteto do mundo (Ml 3:17)
+  - Semana 8: Generoso; Poder sobre a criação (Mt 6:30)
+  - Semanas 9 e 11: não há Task 3 na pasta.
   - Já estão na tela, como selo, os que você citou na sua fala: santo (Queda), bom e amoroso (dilúvio), protetor e zeloso (José), cuidador da promessa (sarça) e a bondade nas vestes de pele.
-- [ ] **Revelação pessoal**, semanas 1 a 7: espaços `s1-revelacao-pessoal` a `s7-revelacao-pessoal`.
+- [ ] **Revelação pessoal**, semanas 1 a 11: escreva o que vai dizer em “Minhas notas” do slide de C&N de cada semana (é ali que ela entra desde a Rodada 6).
 - [ ] **Os “slides vazios” 84–87 do briefing** são estes espaços (C&N e revelação pessoal das semanas 3 e 4), que aparecem juntos no fim da Etapa 8. Sem o seu texto, mostram só a imagem (pausa para você falar). Nada foi inventado.
 - [ ] **Onde ter o selo de Caráter de Deus:** você disse que vai indicar os slides. Quando disser, eu ponho o selo (o mesmo das suas falas). O Manual pede “alguma revelação pessoal” e a transformação que você viveu.
 - [ ] **PRD da semana 6:** o resumo da semana 6 não tem o parágrafo “PRD -” (as outras semanas têm). Sem ele, a pista 6 abre só com o versículo (Ez 36:26). Os trechos sobre a nova aliança (Jr 31:31–33) e o coração novo (Ez 36:26) parecem ser o seu PRD; se for isso, escreva o parágrafo e eu coloco.
@@ -105,6 +127,7 @@ Como preencher os espaços: `docs/reflexoes.md`.
   - **Morte de João:** ainda não chegou a do **apóstolo** João, idoso, por volta de 100 d.C. (a primeira mostrava João Batista). Por enquanto o slide fica sem imagem. A imagem do banquete pode ir para o slide de Herodes Antipas, se você quiser.
   - **Jesus** (opcional): a nova, “Jesus Sob a Luz Dourada do Entardecer”, ainda mostra o rosto inteiro iluminado. A página pede Jesus de costas ou com o rosto em sombra, como na Ressurreição nova. Não instalei; continua a anterior.
   - **Ministério de Jesus** (opcional): não chegou a versão com o rosto em sombra; continua a anterior.
+- [ ] **19 imagens da linha do tempo** (7/12/2026, à noite; já estão na página “Imagens para gerar”, com o prompt): os pontos que apareciam na linha do tempo só com um ícone, porque entram junto num slide e não têm slide próprio. São eles: Sacrifício de Isaque, Levítico, Débora, Os reis e a aliança (coroa), Profetas lembram a aliança, Oseias, Jonas, Joel, Miqueias, Naum, Sofonias, Habacuque, Lamentações, Obadias, Crônicas, Ageu, Zacarias, Malaquias e Antíoco IV. Quadradas (1:1), fundo transparente, com o nome de arquivo indicado em cada uma (`public/art/items/…`). Até chegarem, a linha continua com o ícone.
 - [ ] **Opcional:** gerar de novo “sol, lua e estrelas” **em pé** (9:16). A que veio tem faixas borradas em cima e embaixo; por enquanto o celular mostra a versão deitada inteira.
 
 ## Para conferir
