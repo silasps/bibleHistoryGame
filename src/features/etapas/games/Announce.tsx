@@ -134,6 +134,15 @@ export function Announce({ game, onProgress, stopped }: { game: AnnounceGame; on
               style={{ left: `${p.x}%`, top: `${p.y}%` }}
               aria-label={`${p.label}${done ? " (mensagem entregue)" : ""}`}
             >
+              {/* O próximo lugar pulsa: é nele que se toca. */}
+              {nextFree?.id === p.id && phase === "cidade" && !walking && (
+                <motion.span
+                  className="pointer-events-none absolute left-1/2 top-5 size-12 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-gold-bright"
+                  animate={fx.motion ? { scale: [0.8, 1.5], opacity: [0.9, 0] } : { opacity: 0.8 }}
+                  transition={fx.motion ? { duration: 1.1, repeat: Infinity } : undefined}
+                  aria-hidden
+                />
+              )}
               <svg viewBox="-9 -10 18 16" className="h-10 w-12" aria-hidden>
                 {p.id === palace.id ? <path d="M -8 5 L -8 -3 L 0 -9 L 8 -3 L 8 5 Z" fill={done ? "#6a5a44" : "#c9a06a"} stroke="#4a3018" strokeWidth="0.8" /> : <People sackcloth={done} />}
               </svg>

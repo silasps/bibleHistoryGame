@@ -10,12 +10,16 @@ import { addAngle, LAP_START, liftFinger, type LapState } from "@/domain/laps"
 import { lapsConta, lapsScore } from "@/domain/score"
 import { HAPTIC, vibrate } from "@/fx/haptics"
 import { useFx } from "@/fx/useFx"
-import { useStinger } from "@/fx/useSound"
+import { useActionSound, useStinger } from "@/fx/useSound"
 import { Backdrop } from "../etapa-1/art"
 import { Finale } from "./Finale"
 import { GAME_MS, GameHud, StepHint, objectFile, useCountdown } from "./kit"
 
 type Phase = "dias" | "setimo" | "gritar" | "caindo" | "fim"
+/** As trombetas, o grito do povo e as muralhas caindo (Js 6:20); gerado por `scripts/som-jerico.mjs`. */
+const SOM_DO_GRITO = "/media/jerico-grito.m4a"
+/** Tempo para ver as muralhas caírem (e ouvir o grito) antes da pontuação. */
+const CAINDO_MS = 2400
 
 /** A cidade murada, vista de cima. */
 function City({ falling }: { falling: boolean }) {
@@ -56,6 +60,7 @@ function City({ falling }: { falling: boolean }) {
 export function Circle({ game, onProgress, stopped }: { game: CircleGame; onProgress: (value: number, done: boolean) => void; stopped: boolean }) {
   const fx = useFx()
   const stinger = useStinger()
+  const grito = useActionSound(SOM_DO_GRITO)
   const report = useRef(onProgress)
   useEffect(() => {
     report.current = onProgress
@@ -78,7 +83,8 @@ export function Circle({ game, onProgress, stopped }: { game: CircleGame; onProg
     })
     setPhase("fim")
   }, [])
-  const running = phase !== "dias" && final === null && !stopped
+  // Enquanto as muralhas caem, o tempo para (a pontuação já foi decidida no grito).
+  const running = phase !== "dias" && phase !== "caindo" && final === null && !stopped
   const { left, leftRef } = useCountdown(GAME_MS, running, () => finish(lapsScore(track.current.laps, goal, 0, GAME_MS)))
   useEffect(() => {
     if (stopped && final === null) finish(lapsScore(track.current.laps, goal, 0, GAME_MS))
@@ -128,11 +134,13 @@ export function Circle({ game, onProgress, stopped }: { game: CircleGame; onProg
 
   const shout = () => {
     if (phase !== "gritar") return
+    grito()
     vibrate(HAPTIC.seal)
-    stinger("reveal")
     setPhase("caindo")
     const score = lapsScore(goal, goal, leftRef.current, GAME_MS)
-    setTimeout(() => finish(score), fx.motion ? 1600 : 100)
+    report.current(score, false)
+    // Mesmo com movimento reduzido, a cidade caída fica um tempo na tela antes da pontuação.
+    setTimeout(() => finish(score), fx.motion ? CAINDO_MS : 1500)
   }
 
   return (

@@ -45,12 +45,12 @@ export function Finale({
       initial={fx.motion ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.8 }}
-      className="absolute inset-0 z-30 grid place-items-center bg-black/65 p-6 text-center"
+      className="absolute inset-0 z-30 grid place-items-center bg-black/35 p-6 text-center"
       role="status"
     >
       <div className="space-y-4">
         <p className="font-display text-3xl leading-tight text-parchment [text-shadow:0_2px_14px_rgba(0,0,0,0.9)]">{label}</p>
-        <p className="text-sm text-sand">{formatRef(refs, "long")}</p>
+        <p className="text-sm text-sand [text-shadow:0_1px_8px_rgba(0,0,0,0.95)]">{formatRef(refs, "long")}</p>
         {note && (
           <p className="font-display text-xl text-gold-bright [text-shadow:0_2px_14px_rgba(0,0,0,0.9)]">
             {note.label} <span className="text-xs text-sand">· {formatRef(note.ref, "long")}</span>
@@ -62,7 +62,7 @@ export function Finale({
           initial={fx.motion ? { opacity: 0, scale: 0.85 } : false}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.8 }}
-          className="mx-auto inline-flex items-center gap-2 rounded-full border border-gold/60 bg-night/85 px-4 py-2 text-sm font-semibold text-gold-bright"
+          className="mx-auto inline-flex items-center gap-2 rounded-full border border-gold/60 bg-night/70 px-4 py-2 text-sm font-semibold text-gold-bright backdrop-blur-[3px]"
         >
           <RelicIcon id={relic.art} fallback="✦" className="size-7" /> Relíquia: {relic.label}
         </motion.p>
@@ -76,7 +76,7 @@ const pts = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toL
 /** A conta: cada quantidade com os seus pontos e o total. */
 function Conta({ lines, total }: { lines: ScoreLine[]; total: number }) {
   return (
-    <dl className="mx-auto w-full max-w-xs space-y-1 rounded-2xl border border-gold/40 bg-night/85 px-4 py-3 text-sm tabular-nums">
+    <dl className="mx-auto w-full max-w-xs space-y-1 rounded-2xl border border-gold/40 bg-night/60 px-4 py-3 text-sm tabular-nums backdrop-blur-[3px]">
       {lines.map((l) => (
         <div key={l.label} className="flex items-baseline justify-between gap-3">
           <dt className="min-w-0 truncate text-left text-sand">{l.label}</dt>

@@ -246,7 +246,7 @@ export const ROOM_GAMES: EtapaRoomGame[] = [
     relic: relic("funda", "A funda e a pedra", ref("1Sam", 17, 40)),
   },
   {
-    id: "altar", kind: "altar", etapa: 9, itemId: "elias", mechanic: "altar", gesture: "arrastar",
+    id: "altar", kind: "altar", etapa: 9, itemId: "elias", mechanic: "altar", gesture: "tocar",
     title: "O altar no Carmelo",
     instruction: "Reconstrua o altar, prepare a oferta e derrame a água",
     scoring: "Cada parte vale pontos · peça fora do lugar perde pontos · bônus pelo tempo",
@@ -266,7 +266,7 @@ export const ROOM_GAMES: EtapaRoomGame[] = [
   {
     id: "ninive", kind: "ninive", etapa: 10, itemId: "jonas", mechanic: "anunciar", gesture: "percorrer",
     title: "A mensagem chega a Nínive",
-    instruction: "Leve Jonas a cada canto da cidade para anunciar a mensagem",
+    instruction: "Toque em cada lugar da cidade para Jonas anunciar a mensagem",
     scoring: "+80 por lugar alcançado · bônus pelo tempo que sobrar",
     message: { label: "Daqui a quarenta dias, Nínive será destruída", ref: ref("Jonah", 3, 4) },
     places: [

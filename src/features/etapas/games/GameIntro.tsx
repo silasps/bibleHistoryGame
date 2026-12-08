@@ -83,19 +83,70 @@ function GestureDemo({ gesture }: { gesture: Gesture }) {
       </>
     )
   } else {
-    // percorrer: o dedo vai de ponto em ponto.
+    // percorrer (Nínive): o dedo TOCA em cada lugar, e o personagem anda até lá sozinho.
+    // Jonas começa no primeiro ponto; o dedo toca o segundo, ele anda; toca o terceiro, ele anda.
+    const pts = [
+      [20, 72],
+      [50, 34],
+      [80, 64],
+    ] as const
+    const P = 3.6
+    const pct = (v: number) => `${v}%`
     finger = (
       <>
-        {[
-          [22, 70],
-          [50, 40],
-          [78, 62],
-        ].map(([x, y], i) => (
-          <span key={i} className="absolute size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-gold-bright/80 bg-gold/20" style={{ left: `${x}%`, top: `${y}%` }} />
+        {pts.slice(0, -1).map(([x, y], i) => (
+          <svg key={i} className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+            <line x1={x} y1={y} x2={pts[i + 1][0]} y2={pts[i + 1][1]} stroke="#e9dcc0" strokeOpacity="0.35" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+          </svg>
         ))}
-        <motion.div className="absolute" animate={still ? undefined : { left: ["18%", "46%", "74%"], top: ["70%", "40%", "62%"] }} transition={{ duration: 2.4, ...LOOP }}>
+        {pts.map(([x, y], i) => (
+          <span key={i} className="absolute size-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-gold-bright/80 bg-gold/20" style={{ left: pct(x), top: pct(y) }}>
+            {/* O lugar fica dourado quando a mensagem chega. */}
+            <motion.span
+              className="absolute inset-0 rounded-full bg-gold-bright"
+              initial={false}
+              animate={still ? { opacity: i < 2 ? 1 : 0 } : { opacity: i === 0 ? 1 : [0, 0, 1, 1, 0] }}
+              transition={i === 0 || still ? undefined : { duration: P, times: [0, i === 1 ? 0.45 : 0.8, i === 1 ? 0.47 : 0.82, 0.94, 1], repeat: Infinity }}
+            />
+          </span>
+        ))}
+        {/* O toque: um anel que se abre no lugar tocado. */}
+        {pts.slice(1).map(([x, y], i) => (
+          <motion.span
+            key={i}
+            className="absolute size-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-gold-bright"
+            style={{ left: pct(x), top: pct(y) }}
+            initial={{ scale: 1, opacity: 0 }}
+            animate={still ? { opacity: i === 0 ? 0.9 : 0, scale: 1.6 } : { scale: [1, 2.2], opacity: [0.95, 0] }}
+            transition={still ? undefined : { duration: 0.55, delay: P * (i === 0 ? 0.22 : 0.57), repeat: Infinity, repeatDelay: P - 0.55 }}
+          />
+        ))}
+        {/* Jonas anda até o lugar tocado. */}
+        <motion.span
+          className="absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-night bg-parchment shadow-[0_0_8px_rgba(0,0,0,0.6)]"
+          initial={false}
+          animate={still ? { left: pct(pts[1][0]), top: pct(pts[1][1]) } : { left: pts.flatMap(([x]) => [pct(x), pct(x)]), top: pts.flatMap(([, y]) => [pct(y), pct(y)]) }}
+          transition={still ? undefined : { duration: P, times: [0, 0.27, 0.45, 0.62, 0.8, 1], repeat: Infinity, ease: "easeInOut" }}
+        />
+        {/* O dedo: vai até o lugar e toca (afunda e volta). */}
+        <motion.div
+          className="absolute -translate-x-[38%]"
+          initial={false}
+          animate={
+            still
+              ? { left: pct(pts[1][0]), top: pct(pts[1][1] + 2) }
+              : {
+                  left: [pct(90), pct(pts[1][0]), pct(pts[1][0]), pct(pts[1][0]), pct(pts[2][0]), pct(pts[2][0]), pct(pts[2][0]), pct(pts[2][0])],
+                  top: [pct(96), pct(pts[1][1] + 6), pct(pts[1][1] + 1), pct(pts[1][1] + 6), pct(pts[2][1] + 6), pct(pts[2][1] + 1), pct(pts[2][1] + 6), pct(pts[2][1] + 6)],
+                  scale: [1, 1, 0.85, 1, 1, 0.85, 1, 1],
+                  opacity: [0, 1, 1, 1, 1, 1, 1, 0],
+                }
+          }
+          transition={still ? undefined : { duration: P, times: [0, 0.16, 0.22, 0.28, 0.5, 0.57, 0.63, 1], repeat: Infinity, ease: "easeInOut" }}
+        >
           <Finger />
         </motion.div>
+        <span className="absolute left-[5%] top-[5%] text-xs text-sand">toque em cada lugar</span>
       </>
     )
   }

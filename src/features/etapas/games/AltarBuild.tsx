@@ -1,6 +1,6 @@
 "use client"
 
-import { AnimatePresence, motion } from "motion/react"
+import { motion } from "motion/react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { AltarGame } from "@/content/etapas/jogos"
 import { formatRef } from "@/content/refs"
@@ -23,6 +23,97 @@ const SNAP = 8
 const HOLD_MS = 1200
 /** Movimento menor que isto (no viewBox) conta como toque, não como arrasto. */
 const TAP = 3
+/** Tempo para ver o fogo cair e consumir tudo (1Rs 18:38) antes da pontuação. */
+const FOGO_MS = 3600
+/** Com movimento reduzido, o fogo aparece parado, mas também fica um tempo na tela. */
+const FOGO_PARADO_MS = 2200
+// As chamas sobre o altar: deslocamento, altura e largura (viewBox 100×150; a base fica no pé das pedras).
+const FLAMES = [
+  [-17, 20, 4],
+  [-11, 30, 5],
+  [-5, 40, 6],
+  [0, 46, 6.5],
+  [5, 40, 6],
+  [11, 30, 5],
+  [17, 20, 4],
+] as const
+const FLAME_BASE = 101
+const flamePath = (dx: number, h: number, w: number) => {
+  const x = 50 + dx
+  return `M ${x - w} ${FLAME_BASE} Q ${x - w * 1.1} ${FLAME_BASE - h * 0.45} ${x} ${FLAME_BASE - h} Q ${x + w * 1.1} ${FLAME_BASE - h * 0.45} ${x + w} ${FLAME_BASE} Z`
+}
+
+/**
+ * O fogo do Senhor (1Rs 18:38): cai do céu numa coluna, clareia tudo, acende o
+ * altar e lambe a água da valeta. Fica aceso por baixo da pontuação.
+ */
+function FireFromHeaven({ motionOn }: { motionOn: boolean }) {
+  const m = motionOn
+  return (
+    <g aria-hidden>
+      <defs>
+        <linearGradient id="fogo-coluna" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff6d6" stopOpacity="0" />
+          <stop offset="0.3" stopColor="#fff2b8" />
+          <stop offset="0.8" stopColor="#ffc04a" />
+          <stop offset="1" stopColor="#ff7a1a" />
+        </linearGradient>
+        <radialGradient id="fogo-brilho">
+          <stop offset="0" stopColor="#fff2b8" stopOpacity="0.9" />
+          <stop offset="0.45" stopColor="#ffb040" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#ff6a10" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {/* O brilho em volta do altar. */}
+      <motion.ellipse cx="50" cy="84" rx="40" ry="34" fill="url(#fogo-brilho)" initial={m ? { opacity: 0 } : false} animate={{ opacity: m ? [0, 0, 1, 0.75, 1] : 1 }} transition={{ duration: 1.8, times: [0, 0.3, 0.45, 0.75, 1] }} />
+      {/* A coluna de fogo que desce do céu. */}
+      {m && (
+        <motion.g initial={{ opacity: 1 }} animate={{ opacity: [1, 1, 0] }} transition={{ duration: 2.4, times: [0, 0.55, 1] }}>
+          <motion.path d="M 36 -12 L 64 -12 L 58 76 L 42 76 Z" fill="#ffd27a" opacity="0.35" initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 0.55, ease: "easeIn" }} style={{ transformOrigin: "50px -12px" }} />
+          <motion.path d="M 42 -12 L 58 -12 L 54 76 L 46 76 Z" fill="url(#fogo-coluna)" initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 0.55, ease: "easeIn" }} style={{ transformOrigin: "50px -12px" }} />
+        </motion.g>
+      )}
+      {/* O clarão quando o fogo toca o altar. */}
+      {m && <motion.rect x="-60" y="-60" width="220" height="270" fill="#fff2c0" initial={{ opacity: 0 }} animate={{ opacity: [0, 0, 0.75, 0] }} transition={{ duration: 1.5, times: [0, 0.34, 0.4, 0.8] }} />}
+      {m && <motion.circle cx="50" cy="76" fill="none" stroke="#fff2b8" strokeWidth="1.6" initial={{ r: 0, opacity: 0 }} animate={{ r: [0, 0, 40], opacity: [0, 0.9, 0] }} transition={{ duration: 1.3, times: [0, 0.42, 1] }} />}
+      {/* As chamas sobre o altar. */}
+      {FLAMES.map(([dx, h, w], i) => (
+        <motion.g key={dx} initial={m ? { scale: 0 } : false} animate={{ scale: 1 }} transition={{ delay: m ? 0.55 + i * 0.04 : 0, duration: 0.45, ease: "easeOut" }} style={{ transformOrigin: `${50 + dx}px ${FLAME_BASE}px` }}>
+          <motion.g
+            animate={m ? { scaleY: [1, 1.14, 0.9, 1.08, 1], scaleX: [1, 0.92, 1.05, 0.95, 1] } : undefined}
+            transition={{ duration: 0.55 + (i % 3) * 0.12, repeat: Infinity, ease: "easeInOut" }}
+            style={{ transformOrigin: `${50 + dx}px ${FLAME_BASE}px` }}
+          >
+            <path d={flamePath(dx, h, w)} fill={i % 2 ? "#ff7a2a" : "#ff9a3a"} opacity="0.92" />
+            <path d={flamePath(dx, h * 0.62, w * 0.55)} fill="#ffe27a" />
+          </motion.g>
+        </motion.g>
+      ))}
+      {/* O fogo lambe a água da valeta. */}
+      {[-30, -20, 20, 30].map((dx, i) => (
+        <motion.path
+          key={dx}
+          d={`M ${50 + dx - 2.4} 105 Q ${50 + dx - 2.6} 100 ${50 + dx} 95 Q ${50 + dx + 2.6} 100 ${50 + dx + 2.4} 105 Z`}
+          fill="#ffb040"
+          initial={m ? { opacity: 0, scaleY: 0 } : false}
+          animate={m ? { opacity: [0, 1, 1, 0.6], scaleY: [0, 1.2, 0.9, 1] } : { opacity: 0.8 }}
+          transition={{ delay: m ? 1 + i * 0.1 : 0, duration: 0.9 }}
+          style={{ transformOrigin: `${50 + dx}px 105px` }}
+        />
+      ))}
+      {/* O vapor da água que seca. */}
+      {m &&
+        [24, 38, 50, 62, 76].map((x, i) => (
+          <motion.circle key={x} cx={x} fill="#eef2f4" initial={{ cy: 104, r: 2, opacity: 0 }} animate={{ cy: [104, 78], r: [2, 7], opacity: [0, 0.55, 0] }} transition={{ delay: 1 + i * 0.12, duration: 1.4 }} />
+        ))}
+      {/* Fagulhas subindo. */}
+      {m &&
+        [38, 44, 49, 53, 58, 63].map((x, i) => (
+          <motion.circle key={x} cx={x} r="0.7" fill="#fff2b8" initial={{ cy: 80, opacity: 0 }} animate={{ cy: [80, 44], opacity: [0, 1, 0] }} transition={{ delay: 0.8 + i * 0.17, duration: 1.1, repeat: Infinity, repeatDelay: 0.3 }} />
+        ))}
+    </g>
+  )
+}
 
 function Stone({ placed }: { placed: boolean }) {
   return svgObject("pedra-altar", -5.6, -4, 11.2, 8) ?? <rect x="-5.6" y="-4" width="11.2" height="8" rx="1.6" fill={placed ? "#9a8a6a" : "#b0a080"} stroke="#4a3e2a" strokeWidth="0.7" />
@@ -100,8 +191,13 @@ export function AltarBuild({ game, onProgress, stopped }: { game: AltarGame; onP
         setDrag({ kind: "stone", i })
       }
     } else if (phase === "oferta") {
-      if (!woodOn && Math.hypot(wood.x - p.x, wood.y - p.y) < 10) setDrag({ kind: "wood" })
-      else if (woodOn && !bullOn && Math.hypot(bull.x - p.x, bull.y - p.y) < 10) setDrag({ kind: "bull" })
+      if (!woodOn && Math.hypot(wood.x - p.x, wood.y - p.y) < 10) {
+        dragFrom.current = { ...wood }
+        setDrag({ kind: "wood" })
+      } else if (woodOn && !bullOn && Math.hypot(bull.x - p.x, bull.y - p.y) < 10) {
+        dragFrom.current = { ...bull }
+        setDrag({ kind: "bull" })
+      }
     }
   }
   const move = (e: React.PointerEvent<SVGSVGElement>) => {
@@ -136,7 +232,10 @@ export function AltarBuild({ game, onProgress, stopped }: { game: AltarGame; onP
       }
     } else {
       const at = drag.kind === "wood" ? wood : bull
-      if (Math.hypot(at.x - TOP_OF_ALTAR.x, at.y - TOP_OF_ALTAR.y) < 12) {
+      // Toque (sem arrastar) também coloca, como nas pedras: não conta como erro.
+      const tapped = !!dragFrom.current && Math.hypot(dragFrom.current.x - at.x, dragFrom.current.y - at.y) < TAP
+      dragFrom.current = null
+      if (tapped || Math.hypot(at.x - TOP_OF_ALTAR.x, at.y - TOP_OF_ALTAR.y) < 12) {
         vibrate(HAPTIC.vote)
         stinger("tap", 0.6)
         if (drag.kind === "wood") {
@@ -185,7 +284,8 @@ export function AltarBuild({ game, onProgress, stopped }: { game: AltarGame; onP
         setPhase("fogo")
         vibrate(HAPTIC.seal)
         stinger("reveal")
-        setTimeout(() => finish(score), fx.motion ? 2400 : 150)
+        report.current(score, false)
+        setTimeout(() => finish(score), fx.motion ? FOGO_MS : FOGO_PARADO_MS)
         return
       }
       raf = requestAnimationFrame(tick)
@@ -208,11 +308,15 @@ export function AltarBuild({ game, onProgress, stopped }: { game: AltarGame; onP
       <svg ref={svg} viewBox="0 0 100 150" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 h-full w-full" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} role="img" aria-label={hint}>
         {/* A valeta em volta do altar (1Rs 18:32), que vai enchendo de água. */}
         <ellipse cx="50" cy="104" rx="34" ry="9" fill="#3a2a1a" stroke="#2a1d10" strokeWidth="0.8" />
-        <motion.ellipse cx="50" cy="104" rx="32" ry="7.5" fill="#3f8ac0" animate={{ opacity: burning ? 0 : water * 0.85 }} transition={{ duration: burning && fx.motion ? 1.6 : 0.3, delay: burning && fx.motion ? 0.9 : 0 }} />
+        <motion.ellipse cx="50" cy="104" rx="32" ry="7.5" fill="#3f8ac0" animate={{ opacity: burning ? 0 : water * 0.85 }} transition={{ duration: burning && fx.motion ? 1.4 : 0.3, delay: burning && fx.motion ? 1 : 0 }} />
         {/* Lugares das pedras. */}
         {phase === "pedras" && SLOTS.map((s, k) => !stones.some((x) => x.slot === k) && <rect key={k} x={s.x - 5.6} y={s.y - 4} width="11.2" height="8" rx="1.6" fill="none" stroke="#f4d27a" strokeOpacity="0.55" strokeDasharray="1.6 1.6" strokeWidth="0.5" />)}
         {stones.map((s, i) => (
-          <motion.g key={i} animate={{ x: s.at.x, y: s.at.y }} transition={drag?.kind === "stone" && drag.i === i ? { duration: 0 } : { type: "spring", stiffness: 200, damping: 20 }}>
+          <motion.g
+            key={i}
+            animate={{ x: s.at.x, y: s.at.y, opacity: burning ? 0.3 : 1 }}
+            transition={{ ...(drag?.kind === "stone" && drag.i === i ? { duration: 0 } : { type: "spring", stiffness: 200, damping: 20 }), opacity: { delay: fx.motion ? 1.1 : 0, duration: fx.motion ? 1.6 : 0 } }}
+          >
             <Stone placed={s.slot !== null} />
           </motion.g>
         ))}
@@ -220,11 +324,11 @@ export function AltarBuild({ game, onProgress, stopped }: { game: AltarGame; onP
         {phase !== "pedras" && (
           <>
             {woodOn ? null : <circle cx={TOP_OF_ALTAR.x} cy={TOP_OF_ALTAR.y} r="10" fill="none" stroke="#f4d27a" strokeOpacity="0.6" strokeDasharray="2 2" strokeWidth="0.6" />}
-            <motion.g animate={{ x: wood.x, y: wood.y }} transition={drag?.kind === "wood" ? { duration: 0 } : { type: "spring", stiffness: 180, damping: 18 }} opacity={burning ? 0.35 : 1}>
+            <motion.g animate={{ x: wood.x, y: wood.y, opacity: burning ? 0.2 : 1 }} transition={{ ...(drag?.kind === "wood" ? { duration: 0 } : { type: "spring", stiffness: 180, damping: 18 }), opacity: { delay: fx.motion ? 0.7 : 0, duration: fx.motion ? 1.2 : 0 } }}>
               {svgObject("lenha", -13, -6, 26, 12) ??
                 [-4, 0, 4].map((dy) => <rect key={dy} x="-13" y={dy - 1.4} width="26" height="2.8" rx="1.2" fill="#7a5530" stroke="#3a2414" strokeWidth="0.4" />)}
             </motion.g>
-            <motion.g animate={{ x: bull.x, y: bull.y }} transition={drag?.kind === "bull" ? { duration: 0 } : { type: "spring", stiffness: 180, damping: 18 }} opacity={burning ? 0.3 : 1}>
+            <motion.g animate={{ x: bull.x, y: bull.y, opacity: burning ? 0.15 : 1 }} transition={{ ...(drag?.kind === "bull" ? { duration: 0 } : { type: "spring", stiffness: 180, damping: 18 }), opacity: { delay: fx.motion ? 0.7 : 0, duration: fx.motion ? 1.2 : 0 } }}>
               {svgObject("novilho", -10, -6, 20, 12) ?? (
                 <>
                   <ellipse cx="0" cy="0" rx="9" ry="4.5" fill="#9a4a32" stroke="#4a1a0e" strokeWidth="0.6" />
@@ -235,23 +339,7 @@ export function AltarBuild({ game, onProgress, stopped }: { game: AltarGame; onP
           </>
         )}
         {/* O fogo do Senhor (1Rs 18:38). */}
-        <AnimatePresence>
-          {burning && (
-            <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <motion.rect x="46" y="-10" width="8" height="80" fill="#ffd27a" initial={{ scaleY: 0 }} animate={{ scaleY: fx.motion ? [0, 1, 1, 0] : 0 }} transition={{ duration: 1.2 }} style={{ transformOrigin: "50px -10px" }} />
-              {[-14, -6, 2, 10].map((dx, i) => (
-                <motion.path
-                  key={dx}
-                  d={`M ${50 + dx} 78 q 3 -10 0 -18 q 6 6 4 18 Z`}
-                  fill={i % 2 ? "#ff8a3a" : "#ffd27a"}
-                  animate={fx.motion ? { scaleY: [0.6, 1.2, 0.8, 1.1], opacity: [0.8, 1, 0.9, 1] } : undefined}
-                  transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.1 }}
-                  style={{ transformOrigin: `${50 + dx}px 78px` }}
-                />
-              ))}
-            </motion.g>
-          )}
-        </AnimatePresence>
+        {burning && <FireFromHeaven motionOn={fx.motion} />}
       </svg>
 
       <GameHud left={left} total={GAME_MS} score={final ?? scoreNow(0)} label={phase === "pedras" ? "1 · as pedras" : phase === "oferta" ? "2 · a oferta" : phase === "agua" ? "3 · a água" : "4 · a oração"} />

@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFx } from "@/fx/useFx";
 import { HAPTIC, vibrate } from "@/fx/haptics";
+import { ActionSound } from "@/fx/useSound";
 import { CRUZ, PONTOS_TEXTOS } from "@/content/etapas/pontos";
 import { formatRef } from "@/content/refs";
 import type { GameView } from "@/domain/projection";
@@ -89,15 +90,18 @@ export function PhoneGame({ game, line, scope, play }: Props) {
     return (
       <div className="relative min-h-[24rem] flex-1 overflow-hidden rounded-3xl border border-border">
         <div className="absolute inset-0">
-          <RoomGamePlay
-            key={room.id}
-            game={room}
-            stopped={podium}
-            onProgress={(value, done) => {
-              report(value, done);
-              if (done) dispatch({ type: "relic", id: room.relic.id });
-            }}
-          />
+          {/* O som da ação (ex.: as trombetas de Jericó) toca no celular de quem tocou. */}
+          <ActionSound.Provider value>
+            <RoomGamePlay
+              key={room.id}
+              game={room}
+              stopped={podium}
+              onProgress={(value, done) => {
+                report(value, done);
+                if (done) dispatch({ type: "relic", id: room.relic.id });
+              }}
+            />
+          </ActionSound.Provider>
         </div>
       </div>
     );

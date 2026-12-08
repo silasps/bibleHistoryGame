@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useCallback, useContext, useEffect, useSyncExternalStore } from "react"
+import { createContext, useCallback, useContext, useEffect, useRef, useSyncExternalStore } from "react"
 import { usePreferences } from "@/stores/preferences-store"
 import { soundEngine, type EngineState, type Mood, type Stinger } from "./sound"
 
@@ -21,6 +21,44 @@ export function useStinger() {
     },
     [sound, silent],
   )
+}
+
+/**
+ * No celular do público, o som de uma ação (ex.: as trombetas de Jericó) toca no
+ * aparelho de quem tocou, mesmo com a trilha desligada: o público nunca liga o som.
+ */
+export const ActionSound = createContext(false)
+
+/**
+ * Som gravado de uma ação do jogador, tocado pelo elemento de áudio do navegador
+ * (no iPhone, toca mesmo com a chave do silencioso). Fora do celular do público,
+ * segue a preferência de som.
+ */
+export function useActionSound(src: string) {
+  const sound = usePreferences((s) => s.sound)
+  const volume = usePreferences((s) => s.volume)
+  const silent = useContext(SilentSound)
+  const always = useContext(ActionSound)
+  const on = !silent && (sound || always)
+  const audio = useRef<HTMLAudioElement | null>(null)
+  useEffect(() => {
+    if (!on) return
+    const a = new Audio(src)
+    a.preload = "auto"
+    a.load()
+    audio.current = a
+    return () => {
+      a.pause()
+      audio.current = null
+    }
+  }, [src, on])
+  return useCallback(() => {
+    const a = audio.current
+    if (!on || !a) return
+    a.volume = always ? 1 : volume
+    a.currentTime = 0
+    void a.play().catch(() => {})
+  }, [on, always, volume])
 }
 
 /** Define o clima musical enquanto o componente estiver montado. */
