@@ -123,7 +123,7 @@ export function TemaPanorama({
         <p className="flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-gold">
           <LayoutList className="size-4" aria-hidden /> Tema · só você vê o panorama
         </p>
-        <p className="text-xs tabular-nums text-mist">{atual.n === 0 ? `${topicos.length} tópicos` : `tópico ${Math.min(atual.n, topicos.length)} de ${topicos.length}`}</p>
+        <p className="text-xs tabular-nums text-mist">{topicos.length === 0 ? "só o título" : atual.n === 0 ? `${topicos.length} tópicos` : `tópico ${Math.min(atual.n, topicos.length)} de ${topicos.length}`}</p>
       </div>
       <h2 className="font-display text-2xl leading-tight text-gold-bright">{tema.title}</h2>
       {next && <p className="rounded-lg border border-gold/30 bg-gold/5 px-3 py-1.5 text-sm text-sand">{next}</p>}

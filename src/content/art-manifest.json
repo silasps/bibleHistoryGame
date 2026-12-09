@@ -153,6 +153,7 @@
     "ninive-celular": "/art/cenas/ninive-celular.webp",
     "ninive": "/art/cenas/ninive.webp",
     "querubins": "/art/cenas/querubins.webp",
+    "separacao": "/art/cenas/separacao.webp",
     "vale-ela-celular": "/art/cenas/vale-ela-celular.webp",
     "vale-ela": "/art/cenas/vale-ela.webp",
     "vestes": "/art/cenas/vestes.webp"
@@ -200,8 +201,10 @@
     "golias-de-cima": "/art/objetos/golias-de-cima.webp",
     "jerico-caida": "/art/objetos/jerico-caida.webp",
     "jerico-muralhas": "/art/objetos/jerico-muralhas.webp",
+    "jonas": "/art/objetos/jonas.webp",
     "lenha": "/art/objetos/lenha.webp",
     "mana": "/art/objetos/mana.webp",
+    "moises-cajado": "/art/objetos/moises-cajado.webp",
     "novilho": "/art/objetos/novilho.webp",
     "pedra-altar": "/art/objetos/pedra-altar.webp",
     "povo-hebreus": "/art/objetos/povo-hebreus.webp",

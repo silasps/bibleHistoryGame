@@ -46,14 +46,14 @@ describe("etapas da história", () => {
     // Juízes: Gideão e Sansão, depois Rute (Débora entra no slide do período).
     expect(ids.indexOf("item-sansao")).toBeLessThan(ids.indexOf("item-rute-boaz"))
     expect(ids).not.toContain("item-debora")
-    // At 1:8 é dito antes da ascensão; a pista 9 e as pausas da semana 9 ficam depois de Pentecostes.
+    // At 1:8 é dito antes da ascensão, e o selo 9 vem logo depois dele (autor, 09/12/2026).
     // Autor (09/12/2026): depois da cruz, da ressurreição (Mt 28:5–6) e da pista 8, o coro "Eu vou vencer!".
     expect(ids.indexOf("destaque-vencer")).toBe(ids.indexOf("pista-08") + 1)
     expect(ids.indexOf("versiculo-09")).toBe(ids.indexOf("destaque-vencer") + 1)
     // Rodada 7: entre o versículo e a imagem da ascensão, o título do tema "A ascensão".
-    expect(ids.indexOf("tema-a-ascensao")).toBe(ids.indexOf("versiculo-09") + 1)
-    expect(ids.indexOf("item-ascensao")).toBe(ids.indexOf("versiculo-09") + 2)
-    expect(ids.indexOf("pista-09")).toBe(ids.indexOf("item-pentecostes") + 1)
+    expect(ids.indexOf("pista-09")).toBe(ids.indexOf("versiculo-09") + 1)
+    expect(ids.indexOf("tema-a-ascensao")).toBe(ids.indexOf("pista-09") + 1)
+    expect(ids.indexOf("item-ascensao")).toBe(ids.indexOf("pista-09") + 2)
     // Autor (09/12/2026): a semana 9 fecha na visão de Pedro; Roma queimada abre o martírio, depois do PRD 10.
     expect(ids.indexOf("pausa-s9-carater-natureza")).toBeGreaterThan(ids.indexOf("item-visao-pedro"))
     expect(ids.indexOf("item-roma-queimada")).toBeGreaterThan(ids.indexOf("pista-10"))
@@ -301,8 +301,9 @@ describe("Rodada 6: ênfases para jovens, linha em destaque e fechamento", () =>
     for (const s of cn) expect(s.overview?.pontos?.length, s.id).toBeGreaterThan(0)
     // Ester entra na linha da semana em que ela aparece.
     expect(shown).toContain("ester")
-    // Antes do fecho do AT (Gl 4:4), nenhum ponto da linha diz Jesus.
-    const fecho = ids.indexOf("item-herodes")
+    // Antes do fecho do AT (a plenitude dos tempos), nenhum ponto da linha diz Jesus.
+    const fecho = ids.indexOf("tema-a-plenitude-dos-tempos")
+    expect(fecho).toBeGreaterThan(0)
     for (const s of cn.filter((s) => ids.indexOf(s.id) < fecho)) {
       for (const id of s.overview!.pontos!) expect(id, s.id).not.toMatch(/jesus/)
     }
@@ -311,7 +312,7 @@ describe("Rodada 6: ênfases para jovens, linha em destaque e fechamento", () =>
   it("na Morte e Ressurreição de Jesus, o jogo da cruz restaura os pontos (sem pódio)", () => {
     const cruz = scenes.find((s) => s.id === "item-morte-ressurreicao")
     expect(cruz?.game).toMatchObject({ id: "cruz", kind: "cruz", startable: false, pontos: "restaura" })
-    expect(ids.indexOf("item-morte-ressurreicao")).toBeGreaterThan(ids.indexOf("item-herodes"))
+    expect(ids.indexOf("item-morte-ressurreicao")).toBeGreaterThan(ids.indexOf("tema-a-plenitude-dos-tempos"))
   })
 
   it("a linha final tem todos os pontos da apresentação", () => {

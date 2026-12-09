@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { artFile } from "@/components/art/art-files"
 import { ITEM_COLORS, ItemArt } from "@/components/art/ItemArt"
 import { getEnfase, TEMA_ENFASE, type Enfase } from "@/content/etapas/enfases"
-import { DESTAQUES, EU_SOU, JOAO_ESCREVE, MAPA_PROFETAS, MARTIRIO, PERDER, PROFETAS_DA_VINDA, QUEM_E_JESUS, REVELACAO, VENCER, type DestaqueId } from "@/content/overview/destaques"
+import { DESTAQUES, EU_SOU, JOAO_ESCREVE, OBRAS, MAPA_PROFETAS, MARTIRIO, PERDER, PROFETAS_DA_VINDA, QUEM_E_JESUS, REVELACAO, VENCER, type DestaqueId } from "@/content/overview/destaques"
 import { formatRefs } from "@/content/refs"
 import { getTema } from "@/content/overview/roteiro"
 import { topicosDoTema, type TemaCard, type TemaTopico } from "@/content/overview/sequence"
@@ -246,6 +246,8 @@ function DestaqueTela({ id, card, depth }: { id: DestaqueId; card?: TemaCard; de
       )}
       {id === "eu-sou" ? (
         <EuSou file={file} card={card} depth={depth} />
+      ) : id === "obras" ? (
+        <EuSou file={file} card={card} depth={depth} id="obras" />
       ) : id === "quem-e-jesus" ? (
         <QuemEJesus file={file} card={card} depth={depth} />
       ) : id === "vencer" ? (
@@ -266,9 +268,11 @@ function DestaqueTela({ id, card, depth }: { id: DestaqueId; card?: TemaCard; de
   )
 }
 
-function EuSou({ file, card, depth }: { file?: string; card?: TemaCard; depth: number }) {
+/** Uma lista que cresce a cada Próxima: os "Eu sou" (citações) e o que Jesus fez (paráfrases, autor 09/12/2026). */
+function EuSou({ file, card, depth, id = "eu-sou" }: { file?: string; card?: TemaCard; depth: number; id?: "eu-sou" | "obras" }) {
   const fx = useFx()
-  const ditos = EU_SOU.slice(0, depth)
+  const ditos = (id === "obras" ? OBRAS : EU_SOU).slice(0, depth)
+  const aspas = (t: string) => (id === "obras" ? t : `“${t}”`)
   return (
     <>
       <div aria-hidden className="absolute inset-y-0 right-0 w-[70%] bg-gradient-to-l from-night via-night/80 to-transparent" />
@@ -278,8 +282,8 @@ function EuSou({ file, card, depth }: { file?: string; card?: TemaCard; depth: n
         </motion.div>
       )}
       <div className="absolute bottom-[8cqh] right-[4cqw] top-[7cqh] flex w-[46cqw] flex-col justify-center">
-        <p className="text-[1.5cqw] font-semibold uppercase tracking-[0.3em] text-gold">{DESTAQUES["eu-sou"].kicker}</p>
-        <h2 className={cn("font-display font-semibold leading-none text-parchment transition-[font-size] duration-500", ditos.length ? "mt-[1cqh] text-[4.4cqw]" : "mt-[2cqh] text-[7cqw]")}>“Eu sou”</h2>
+        <p className="text-[1.5cqw] font-semibold uppercase tracking-[0.3em] text-gold">{DESTAQUES[id].kicker}</p>
+        <h2 className={cn("font-display font-semibold leading-none text-parchment transition-[font-size] duration-500", ditos.length ? "mt-[1cqh] text-[4.4cqw]" : "mt-[2cqh] text-[7cqw]")}>{id === "obras" ? DESTAQUES.obras.title : "“Eu sou”"}</h2>
         <ol className="mt-[2.4cqh] space-y-[1.1cqh]">
           <AnimatePresence initial={false}>
             {ditos.map((d, i) => {
@@ -292,7 +296,7 @@ function EuSou({ file, card, depth }: { file?: string; card?: TemaCard; depth: n
                   animate={{ opacity: current ? 1 : 0.72, x: 0 }}
                   transition={{ duration: 0.45 }}
                 >
-                  <span className={cn("font-display leading-tight [text-wrap:balance] transition-[font-size] duration-500", current ? "text-[3.1cqw] font-semibold text-gold-bright" : "text-[2.1cqw] text-parchment")}>“{d.text}”</span>
+                  <span className={cn("font-display leading-tight [text-wrap:balance] transition-[font-size] duration-500", current ? "text-[3.1cqw] font-semibold text-gold-bright" : "text-[2.1cqw] text-parchment")}>{aspas(d.text)}</span>
                   <span className={cn("shrink-0 tabular-nums text-mist", current ? "text-[1.5cqw]" : "text-[1.2cqw]")}>{formatRefs(d.refs, "short")}</span>
                 </motion.li>
               )
@@ -369,14 +373,36 @@ function QuemEJesus({ file, card, depth }: { file?: string; card?: TemaCard; dep
 /** "Eu vou vencer!" (autor, 09/12/2026): o coro do público; depois, a virada com as palavras de Jesus. */
 function Vencer({ depth, kicker }: { depth: number; kicker?: string }) {
   const fx = useFx()
-  const passos = VENCER.passos.slice(0, depth)
+  // Passo 1: o rosto de Jesus ressuscitado (autor, 09/12/2026); depois, as frases.
+  const passos = VENCER.passos.slice(0, Math.max(0, depth - 1))
+  const imagem = artFile("cenas", VENCER.rosto.arquivo)
+  const reserva = imagem ? undefined : artFile("items", VENCER.rosto.reserva)
+  const rosto = depth >= 1 && !!(imagem ?? reserva)
   return (
     <>
       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_75%_70%_at_50%_45%,color-mix(in_oklab,var(--night)_30%,transparent)_0%,var(--night)_100%)]" />
-      <div className="absolute inset-x-[7cqw] bottom-[7cqh] top-[6cqh] flex flex-col items-center justify-center text-center">
+      {/* O rosto aparece devagar, do fundo, em tela cheia; o texto fica embaixo, sobre a parte escura. */}
+      <AnimatePresence>
+        {rosto && (
+          <motion.div
+            key="rosto"
+            aria-hidden
+            className="absolute inset-0"
+            initial={fx.motion ? { opacity: 0, scale: 1.08 } : false}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: fx.motion ? 3.2 : 0, ease: "easeOut" }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={imagem ?? reserva} alt="" draggable={false} className={cn("absolute inset-0 h-full w-full", imagem ? "object-cover" : "object-contain pb-[34cqh] pt-[4cqh]")} />
+            <div className="absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-night via-night/70 to-transparent" />
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <div className={cn("absolute inset-x-[7cqw] top-[6cqh] flex flex-col items-center text-center", rosto ? "bottom-[17cqh] justify-end" : "bottom-[7cqh] justify-center")}>
         {kicker && <p className="mb-[3cqh] text-[1.7cqw] font-semibold uppercase tracking-[0.25em] text-gold">{kicker}</p>}
         <motion.h2
-          className={cn("font-display font-semibold leading-none text-gold-bright [text-shadow:0_0_4cqw_rgba(244,210,122,0.55)] transition-[font-size] duration-700", depth ? "text-[4.4cqw]" : "text-[10cqw]")}
+          className={cn("font-display font-semibold leading-none text-gold-bright [text-shadow:0_0_4cqw_rgba(244,210,122,0.55)] transition-[font-size] duration-700", depth ? "text-[4.4cqw] [text-shadow:0_0.3cqw_2cqw_rgba(0,0,0,0.9)]" : "text-[10cqw]")}
           animate={!depth && fx.motion ? { scale: [1, 1.05, 1] } : { scale: 1 }}
           transition={!depth && fx.motion ? { duration: 1.6, repeat: Infinity, ease: "easeInOut" } : { duration: 0.4 }}
         >
@@ -459,17 +485,16 @@ function Martirio() {
           {MARTIRIO.comData.map((a, k) => (
             <motion.li key={a.nome} className="leading-tight" {...entra(k)}>
               <p className="font-display text-[2.5cqw] font-semibold text-gold-bright">{a.nome}</p>
-              <p className="text-[1.45cqw] text-sand">{a.onde}</p>
+              <p className="text-[1.45cqw] text-sand">{a.como}</p>
               <p className="text-[1.45cqw] font-semibold tabular-nums text-parchment">{a.quando}</p>
             </motion.li>
           ))}
         </ul>
-        <p className="mt-[3cqh] text-[1.2cqw] font-semibold uppercase tracking-[0.25em] text-mist">Pela tradição da igreja</p>
-        <ul className="mt-[1.2cqh] grid w-full grid-cols-3 gap-x-[2cqw] gap-y-[1.4cqh]">
+        <ul className="mt-[4cqh] grid w-full grid-cols-3 gap-x-[2cqw] gap-y-[1.4cqh]">
           {MARTIRIO.tradicao.map((a, k) => (
             <motion.li key={a.nome} className="leading-tight" {...entra(MARTIRIO.comData.length + k)}>
               <p className="font-display text-[2cqw] font-semibold text-parchment">{a.nome}</p>
-              <p className="text-[1.3cqw] text-sand">{a.onde}</p>
+              <p className="text-[1.3cqw] text-sand">{a.como}</p>
             </motion.li>
           ))}
         </ul>

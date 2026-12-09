@@ -172,6 +172,11 @@ const Passo = z.object({ text: z.string().max(130), citacao: ContentBlock.option
 
 export const VENCER = {
   coro: "Eu vou vencer!",
+  /**
+   * Autor (09/12/2026): primeiro só "Eu vou vencer!"; na Próxima, o rosto de Jesus ressuscitado aparece
+   * devagar, do fundo (public/art/cenas/cristo-ressurreto.webp; enquanto ela não chega, a imagem da ressurreição (items/ressurreicao)).
+   */
+  rosto: { passo: "O rosto de Jesus ressuscitado aparece.", arquivo: "cristo-ressurreto", reserva: "ressurreicao" },
   passos: z.array(Passo).parse([
     {
       text: "Na verdade, você só está falando as palavras de Jesus.",
@@ -212,27 +217,29 @@ export function coroDaPista(n: number): string | undefined {
  * discípulos martirizados e qual foi o ano, ou a média de ano"). Fontes que ele autorizou:
  * a Bíblia, a linha do tempo da escola e o Bible Hub (biblehub.com/q/why_did_the_apostles_die.htm;
  * how_did_apostle_peter_die.htm; how_did_apostle_paul_die.htm). Só Tiago, Pedro e Paulo têm data;
- * os outros, só o lugar que a tradição aponta (nada de inventar ano).
+ * os outros, só como morreram segundo a tradição (nada de inventar ano).
  */
-const Martir = z.object({ nome: z.string().max(26), onde: z.string().max(34), quando: z.string().max(16).optional(), refs: z.array(BibleRef).default([]) })
-const m = (nome: string, onde: string, quando?: string, ...refs: ReturnType<typeof ref>[]): z.input<typeof Martir> => ({ nome, onde, quando, refs })
+const Martir = z.object({ nome: z.string().max(26), como: z.string().max(34), quando: z.string().max(16).optional(), refs: z.array(BibleRef).default([]) })
+const m = (nome: string, como: string, quando?: string, ...refs: ReturnType<typeof ref>[]): z.input<typeof Martir> => ({ nome, como, quando, refs })
+// Autor (09/12/2026): no lugar de onde, como (ou por quem) foram martirizados, sem a etiqueta da
+// tradição. Tudo conforme o Bible Hub (why_did_the_apostles_die.htm); onde ele não diz, "não se sabe como".
 export const MARTIRIO = {
   comData: z.array(Martir).parse([
-    m("Tiago, irmão de João", "Jerusalém, à espada", "± 44 d.C.", ref("Acts", 12, 1, 2)),
-    m("Pedro", "Roma, crucificado", "64–68 d.C.", ref("John", 21, 18, 19)),
-    m("Paulo", "Roma, decapitado", "64–68 d.C.", ref("2Tim", 4, 6, 7)),
+    m("Tiago, irmão de João", "À espada, por ordem de Herodes", "± 44 d.C.", ref("Acts", 12, 1, 2)),
+    m("Pedro", "Crucificado, no tempo de Nero", "64–68 d.C.", ref("John", 21, 18, 19)),
+    m("Paulo", "Decapitado, por ordem de Nero", "64–68 d.C.", ref("2Tim", 4, 6, 7)),
   ]),
-  /** Pela tradição da igreja (Bible Hub): o lugar, sem o ano. */
+  /** Pela tradição da igreja (Bible Hub): como, sem o ano. */
   tradicao: z.array(Martir).parse([
-    m("André", "Patras, na Grécia"),
-    m("Filipe", "Hierápolis, na Frígia"),
-    m("Tomé", "Índia"),
-    m("Mateus", "Etiópia"),
-    m("Bartolomeu", "as tradições divergem"),
-    m("Tiago, filho de Alfeu", "Síria ou Jerusalém"),
-    m("Judas Tadeu", "Pérsia"),
-    m("Simão, o zelote", "Pérsia"),
-    m("Matias", "as tradições divergem"),
+    m("André", "Crucificado numa cruz em X"),
+    m("Filipe", "Crucificado ou apedrejado"),
+    m("Tomé", "Morto com uma lança"),
+    m("Mateus", "As tradições divergem"),
+    m("Bartolomeu", "Esfolado e decapitado"),
+    m("Tiago, filho de Alfeu", "Apedrejado"),
+    m("Judas Tadeu", "Não se sabe como"),
+    m("Simão, o zelote", "Serrado ao meio"),
+    m("Matias", "As tradições divergem"),
   ]),
   /** Bible Hub: "reliable traditions do not depict John as martyred". */
   joao: "João é o único que não morre mártir.",
@@ -270,6 +277,20 @@ export const REVELACAO = {
   ]),
 }
 
+/**
+ * O Reino chegou: o que Jesus fez (autor, 09/12/2026: "um slide que fale das coisas principais que ele
+ * fez... multiplicação de pães e peixes, andou sobre as águas, acalmou a tempestade, ressuscitou Lázaro,
+ * etc, os principais"). Rascunho para ele aprovar: paráfrases, uma por Próxima, na ordem dos Evangelhos.
+ */
+export const OBRAS = z.array(ContentBlock).parse([
+  { kind: "parafrase", text: "Transforma água em vinho", refs: [ref("John", 2, 1, 11)] },
+  { kind: "parafrase", text: "Acalma a tempestade", refs: [ref("Mark", 4, 35, 41)] },
+  { kind: "parafrase", text: "Cura cegos, coxos e leprosos", refs: [ref("Matt", 11, 4, 5)] },
+  { kind: "parafrase", text: "Multiplica cinco pães e dois peixes", refs: [ref("John", 6, 1, 14)] },
+  { kind: "parafrase", text: "Anda sobre as águas", refs: [ref("Matt", 14, 22, 33)] },
+  { kind: "parafrase", text: "Ressuscita Lázaro", refs: [ref("John", 11, 38, 44)] },
+])
+
 /** Os destaques como cenas da apresentação. */
 export const DESTAQUES = {
   // Autor (09/12/2026): primeiro o jogo do cesto (o menino salvo no Nilo); depois, o encontro na sarça.
@@ -280,6 +301,7 @@ export const DESTAQUES = {
   vencer: { title: "Eu vou vencer!", kicker: "Todos juntos", seconds: 45 },
   perder: { title: "Ser perseguido é vencer?", kicker: "A Igreja perseguida", seconds: 35 },
   "eu-sou": { title: "Os “Eu sou” de Jesus", kicker: "Evangelho de João", seconds: 35 },
+  obras: { title: "O que Jesus fez", kicker: "Os sinais do Reino", seconds: 30 },
   // Autor (08/12/2026): "pode só mostrar o mapa na tela e eu só pincelo sobre isso". Tudo de uma vez.
   profetas: { title: "Os profetas", kicker: "Para quem e quando", seconds: 20 },
   // Semanas 10 e 11 (autor, 09/12/2026): o martírio no lugar de "Até o fim"; João e o Apocalipse.

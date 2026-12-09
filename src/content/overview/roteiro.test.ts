@@ -33,10 +33,14 @@ describe("Rodada 7: a apresentação por temas", () => {
     }
   })
 
-  it("cada tema tem de 1 a 6 tópicos, no máximo 7 imagens, e o título de cada imagem cabe numa linha", () => {
+  it("cada tema tem de 1 a 6 tópicos (ou só o título), no máximo 7 imagens, e o título de cada imagem cabe numa linha", () => {
+    // Só o título (autor, 09/12/2026): "Entre os Testamentos", tudo sendo preparado para a plenitude dos tempos.
+    const soTitulo = new Set(["entre-os-testamentos"])
+    expect(TEMAS.filter((t) => t.topicos.length === 0).map((t) => t.id)).toEqual([...soTitulo])
     for (const t of TEMAS) {
       const tp = topicosDoTema(t.id)
-      expect(tp.length, t.id).toBeGreaterThan(0)
+      if (!soTitulo.has(t.id)) expect(tp.length, t.id).toBeGreaterThan(0)
+      else expect(t.introTexto, t.id).toBeTruthy()
       expect(tp.length, t.id).toBeLessThanOrEqual(6)
       expect(tp.flatMap((x) => x.cards).length, t.id).toBeLessThanOrEqual(7)
     }
@@ -83,7 +87,7 @@ describe("Rodada 7: a apresentação por temas", () => {
       expect(t.title).not.toMatch(/Jesus/)
       for (const tp of topicosDoTema(t.id)) for (const c of tp.cards) expect(c.label, t.id).not.toMatch(/Jesus/)
     }
-    // O fecho (Gl 4:4) é o último tópico do Antigo Testamento.
+    // No modo solo, o fecho (Gl 4:4) continua no Aprofundar de Herodes, o último do Antigo Testamento.
     const herodes = getEtapa(13)!.beats.find((b) => b.id === "plenitude")
     expect(herodes?.afterItemId).toBe("herodes")
   })

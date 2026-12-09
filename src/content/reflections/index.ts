@@ -60,6 +60,9 @@ const CN: Partial<Record<number, ReflectionSlotInput["cn"]>> = {
     { tipo: "carater", nome: "Fiel à sua promessa", itemId: "isaias", refs: [ref("Isa", 9, 6, 7)] },
     { tipo: "carater", nome: "Justo", itemId: "miqueias", refs: [ref("Mic", 1, 5, 6)] },
   ],
+  // Semana 7 · Pós-exílio e Intertestamentário (autor, 09/12/2026): só uma mensagem, o caráter de Deus.
+  // As palavras são dele; as referências (a promessa em Malaquias e a plenitude do tempo), minhas.
+  7: [{ tipo: "carater", nome: "Ele promete e está prestes a cumprir", refs: [ref("Mal", 3, 1), ref("Gal", 4, 4)] }],
   // Semana 9 · Igreja (autor, 09/12/2026): no Pentecostes, Deus vem sobre o seu povo e habita dentro dele;
   // Estêvão: está com os seus e se mostra aos seus; Paulo: escolhe improváveis; Pedro: santifica, é santificador.
   9: [

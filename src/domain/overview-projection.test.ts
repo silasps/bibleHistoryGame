@@ -32,10 +32,13 @@ describe("Visão Geral no telão", () => {
   })
 
   it("no telão, Jesus só é dito por extenso a partir do fecho do AT (a plenitude dos tempos), e Mt 1:5 nunca aparece", () => {
-    // O fecho ("a plenitude dos tempos") é o Aprofundar do slide de Herodes, o último do Antigo Testamento.
-    const fecho = scenes.findIndex((s) => s.id === "item-herodes")
-    expect(fecho).toBeGreaterThan(0)
-    expect((scenes[fecho].steps ?? []).some((st) => /Então, Jesus nasce/.test(st.text))).toBe(true)
+    // Autor (09/12/2026): o período entre os Testamentos é só o título ("tudo sendo preparado para a
+    // plenitude dos tempos"); Jesus é dito por extenso a partir do tema seguinte, a plenitude dos tempos.
+    const titulo = scenes.findIndex((s) => s.id === "tema-entre-os-testamentos")
+    const fecho = scenes.findIndex((s) => s.id === "tema-a-plenitude-dos-tempos")
+    expect(titulo).toBeGreaterThan(0)
+    expect(scenes[titulo].overview?.stageLine).toMatch(/plenitude dos tempos/)
+    expect(fecho).toBeGreaterThan(titulo)
     for (const { state, scenes: sc } of everyState("visao-geral", true)) {
       const view = toProjectorView(state, { scenes: sc }, getEvidence)
       const text = JSON.stringify(view)

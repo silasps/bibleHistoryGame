@@ -8,7 +8,7 @@ import { formatRef, formatRefs } from "../refs"
 import type { EpisodeInput, EvidenceInput, SceneInput } from "../schema"
 import { excerpts, excerptsForItem, formatSpan, getItem, getWeek, stageLineForItem, weeks, type ResumoExcerpt } from "."
 import { aprofundarDe } from "./aprofundar"
-import { DESTAQUES, EU_SOU, JOAO_ESCREVE, PERDER, profetaDoItem, QUEM_E_JESUS, REVELACAO, VENCER, type DestaqueId } from "./destaques"
+import { DESTAQUES, EU_SOU, OBRAS, JOAO_ESCREVE, PERDER, profetaDoItem, QUEM_E_JESUS, REVELACAO, VENCER, type DestaqueId } from "./destaques"
 import { LINHAS_AO_VIVO } from "./linhas-ao-vivo"
 import { FECHAMENTO, LINHA_FINAL, LINHA_INICIO } from "./fechamento"
 import { mapaDoItem } from "./mapas"
@@ -438,6 +438,7 @@ const DESTAQUE_ART: Record<DestaqueId, string> = {
   sarca: "moises",
   "quem-e-jesus": "nascimento-jesus",
   "eu-sou": "ministerio-jesus",
+  obras: "jesus",
   profetas: "isaias",
   vencer: "morte-ressurreicao",
   perder: "estevao",
@@ -459,10 +460,12 @@ function destaqueScene(id: DestaqueId): SceneInput {
   const steps =
     id === "eu-sou"
       ? EU_SOU.map((d, k) => ({ id: `destaque-eu-sou-${k + 1}`, label: "Aprofundar", text: `“${d.text}” · ${formatRefs(d.refs, "short")}` }))
+      : id === "obras"
+        ? OBRAS.map((d, k) => ({ id: `destaque-obras-${k + 1}`, label: "Aprofundar", text: `${d.text} · ${formatRefs(d.refs, "short")}` }))
       : id === "quem-e-jesus"
         ? QUEM_E_JESUS.map((d, k) => ({ id: `destaque-quem-e-jesus-${k + 1}`, label: "Aprofundar", text: d.text }))
         : id === "vencer"
-          ? VENCER.passos.map((d, k) => ({ id: `destaque-vencer-${k + 1}`, label: "Aprofundar", text: d.text }))
+          ? [{ id: "destaque-vencer-rosto", label: "Aprofundar", text: VENCER.rosto.passo }, ...VENCER.passos.map((d, k) => ({ id: `destaque-vencer-${k + 1}`, label: "Aprofundar", text: d.text }))]
           : id === "perder"
             ? [
                 { id: "destaque-perder-1", label: "Aprofundar", text: `${PERDER.convite} ${PERDER.lista.join(", ")}` },
@@ -580,7 +583,7 @@ function temaScene(tema: Tema): SceneInput {
     visual: "timeline",
     fxCue: "stars",
     illumination: 0.4,
-    overview: { role: "tema", week: tema.week, etapa: etapaDoTopico(tema.topicos[0].cena), tema: { id: tema.id, n: 0 }, stageLine: tema.introTexto ?? intro?.stageLine },
+    overview: { role: "tema", week: tema.week, etapa: tema.etapa ?? (tema.topicos[0] && etapaDoTopico(tema.topicos[0].cena)), tema: { id: tema.id, n: 0 }, stageLine: tema.introTexto ?? intro?.stageLine },
     presenterCue: "historia",
     estimatedSeconds: TEMPO_TEMA.titulo,
   }

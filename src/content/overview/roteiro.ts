@@ -27,7 +27,9 @@ export const Tema = z.object({
   intro: Id.optional(),
   /** A frase de abertura dita pelo autor, no lugar da do trecho (ex.: Salomão, 09/12/2026). */
   introTexto: z.string().max(140).optional(),
-  topicos: z.array(Topico).min(1).max(6),
+  /** Tema só com o título (sem tópicos): a etapa da história, para o clima da música. */
+  etapa: z.number().int().optional(),
+  topicos: z.array(Topico).max(6),
   fim: z.array(Id).default([]),
 })
 export type Tema = z.infer<typeof Tema>
@@ -56,6 +58,18 @@ export const FORA_DA_APRESENTACAO = new Set<string>([
   "prisao-roma",
   "martirio-paulo-pedro",
   "domiciano", // a imagem dele fica junto da de João em Patmos (CARTAO_JUNTO)
+  // Semana 7 (09/12/2026): do período entre os Testamentos, "só o título": tudo sendo preparado
+  // para a plenitude dos tempos. Saem Alexandre (Império Grego), Antíoco IV (Macabeus), Pompeu,
+  // o Império Romano e Herodes, o Grande.
+  "imperio-grego",
+  "macabeus",
+  "pompeu",
+  "imperio-romano",
+  "herodes",
+  // Semana 8 (09/12/2026): "Eu não quero o slide Imperador Augusto", nem Herodes Antipas e Pôncio Pilatos.
+  "augusto",
+  "herodes-antipas",
+  "pilatos",
 ])
 
 /** Itens sem slide próprio cuja imagem entra no slide de outro (autor, 09/12/2026). */
@@ -137,34 +151,37 @@ export const TEMAS: Tema[] = z.array(Tema).parse([
   { id: "a-casa-de-deus-primeiro", week: 7, title: "A casa de Deus primeiro", topicos: [t("item-reconstrucao-templo"), t("item-segundo-retorno"), t("item-ester")] },
   { id: "o-fim-do-antigo-testamento", week: 7, title: "O fim do Antigo Testamento", topicos: [t("item-terceiro-retorno"), t("item-fim-at")] },
   {
-    id: "entre-os-testamentos", week: 7, title: "Entre os Testamentos",
-    topicos: [t("item-imperio-grego"), t("item-macabeus"), t("item-pompeu"), t("item-imperio-romano"), t("item-herodes")],
+    // Só o título, com a frase do autor (09/12/2026); a fala dele fica no panorama do painel.
+    id: "entre-os-testamentos", week: 7, title: "Entre os Testamentos", etapa: 13,
+    introTexto: "Tudo sendo preparado para a plenitude dos tempos.",
+    topicos: [],
     fim: ["pausa-s7-carater-natureza"],
   },
 
   // ── Semana 8 · Jesus ────────────────────────────────────────────────────
-  // "Jesus" por extenso só depois de Gl 4:4, no "Aprofundar" de Herodes (decisão do autor).
+  // "Jesus" por extenso só a partir daqui, depois do título "Entre os Testamentos" (a plenitude dos tempos).
   {
     id: "a-plenitude-dos-tempos", week: 8, title: "A plenitude dos tempos", intro: "r08-chegou",
     // Logo depois do nascimento, quem é ele diante da história (autor, 08/12/2026).
-    topicos: [t("item-augusto"), t("item-nascimento-jesus"), t("destaque-quem-e-jesus"), t("momento-simeao"), t("item-jesus"), t("item-herodes-antipas")],
+    topicos: [t("item-nascimento-jesus"), t("destaque-quem-e-jesus"), t("momento-simeao"), t("item-jesus")],
   },
   {
     id: "o-reino-chegou", week: 8, title: "O Reino chegou",
     // Os "Eu sou" de Jesus logo depois do Ministério (autor, 08/12/2026: "vai aparecendo gradativamente").
-    topicos: [t("item-pilatos"), t("item-ministerio-jesus"), t("destaque-eu-sou"), t("momento-nao-se-preocupem"), t("momento-cinco-paes"), t("momento-jovem-rico")],
+    topicos: [t("item-ministerio-jesus"), t("destaque-eu-sou"), t("momento-nao-se-preocupem"), t("momento-cinco-paes"), t("destaque-obras"), t("momento-jovem-rico")],
   },
   // A cruz: a imagem primeiro; a Próxima seguinte abre a cruz no celular. At 1:8 vem antes da ascensão (At 1:9).
   // Depois da cruz e da ressurreição (Mt 28:5–6 e a pista), o coro "Eu vou vencer!" (autor, 09/12/2026).
   {
     id: "a-cruz-e-a-ressurreicao", week: 8, title: "A cruz e a ressurreição",
     topicos: [t("topico-morte-ressurreicao", "item-morte-ressurreicao", "versiculo-08", "pista-08"), t("destaque-vencer")],
-    fim: ["versiculo-09"],
+    // Autor (09/12/2026): o selo 9 logo depois de At 1:8, como no resto da apresentação.
+    fim: ["versiculo-09", "pista-09"],
   },
   { id: "a-ascensao", week: 8, title: "A ascensão", topicos: [t("item-ascensao")], fim: ["pausa-s8-carater-natureza"] },
 
   // ── Semana 9 · Igreja ───────────────────────────────────────────────────
-  { id: "a-igreja-nasce", week: 9, title: "A Igreja nasce", intro: "r09-ordenanca", topicos: [t("item-pentecostes")], fim: ["pista-09"] },
+  { id: "a-igreja-nasce", week: 9, title: "A Igreja nasce", intro: "r09-ordenanca", topicos: [t("item-pentecostes")] },
   // Autor (09/12/2026): Pedro, Estêvão (a perseguição começa), a conversão de Paulo e a visão de Pedro
   // (a promessa se expande para os gentios). Os slides de Paulo saem: "a maior ênfase tem que ser em Jesus".
   {
