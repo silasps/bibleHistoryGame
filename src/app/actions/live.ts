@@ -36,6 +36,8 @@ const HostCommandSchema: z.ZodType<HostCommand> = z.discriminatedUnion("type", [
   // Rodada 7: pergunta ao público (texto do autor), só enquanto ele a mostra no telão.
   z.object({ type: z.literal("pergunta"), text: z.string().trim().max(PERGUNTA_MAX).nullable() }),
   z.object({ type: z.literal("set_rehearsal"), value: z.boolean() }),
+  // Telão claro ou escuro (autor, 08/12/2026), conforme a sala e o projetor.
+  z.object({ type: z.literal("telao"), claro: z.boolean() }),
   z.object({ type: z.literal("game_start") }),
   z.object({ type: z.literal("podium") }),
   z.object({ type: z.literal("end") }),

@@ -76,7 +76,7 @@ export function OverviewStage({ overview, game, hideVerse = false }: { overview:
   // Jogos da Etapa 1: o jogo é a própria cena. Os das etapas 2–11 rodam por cima do tópico (cartão no canto).
   if (game && !game.startable) {
     return (
-      <div className="absolute inset-0 overflow-hidden bg-night">
+      <div data-escuro className="absolute inset-0 overflow-hidden bg-night">
         <GameStage game={game} line={line} />
         <div className="absolute inset-x-[3cqw] top-[1.6cqh]">
           <EtapaStrip current={overview.etapa} />
@@ -280,16 +280,17 @@ function StageVerse({ week, refIndex, etapa, knot, hidden }: { week: TimelineWee
   const fx = useFx()
   const text = hidden ? undefined : week.memoryVerseText?.[refIndex]
   const length = text?.length ?? 0
-  const size = length > 260 ? "text-[2.4cqw]" : length > 160 ? "text-[3cqw]" : "text-[3.6cqw]"
+  // Letras maiores (autor, 08/12/2026: no projetor da sala, tudo ficou pequeno).
+  const size = length > 260 ? "text-[2.9cqw]" : length > 160 ? "text-[3.5cqw]" : "text-[4.2cqw]"
   return (
     <div className="absolute inset-x-[8cqw] bottom-[6cqh] top-[10cqh] flex flex-col items-center justify-center gap-[3cqh] text-center">
-      <p className="text-[1.6cqw] uppercase tracking-[0.4em]" style={{ color: ITEM_COLORS[etapa?.color ?? week.color] }}>
+      <p className="cor-item text-[1.9cqw] font-semibold uppercase tracking-[0.35em]" style={{ color: ITEM_COLORS[etapa?.color ?? week.color] }}>
         Versículo para memorizar
       </p>
       <motion.figure initial={fx.motion ? { opacity: 0, y: 16 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.3 }}>
         {text && <blockquote className={`font-display leading-snug text-parchment ${size}`}>“{text}”</blockquote>}
         {hidden && <p className="text-[1.8cqw] text-mist">Texto oculto no painel · use “Lembrar o versículo”</p>}
-        <figcaption className="mt-[1.4cqh] text-[2.2cqw] text-gold-bright">
+        <figcaption className="mt-[1.4cqh] text-[2.6cqw] text-gold-bright">
           {formatRef(week.memoryVerse[refIndex], "long")} <span className="text-mist">(NAA)</span>
         </figcaption>
       </motion.figure>

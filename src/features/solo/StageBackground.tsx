@@ -48,7 +48,7 @@ export function StageBackground({ scene, visual = {}, className }: { scene: Pick
         </motion.div>
       </AnimatePresence>
       {preset && <ParticleField key={preset} preset={preset} intensity={scene.illumination} density={scene.fxCue === "stars" ? 1 : 0.7} />}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.6))]" />
+      <div className="vinheta pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.6))]" />
     </div>
   )
 }

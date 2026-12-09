@@ -3,6 +3,7 @@
 import {
   BarChart3,
   BookOpenText,
+  BrickWall,
   ChevronLeft,
   ChevronRight,
   Eye,
@@ -11,6 +12,7 @@ import {
   Hammer,
   Lightbulb,
   MonitorPlay,
+  Moon,
   NotebookPen,
   Pause,
   Play,
@@ -19,12 +21,12 @@ import {
   QrCode,
   SkipForward,
   Smartphone,
+  Sun,
   TrainFront,
   Trophy,
   Unlock,
   Users,
   Vote,
-  BrickWall,
   X,
 } from "lucide-react"
 import Link from "next/link"
@@ -62,7 +64,7 @@ import { NextSlidePip, RemoteStrip, useNextSlideOpen, useRemoteStripOpen } from 
 import { PreviewDock } from "./PreviewDock"
 import { PresenterSound } from "./PresenterSound"
 import { PresenterTopics } from "./PresenterTopics"
-import { proximaLabel, TemaPanorama, temaAtual } from "./TemaPanorama"
+import { proximaLabel, TemaPanorama, temaAtual, tituloNoPainel } from "./TemaPanorama"
 import { TEMAS } from "@/content/overview/roteiro"
 import { semanaDaCena, topicosDoTema } from "@/content/overview/sequence"
 import type { Scene } from "@/content/schema"
@@ -101,6 +103,9 @@ interface Props {
  * Não importa notas privadas: o conteúdo do PRD é falado de memória, e o
  * roteiro fica na Área de preparação.
  */
+/** Onde o painel guarda a última escolha do fundo do telão (neste computador). */
+const TELAO_KEY = "bph-telao"
+
 export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, remote = false }: Props) {
   const { state } = room
   const [confirming, setConfirming] = useState<"end" | "delete" | null>(null)
@@ -171,6 +176,32 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
     [room],
   )
 
+  // Celular (controle): a prévia grande do telão começa escondida.
+  const [telaoNoCelular, setTelaoNoCelular] = useState(false)
+
+  // Telão claro ou escuro (autor, 08/12/2026: projetor fraco em sala iluminada). A última escolha
+  // fica guardada neste computador e vale também para as salas novas.
+  const telaoClaro = state?.telaoClaro ?? false
+  const setTelao = useCallback(
+    (claro: boolean) => {
+      try {
+        localStorage.setItem(TELAO_KEY, claro ? "claro" : "escuro")
+      } catch {}
+      void send({ type: "telao", claro })
+    },
+    [send],
+  )
+  const telaoAplicado = useRef(false)
+  useEffect(() => {
+    if (!state || remote || telaoAplicado.current || state.status === "ended") return
+    telaoAplicado.current = true
+    let pref: string | null = null
+    try {
+      pref = localStorage.getItem(TELAO_KEY)
+    } catch {}
+    if (pref && (pref === "claro") !== (state.telaoClaro ?? false)) void send({ type: "telao", claro: pref === "claro" })
+  }, [state, remote, send])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest("input, textarea, select")) return
@@ -212,6 +243,18 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
   }
 
   const Cue = scene?.presenterCue ? CUE_ICON[scene.presenterCue] : null
+  // O panorama do tema: no computador, embaixo da prévia; no celular, em cima de tudo.
+  const panorama = scene ? (
+    <TemaPanorama
+      scenes={scenes}
+      index={state.index}
+      notes={notes}
+      next={proximaLabel(scene, next, liveGame?.phase !== "parado")}
+      pergunta={state.pergunta ?? null}
+      onPergunta={(text) => void send({ type: "pergunta", text })}
+      podeMostrar={!!scene.overview?.tema}
+    />
+  ) : null
   const hasActions = !!(liveGame?.startable && (liveGame.phase === "parado" || liveGame.phase === "on")) || canPodium || !!poll || !!scene?.releases || scene?.visual === "yard-train"
 
   /** Lembrete do versículo (palavra por palavra): no quadro mais abaixo e no ícone "Versículo" da faixa. */
@@ -265,6 +308,16 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
           {/* No celular, os botões ficam só com o ícone (montagem mobile do autor, 05/12/2026). */}
           <Button variant="outline" size="lg" onClick={() => window.open(projectorUrl, `bph-projector-${code}`)} aria-label="Abrir telão" title="Abrir telão">
             <MonitorPlay /> <span className="hidden sm:inline">Abrir telão</span>
+          </Button>
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={() => setTelao(!telaoClaro)}
+            aria-pressed={telaoClaro}
+            aria-label={telaoClaro ? "Telão claro (tocar para escuro)" : "Telão escuro (tocar para claro)"}
+            title="Fundo do telão: claro para sala iluminada ou projetor fraco; escuro para sala escura"
+          >
+            {telaoClaro ? <Sun /> : <Moon />} <span className="hidden sm:inline">{telaoClaro ? "Telão claro" : "Telão escuro"}</span>
           </Button>
           <Button variant="outline" size="lg" onClick={() => window.open(joinUrl, "_blank")} aria-label="Simular celular" title="Simular celular">
             <Smartphone /> <span className="hidden sm:inline">Simular celular</span>
@@ -343,13 +396,20 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
             </Button>
           </div>
           {/* Logo abaixo dos botões, o telão de agora e o próximo slide, bem pequenos (pedido do autor, 07/12/2026). */}
-          {stripOpen && preview && <RemoteStrip now={preview} next={nextView ?? undefined} joinUrl={joinUrl} nowTitle={scene?.title} nextTitle={next?.title} />}
+          {stripOpen && preview && <RemoteStrip now={preview} next={nextView ?? undefined} joinUrl={joinUrl} nowTitle={tituloNoPainel(scene)} nextTitle={tituloNoPainel(next)} />}
         </div>
       )}
 
       <div className={cn("grid grid-cols-1 gap-6 p-4 md:p-6 xl:grid-cols-[minmax(0,1fr)_380px]", remote && (stripOpen ? "pb-80" : "pb-48"))}>
         <div className="space-y-5">
-          <div className="overflow-hidden rounded-2xl border border-border">
+          {/* No celular, o panorama do tema vem primeiro: o que falar, logo em cima (autor, 08/12/2026). */}
+          {remote && state.status === "running" && temaDoPainel && panorama}
+          {remote && state.status === "running" && (
+            <Button variant="outline" className="w-full" onClick={() => setTelaoNoCelular(!telaoNoCelular)} aria-pressed={telaoNoCelular}>
+              {telaoNoCelular ? <EyeOff /> : <Eye />} {telaoNoCelular ? "Esconder o telão aqui" : "Ver o telão aqui (e os ícones da cena)"}
+            </Button>
+          )}
+          <div className={cn("overflow-hidden rounded-2xl border border-border", remote && state.status === "running" && !telaoNoCelular && "hidden")}>
             <div className="relative">
               {/* O som da apresentação toca aqui, no computador do apresentador (o telão é mudo). No controle pelo celular, sem som. */}
               <ProjectorStage view={preview} joinUrl={joinUrl} preview audible={!remote} />
@@ -359,7 +419,12 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
                 </p>
               )}
               {/* O próximo slide, bem pequeno, no canto da prévia (montagem do autor, 05/12/2026). No celular, ele já está no rodapé. */}
-              {pipOpen && !(remote && stripOpen) && !state.paused && nextView && next && <NextSlidePip view={nextView} joinUrl={joinUrl} title={next.title} />}
+              {pipOpen && !(remote && stripOpen) && !state.paused && nextView && next && (
+                // No computador largo, o próximo slide fica maior na coluna da direita (autor, 08/12/2026).
+                <div className={cn(!remote && "xl:hidden")}>
+                  <NextSlidePip view={nextView} joinUrl={joinUrl} title={tituloNoPainel(next) ?? next.title} />
+                </div>
+              )}
             </div>
             {/* Barra dentro da prévia: Voltar, Pausa, Próxima e os ícones do que dá para fazer nesta cena. */}
             {state.status === "running" && scene && (
@@ -368,7 +433,7 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
                 index={state.index}
                 total={scenes.length}
                 counter={temaDoPainel ? temaContador(temaDoPainel) : undefined}
-                nextTitle={next?.title}
+                nextTitle={tituloNoPainel(next)}
                 step={state.step}
                 onStep={(delta) => void send({ type: "step", delta })}
                 paused={state.paused}
@@ -478,23 +543,16 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
 
           {state.status === "running" && scene && (
             <>
+              {/* O versículo (palavra por palavra) logo abaixo do slide (autor, 08/12/2026). */}
+              {verse && <div className="space-y-3 rounded-2xl border border-gold/30 bg-ink p-4">{verseBody()}</div>}
+
               {rubrica && (
                 <p className="rounded-2xl border border-gold/50 bg-gold/10 px-4 py-2.5 text-sm text-sand">
                   <span className="font-semibold text-gold-bright">Folha de notas · {rubrica.points} pontos</span> · {rubrica.label}
                 </p>
               )}
 
-              {temaDoPainel && (
-                <TemaPanorama
-                  scenes={scenes}
-                  index={state.index}
-                  notes={notes}
-                  next={proximaLabel(scene, next, liveGame?.phase !== "parado")}
-                  pergunta={state.pergunta ?? null}
-                  onPergunta={(text) => void send({ type: "pergunta", text })}
-                  podeMostrar={!!scene.overview?.tema}
-                />
-              )}
+              {temaDoPainel && !remote && panorama}
 
               {(enfase || cnSlot) && (
                 <div className="space-y-2 rounded-2xl border border-gold/30 bg-ink p-4">
@@ -518,10 +576,6 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
 
 
               <PresenterNotes notes={notes} sceneId={scene.id} sceneTitle={scene.title} />
-
-              {verse && (
-                <div className="space-y-3 rounded-2xl border border-gold/30 bg-ink p-4">{verseBody()}</div>
-              )}
 
               {counts && (
                 <div className="rounded-2xl border border-border bg-ink p-4">
@@ -580,6 +634,15 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
         </div>
 
         <aside className="space-y-6">
+          {/* O próximo slide, em cima da coluna da direita (autor, 08/12/2026: "o slide é mais importante"). */}
+          {!remote && state.status === "running" && nextView && next && (
+            <div className="hidden overflow-hidden rounded-2xl border border-gold/40 bg-ink xl:block">
+              <p className="truncate px-3 py-2 text-xs uppercase tracking-[0.25em] text-gold">
+                A seguir · <span className="normal-case tracking-normal text-parchment">{tituloNoPainel(next)}</span>
+              </p>
+              <ProjectorStage view={nextView} joinUrl={joinUrl} preview />
+            </div>
+          )}
           <div className="rounded-2xl border border-border bg-ink p-4">
             <RehearsalTimer state={state} scenes={scenes} />
           </div>
@@ -587,7 +650,7 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
             <SceneList scenes={scenes} state={state} hasNote={(id) => !!notes.notes[id]?.trim()} onGo={(i) => send({ type: "goto", index: i })} />
           </nav>
           <p className="text-xs leading-relaxed text-mist">
-            O roteiro de fala fica na Área de preparação, nunca neste painel.
+            A sua fala de cada tema fica no panorama do tema; o roteiro de estudo, na Área de preparação.
           </p>
         </aside>
       </div>
@@ -681,7 +744,7 @@ function SceneList({ scenes, state, hasNote, onGo, center = false }: { scenes: S
               )}
             >
               <span className="w-6 text-right font-mono text-xs tabular-nums text-mist">{i + 1}</span>
-              <span className="flex-1 truncate">{s.title}</span>
+              <span className="flex-1 truncate">{tituloNoPainel(s)}</span>
               {s.optional && <span className="rounded-full border border-border px-1.5 text-[0.6rem] uppercase tracking-wider text-mist" title="Pode pular quando faltar tempo">opcional</span>}
               {s.game?.startable && <span className="text-xs" title="Tópico com jogo: aperte “Jogar agora” se quiser jogar">🎮</span>}
               {hasNote(s.id) && <NotebookPen className="size-3.5 shrink-0 text-sky-200" aria-label="Tem nota sua" />}

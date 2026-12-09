@@ -7,6 +7,7 @@ import { formatRef, formatRefs } from "../refs"
 import type { EpisodeInput, EvidenceInput, SceneInput } from "../schema"
 import { excerpts, excerptsForItem, formatSpan, getItem, getWeek, stageLineForItem, weeks, type ResumoExcerpt } from "."
 import { aprofundarDe } from "./aprofundar"
+import { DESTAQUES, EU_SOU, profetaDoItem, QUEM_E_JESUS, type DestaqueId } from "./destaques"
 import { FECHAMENTO, LINHA_FINAL, LINHA_INICIO } from "./fechamento"
 import { mapaDoItem } from "./mapas"
 import { isMarco, TEMAS, TEMPO_TEMA, type Tema } from "./roteiro"
@@ -401,6 +402,8 @@ export interface TemaCard {
   art: string
   color: NonNullable<ReturnType<typeof getItem>>["color"]
   marco: boolean
+  /** Profetas: para quem e quando (src/content/overview/destaques.ts). */
+  para?: string
 }
 /** Um tópico do tema: a cena dele, os cartões que aparecem e o que o painel precisa saber. */
 export interface TemaTopico {
@@ -418,11 +421,44 @@ export interface TemaTopico {
 function itemCard(id: string): TemaCard | undefined {
   const i = getItem(id)
   if (!i) return undefined
-  return { key: i.id, label: i.label, sub: formatSpan(i) || i.sub || "", art: i.art, color: i.color, marco: isMarco(i.id) }
+  const pr = profetaDoItem(i.id)
+  return { key: i.id, label: i.label, sub: formatSpan(i) || i.sub || "", art: i.art, color: i.color, marco: isMarco(i.id), para: pr ? `Para ${pr.para} · ${pr.quando}` : undefined }
+}
+
+/** Cartão dos destaques: a imagem de um item do mesmo tema. */
+const DESTAQUE_ART: Record<DestaqueId, string> = { "quem-e-jesus": "nascimento-jesus", "eu-sou": "ministerio-jesus", profetas: "isaias" }
+function destaqueCard(id: DestaqueId): TemaCard {
+  const host = getItem(DESTAQUE_ART[id])!
+  return { key: `destaque-${id}`, label: DESTAQUES[id].title, sub: DESTAQUES[id].kicker, art: host.art, color: host.color, marco: false }
+}
+
+/** Cena de um destaque (só na apresentação): os passos do "Aprofundar" vão aparecendo um a um no telão. */
+function destaqueScene(id: DestaqueId): SceneInput {
+  const host = getItem(DESTAQUE_ART[id])!
+  // O mapa dos profetas aparece inteiro (o autor só pincela); os outros, um passo por vez.
+  const steps =
+    id === "eu-sou"
+      ? EU_SOU.map((d, k) => ({ id: `destaque-eu-sou-${k + 1}`, label: "Aprofundar", text: `“${d.text}” · ${formatRefs(d.refs, "short")}` }))
+      : id === "quem-e-jesus"
+        ? QUEM_E_JESUS.map((d, k) => ({ id: `destaque-quem-e-jesus-${k + 1}`, label: "Aprofundar", text: d.text }))
+        : undefined
+  return {
+    id: `destaque-${id}`,
+    type: "historical_context",
+    title: DESTAQUES[id].title,
+    perspective: "historical_observer",
+    visual: "timeline",
+    illumination: 0.5,
+    overview: { role: "item", week: host.week, etapa: etapaOfItem(host.id)?.n, destaque: id },
+    steps,
+    presenterCue: "historia",
+    estimatedSeconds: DESTAQUES[id].seconds,
+  }
 }
 
 function cardsOf(scene: SceneInput): TemaCard[] {
   const o = scene.overview!
+  if (o.destaque) return [destaqueCard(o.destaque)]
   if (o.role === "beat" && o.beatId) {
     const b = getBeat(o.beatId)!
     const host = getItem(b.afterItemId)!
@@ -438,6 +474,7 @@ function cardsOf(scene: SceneInput): TemaCard[] {
 /** Tempo do tópico (Rodada 7): de forma corrida; mais nos marcos e nas ênfases. */
 function topicoSeconds(scene: SceneInput): number {
   const o = scene.overview!
+  if (o.destaque) return DESTAQUES[o.destaque].seconds
   const cards = cardsOf(scene)
   const enfase = o.enfaseId ? getEnfase(o.enfaseId) : undefined
   if (enfase) {
@@ -465,6 +502,7 @@ function topicoScene(itemId: string): SceneInput {
 
 /** Etapa da história de um tópico do roteiro (para o clima da música e o tempo por etapa). */
 function etapaDoTopico(cena: string): number | undefined {
+  if (cena.startsWith("destaque-")) return etapaOfItem(DESTAQUE_ART[cena.slice("destaque-".length) as DestaqueId])?.n
   if (cena.startsWith("momento-")) return getBeat(cena.slice("momento-".length))?.etapa
   return etapaOfItem(cena.replace(/^(topico|item)-/, ""))?.n
 }
@@ -486,7 +524,7 @@ function temaScene(tema: Tema): SceneInput {
   }
 }
 
-const oldById = new Map(etapaOrder.map((s) => [s.id, s]))
+const oldById = new Map([...etapaOrder, ...(Object.keys(DESTAQUES) as DestaqueId[]).map(destaqueScene)].map((s) => [s.id, s]))
 const take = (id: string) => {
   const s = oldById.get(id)
   if (!s) throw new Error(`roteiro: cena inexistente ${id}`)

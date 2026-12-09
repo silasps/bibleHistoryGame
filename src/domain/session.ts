@@ -53,6 +53,11 @@ export interface SessionState {
   status: "lobby" | "running" | "ended"
   paused: boolean
   rehearsal: boolean
+  /**
+   * Telão claro (autor, 08/12/2026: projetor fraco em sala iluminada): fundo claro e letras escuras.
+   * Salas antigas não têm; vale como escuro.
+   */
+  telaoClaro?: boolean
   polls: Record<string, PollState>
   released: string[]
   participants: Record<string, Participant>
@@ -110,6 +115,7 @@ export type HostCommand =
   | { type: "game_start" }
   | { type: "podium" }
   | { type: "set_rehearsal"; value: boolean }
+  | { type: "telao"; claro: boolean }
   | { type: "end" }
 
 export type AudienceCommand =
@@ -205,10 +211,22 @@ const bump = (s: SessionState): SessionState => ({ ...s, version: s.version + 1 
 /** Tamanho máximo da pergunta ao público no telão. */
 export const PERGUNTA_MAX = 200
 
+/**
+ * Autor (08/12/2026): "quando chega na tela do selo, eu quero que já fique liberado
+ * na tela para a pessoa no celular já liberar". Ao chegar numa pista da
+ * apresentação, ela já fica liberada (sem "Liberar pista"); o PRD continua só
+ * saindo do servidor depois da liberação, e o telão só abre o selo no comando dele.
+ */
+function liberaPistaAoChegar(state: SessionState, narrative: SessionNarrative): SessionState {
+  const scene = narrative.scenes[state.index]
+  const ev = scene?.overview?.role === "pista" ? scene.releases : undefined
+  return ev && !state.released.includes(ev) ? { ...state, released: [...state.released, ev] } : state
+}
+
 export function reduceHost(state: SessionState, cmd: HostCommand, ctx: Ctx): HostResult {
   const { now, narrative } = ctx
   if (state.status === "ended") return { state, error: "Sessão encerrada" }
-  if (state.status === "lobby" && cmd.type !== "start" && cmd.type !== "set_rehearsal" && cmd.type !== "end") {
+  if (state.status === "lobby" && cmd.type !== "start" && cmd.type !== "set_rehearsal" && cmd.type !== "telao" && cmd.type !== "end") {
     return { state, error: "A apresentação ainda não começou" }
   }
 
@@ -230,7 +248,7 @@ export function reduceHost(state: SessionState, cmd: HostCommand, ctx: Ctx): Hos
         return state.step < max ? { state: bump({ ...state, step: state.step + 1 }) } : { state }
       }
       // O pódio é opcional (pedido do autor, 26/11/2026): Próximo segue direto, mesmo com jogo.
-      return { state: bump(moveTo(state, state.index + 1, now)) }
+      return { state: bump(liberaPistaAoChegar(moveTo(state, state.index + 1, now), narrative)) }
     }
     case "podium": {
       // "Mostrar pódio": só quando o apresentador quiser, se alguém pontuou no jogo do slide.
@@ -248,9 +266,9 @@ export function reduceHost(state: SessionState, cmd: HostCommand, ctx: Ctx): Hos
       return { state: bump({ ...state, gameLive: { id: game.id, phase: "on", startedAt: now } }) }
     }
     case "prev":
-      return { state: bump(moveTo(state, state.index - 1, now)) }
+      return { state: bump(liberaPistaAoChegar(moveTo(state, state.index - 1, now), narrative)) }
     case "goto":
-      return { state: bump(moveTo(state, cmd.index, now)) }
+      return { state: bump(liberaPistaAoChegar(moveTo(state, cmd.index, now), narrative)) }
     case "pause":
       if (state.paused) return { state }
       return { state: bump({ ...state, paused: true, timing: { ...stopClock(state, now), pausedAt: now } }) }
@@ -313,6 +331,9 @@ export function reduceHost(state: SessionState, cmd: HostCommand, ctx: Ctx): Hos
       return { state: bump({ ...state, spotlight: cmd.skinId }) }
     case "set_rehearsal":
       return { state: bump({ ...state, rehearsal: cmd.value }) }
+    case "telao":
+      if ((state.telaoClaro ?? false) === cmd.claro) return { state }
+      return { state: bump({ ...state, telaoClaro: cmd.claro }) }
     case "end":
       return { state: bump({ ...state, status: "ended", paused: false, moment: null, timing: stopClock(state, now) }) }
   }

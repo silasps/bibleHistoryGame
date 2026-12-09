@@ -19,6 +19,10 @@ function trecho(id: string, desde?: string, ate?: string): string {
   return /[.!?]$/.test(out) ? out : `${out}.`
 }
 
+// Autor (08/12/2026): "eu quero que tenha um mistério até a chegada de Jesus, então pode
+// falar de redenção, plano redentivo, plano redentor, mas ainda não apresenta ele". Nas
+// semanas 1 a 7, o texto dele vai até antes do nome (cortes mínimos, marcados abaixo).
+//
 // Parágrafo do PRD de cada semana, do resumo do autor. Só sai do servidor
 // depois que o apresentador libera a semana (ao vivo) ou que o jogador abre o
 // selo da semana (jogo). O versículo para memorizar é público e fica em
@@ -28,14 +32,15 @@ const CONNECTIONS = z.array(WeekConnection).parse([
     week: 1,
     blocks: [
       "Aqui Deus promete resolver o problema, mas esta solução ainda é uma promessa, e os próximos capítulos de Gênesis e Êxodo vão trazer um pano de fundo para a entrada triunfal desta solução.",
-      "Deus não somente promete resolver o problema: Ele está ensinando um povo como exemplo para que “todas as famílias da terra sejam abençoadas da mesma forma”, a saber, através de Jesus.",
+      "Deus não somente promete resolver o problema: Ele está ensinando um povo como exemplo para que “todas as famílias da terra sejam abençoadas da mesma forma”.",
     ],
   },
   {
     week: 2,
     blocks: [
       "Deus estabeleceu uma série de rituais para que fosse possível Ele se relacionar com o povo e, como lá no jardim o homem havia sido separado de Deus, agora Ele encontra um meio de se relacionar novamente, fazendo um convite através de cada lei, ritual e mandamento.",
-      "O meio do livro, capítulo 16, vai falar sobre a expiação por todo o povo, o que conecta com a vida de Cristo.",
+      // Era "o que conecta com a vida de Cristo" (mistério até a semana 8).
+      "O meio do livro, capítulo 16, vai falar sobre a expiação por todo o povo, o que conecta com o plano redentor.",
     ],
   },
   // Rodada 6 (autor, 03/12/2026): onde não há parágrafo "PRD -", vale a breve explicação
@@ -46,7 +51,7 @@ const CONNECTIONS = z.array(WeekConnection).parse([
   {
     week: 4,
     blocks: [
-      "Diante de toda a maldade humana e do desejo insistente de se afastar do Senhor, Deus apresenta um caminho, sua graça, e dá esperança a todo aquele que o buscar de que sua oração será ouvida e sua terra será sarada; e essa graça, no Filho, é derramada de forma abundante.",
+      "Diante de toda a maldade humana e do desejo insistente de se afastar do Senhor, Deus apresenta um caminho, sua graça, e dá esperança a todo aquele que o buscar de que sua oração será ouvida e sua terra será sarada; e essa graça é derramada de forma abundante.",
     ],
   },
   {
@@ -56,7 +61,8 @@ const CONNECTIONS = z.array(WeekConnection).parse([
     ],
   },
   { week: 6, blocks: [trecho("r06-ezequiel-restauracao", "Entretanto, entre um juízo", "renovados no seu interior")] },
-  { week: 7, blocks: [trecho("r07-purificar")] },
+  // Até "redenção plena necessária" (o resumo segue com "ou seja, a redenção de Cristo").
+  { week: 7, blocks: [trecho("r07-purificar", undefined, "redenção plena necessária")] },
   { week: 8, blocks: [trecho("r08-ressurreicao", "Em outras palavras", "está se realizando")] },
   {
     week: 9,

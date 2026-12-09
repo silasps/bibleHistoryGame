@@ -35,6 +35,8 @@ export interface OverviewView {
   role: "abertura" | "item" | "jogo" | "beat" | "versiculo" | "pista" | "reflexao" | "conclusao" | "linha" | "fechamento" | "tema"
   /** Rodada 7: o tema no centro do telão e quantos tópicos dele já apareceram. */
   tema?: { id: string; n: number }
+  /** Destaque só da apresentação: os "Eu sou" de Jesus ou o mapa dos profetas. */
+  destaque?: "quem-e-jesus" | "eu-sou" | "profetas"
   /** Pergunta ao público que o autor está mostrando agora (texto dele). */
   pergunta?: string
   week?: number
@@ -153,6 +155,8 @@ export interface ProjectorView {
   roomCode: string
   status: SessionState["status"]
   paused: boolean
+  /** Telão claro: fundo claro e letras escuras (sala iluminada). */
+  telaoClaro: boolean
   moment: { kind: MomentKind; startedAt: number } | null
   participantCount: number
   lightsCount: number
@@ -275,6 +279,7 @@ function overviewView(state: SessionState, narrative: SessionNarrative): Overvie
     revealedItemIds,
     spotlightSkinId: state.spotlight ?? undefined,
     tema: o.tema,
+    destaque: o.destaque,
     pergunta: state.pergunta ?? undefined,
     linha: o.linha,
     pontos: o.pontos,
@@ -456,6 +461,7 @@ export function toProjectorView(
     roomCode: state.roomCode,
     status: state.status,
     paused: state.paused,
+    telaoClaro: state.telaoClaro ?? false,
     moment: state.moment,
     participantCount: Object.keys(state.participants).length,
     lightsCount: Object.keys(state.lights).length,

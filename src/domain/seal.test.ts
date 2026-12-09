@@ -26,10 +26,14 @@ const breakSeal = (s: SessionState, pid: string) =>
   reduceAudience(s, { type: "play", participantId: pid, gameId: game, value: SEAL_TAPS, done: true }, ctx)
 
 describe("selo do trilho", () => {
-  it("o celular só quebra o selo depois que o apresentador libera", () => {
+  it("ao chegar na pista, ela já fica liberada: o celular quebra o selo sem o apresentador apertar nada (autor, 08/12/2026)", () => {
+    // Antes de chegar na pista, o selo não quebra.
+    const antes = roomAt(scenes.indexOf(first) - 1)
+    expect(antes.released).not.toContain(ev)
+    expect(breakSeal(antes, "p1").result).toBe("rejected")
     const s = atFirstPista()
-    expect(breakSeal(s, "p1").result).toBe("rejected")
-    const r = breakSeal(release(s), "p1")
+    expect(s.released).toContain(ev)
+    const r = breakSeal(s, "p1")
     expect(r.result).toBe("accepted")
     expect(r.state.plays?.[game].p1).toMatchObject({ value: SEAL_TAPS, done: true })
     expect(reduceAudience(r.state, { type: "play", participantId: "p1", gameId: game, value: 999, done: true }, ctx).result).toBe("unchanged")
@@ -41,14 +45,12 @@ describe("selo do trilho", () => {
     expect(breakSeal(s, "p2").result).toBe("accepted")
   })
 
-  it("telão: fechado → liberado com contagem → aberto quando todos quebram", () => {
+  it("telão: liberado ao chegar, com contagem → aberto quando todos quebram", () => {
     let s = atFirstPista()
     const stage = () => toProjectorView(s, { scenes }, getEvidence).scene!
-    expect(stage().seal).toBe("fechado")
+    expect(stage().seal).toBe("liberado")
     expect(stage().sealInfo).toMatchObject({ trail: { n: 1, total: pistas.length }, opened: 0, players: 2 })
     expect(stage().sealInfo?.hint).toMatch(/Gênesis 3:15/)
-    s = release(s)
-    expect(stage().seal).toBe("liberado")
     s = breakSeal(s, "p1").state
     expect(stage()).toMatchObject({ seal: "liberado", sealInfo: { opened: 1, players: 2 } })
     s = breakSeal(s, "p2").state
@@ -56,11 +58,19 @@ describe("selo do trilho", () => {
   })
 
   it("o apresentador pode abrir o selo do telão sem esperar todos", () => {
-    let s = reduceHost(atFirstPista(), { type: "cue", kind: "selo" }, ctx).state
-    // Antes da liberação, o telão continua fechado.
-    expect(toProjectorView(s, { scenes }, getEvidence).scene?.seal).toBe("fechado")
-    s = reduceHost(release(s), { type: "cue", kind: "selo" }, ctx).state
+    const s = reduceHost(atFirstPista(), { type: "cue", kind: "selo" }, ctx).state
     expect(toProjectorView(s, { scenes }, getEvidence).scene?.seal).toBe("aberto")
+  })
+
+  it("só as pistas da apresentação se liberam sozinhas; o jogo de Gênesis continua com a liberação do apresentador", () => {
+    const g = getSequence("genesis")!
+    const gScenes = sequenceScenes(g.id)
+    const i = gScenes.findIndex((s) => s.releases)
+    expect(i).toBeGreaterThan(0)
+    let s = createSession({ roomCode: "ABCDEF", sequenceId: g.id, sceneIds: g.sceneIds, now: 0 })
+    s = reduceHost(s, { type: "start" }, { now: 1, narrative: { scenes: gScenes } }).state
+    s = reduceHost(s, { type: "goto", index: i }, { now: 2, narrative: { scenes: gScenes } }).state
+    expect(s.released).toEqual([])
   })
 
   it("celular: pista em destaque na cena, posição no trilho e selo quebrado só para quem quebrou", () => {

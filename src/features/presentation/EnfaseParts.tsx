@@ -37,10 +37,10 @@ export function EnfasePassos({ enfase, count, narrow }: { enfase: Enfase; count:
         const current = i === count - 1
         return (
           <motion.li key={p.text} initial={fx.motion ? { opacity: 0, y: 10 } : false} animate={{ opacity: current ? 1 : 0.62, y: 0 }} transition={{ duration: 0.45 }}>
-            <p className={`text-[1.15cqw] font-semibold uppercase tracking-[0.22em] ${enfase.contraexemplo && i === enfase.passos.length - 1 ? "text-[#ffb98a]" : "text-gold"}`}>
+            <p className={`${narrow ? "text-[1.15cqw]" : "text-[1.35cqw]"} font-semibold uppercase tracking-[0.22em] ${enfase.contraexemplo && i === enfase.passos.length - 1 ? "text-[#ffb98a]" : "text-gold"}`}>
               {p.rotulo} <span className="font-normal normal-case tracking-normal text-mist">· {formatRefs(p.refs, "short")}</span>
             </p>
-            <p className={`font-display leading-snug text-parchment ${current ? (narrow ? "text-[2.1cqw]" : "text-[2.35cqw]") : narrow ? "text-[1.6cqw]" : "text-[1.75cqw]"}`}>{p.text}</p>
+            <p className={`font-display leading-snug text-parchment ${current ? (narrow ? "text-[2.1cqw]" : "text-[2.6cqw]") : narrow ? "text-[1.6cqw]" : "text-[2cqw]"}`}>{p.text}</p>
           </motion.li>
         )
       })}

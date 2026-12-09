@@ -38,7 +38,7 @@ export const resumo07: ResumoExcerptInput[] = [
   {
     id: "r07-purificar",
     week: 7,
-    text: "O objetivo de Deus com o exílio era purificar o povo e funcionou. A idolatria perdeu seu lugar de centralidade, entretanto o povo continuava pecando em outras áreas, mostrando a necessidade de uma redenção completa. Com o passar dos anos eles foram para um outro extremo de legalismo considerando o próximo como menor do que eles mesmos. Toda essa conduta caída e sempre escorregando apontava para um redenção plena necessária, ou seja, a redenção de Cristo.",
+    text: "O objetivo de Deus com o exílio era purificar o povo e funcionou. A idolatria perdeu seu lugar de centralidade, entretanto o povo continuava pecando em outras áreas, mostrando a necessidade de uma redenção completa. Com o passar dos anos eles foram para um outro extremo de legalismo considerando o próximo como menor do que eles mesmos. Toda essa conduta caída e sempre escorregando apontava para uma redenção plena necessária, ou seja, a redenção de Cristo.",
     stageLine: "O exílio purificou o povo da idolatria, mas o pecado continuava em outras áreas.",
     itemIds: ["fim-at"],
   },

@@ -21,6 +21,9 @@
   --sage: #7fae8b;
   --rose: #e0715c;
 
+  /* O ponto de Jesus na linha final (no telão claro, dourado). */
+  --ponto-jesus: #fff6d8;
+
   /* Cresce com a narrativa (0..1); definida pelo StoryStage. */
   --illumination: 0.2;
 
@@ -142,6 +145,54 @@
   }
 }
 
+/*
+ * Telão claro (autor, 08/12/2026: projetor fraco em sala iluminada, onde o
+ * preto vira cinza). Troca a paleta só dentro do palco: fundo claro, letras
+ * escuras, dourado escuro. Jogos e cenas com imagem de fundo ([data-escuro])
+ * continuam com a paleta escura, porque o texto deles fica sobre a imagem.
+ */
+[data-telao="claro"] {
+  --night: #fbf8f2;
+  --ink: #f1ebdf;
+  --navy: #ebe3d3;
+  --navy-2: #e3d9c6;
+  --navy-3: #d9ccb4;
+  --sand: #5b4325;
+  --parchment: #111a2e;
+  --mist: #485165;
+  --gold: #8a5806;
+  --gold-bright: #6f4100;
+  --border: rgb(70 50 20 / 0.22);
+  --ponto-jesus: #c48a14;
+}
+[data-telao="claro"] [data-escuro] {
+  --night: #05070d;
+  --ink: #0a0f1c;
+  --navy: #0f182b;
+  --navy-2: #16223a;
+  --navy-3: #1f2f4d;
+  --sand: #d9c7a7;
+  --parchment: #f1e8d6;
+  --mist: #9aa4b8;
+  --gold: #d8a948;
+  --gold-bright: #f4d27a;
+  --border: rgb(216 190 140 / 0.14);
+}
+/* As cores dos itens (tons claros, feitos para o fundo escuro) viram dourado escuro; a vinheta escura some. */
+[data-telao="claro"] .cor-item:not([data-escuro] .cor-item) {
+  color: var(--gold) !important;
+}
+[data-telao="claro"] .vinheta:not([data-escuro] .vinheta) {
+  display: none;
+}
+[data-telao="claro"] .cor-hoje {
+  color: #2f7a4f !important;
+}
+/* As sombras de texto foram feitas para o fundo escuro; no claro, só borram. */
+[data-telao="claro"] :not([data-escuro], [data-escuro] *) {
+  text-shadow: none !important;
+}
+
 @layer components {
   /* Vinheta + brilho que cresce com --illumination. */
   .stage-glow {
@@ -151,6 +202,11 @@
       radial-gradient(ellipse 100% 100% at 50% 50%, transparent 40%, rgb(0 0 0 / 0.65) 100%),
       var(--night);
     transition: background 1.2s ease;
+  }
+  [data-telao="claro"] .stage-glow:not([data-escuro] .stage-glow) {
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 38%, rgb(244 210 122 / 0.16), transparent 70%),
+      var(--night);
   }
   .grain::after {
     content: "";

@@ -47,7 +47,8 @@ export function StageSeal({ seal, info, refs, evidenceId, hideText = false }: Pr
   const open = seal === "aberto"
   const prd = usePrdText(evidenceId, open && !hideText)
   const total = prd.join(" ").length
-  const prdSize = total > 420 ? "text-[1.9cqw]" : total > 260 ? "text-[2.2cqw]" : "text-[2.6cqw]"
+  // Letras maiores (autor, 08/12/2026: no projetor da sala, tudo ficou pequeno).
+  const prdSize = total > 420 ? "text-[2.25cqw]" : total > 260 ? "text-[2.65cqw]" : "text-[3.1cqw]"
   const share = info && info.players > 0 ? Math.min(1, info.opened / info.players) : 0
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center px-[6cqw] text-center">
@@ -66,8 +67,8 @@ export function StageSeal({ seal, info, refs, evidenceId, hideText = false }: Pr
       >
         {refs && <p className={`font-display text-gold-bright [text-shadow:0_0_3cqw_rgba(216,169,72,0.6)] ${prd.length ? "text-[3.4cqw]" : "text-[5cqw]"}`}>{refs.join(" · ")}</p>}
         {prd.length > 0 && (
-          <motion.div initial={fx.motion ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.6 }} className="relative z-10 mx-auto mt-[1.4cqh] max-w-[80cqw] space-y-[1.2cqh] rounded-[1.6cqw] border border-gold/30 bg-night/90 px-[3cqw] py-[2cqh] shadow-[0_0_4cqw_rgba(0,0,0,0.7)] backdrop-blur">
-            <p className="text-[1.4cqw] font-semibold uppercase tracking-[0.35em] text-gold">Plano Redentor de Deus</p>
+          <motion.div initial={fx.motion ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.6 }} className="relative z-10 mx-auto mt-[1.4cqh] max-w-[86cqw] space-y-[1.2cqh] rounded-[1.6cqw] border border-gold/30 bg-night/90 px-[3cqw] py-[2cqh] shadow-[0_0_4cqw_rgba(0,0,0,0.7)] backdrop-blur">
+            <p className="text-[1.7cqw] font-semibold uppercase tracking-[0.3em] text-gold">Plano Redentor de Deus</p>
             {prd.map((t) => (
               <p key={t} className={`font-display leading-snug text-parchment [text-wrap:balance] [text-shadow:0_0.2cqw_1.5cqw_rgba(0,0,0,0.9)] ${prdSize}`}>
                 {t}

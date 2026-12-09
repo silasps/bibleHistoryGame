@@ -84,7 +84,8 @@ export const TEMAS: Tema[] = z.array(Tema).parse([
 
   // ── Semana 5 · Primeiros Profetas ───────────────────────────────────────
   // Amós, Oseias e Jonas (Israel) e Isaías, Joel e Miqueias (Judá) já dividem um slide cada: as imagens entram juntas.
-  { id: "os-profetas-avisam", week: 5, title: "Os profetas avisam", intro: "r05-intro", topicos: [t("item-amos"), t("item-isaias")], fim: ["versiculo-05", "pista-05"] },
+  // O mapa dos profetas abre a semana dos profetas (autor, 08/12/2026): para quem e quando, até Malaquias.
+  { id: "os-profetas-avisam", week: 5, title: "Os profetas avisam", intro: "r05-intro", topicos: [t("destaque-profetas"), t("item-amos"), t("item-isaias")], fim: ["versiculo-05", "pista-05"] },
   {
     id: "a-assiria-e-os-reis-de-juda", week: 5, title: "A Assíria e os reis de Judá",
     topicos: [t("item-assiria"), t("item-queda-samaria"), t("item-ezequias"), t("item-cerco-jerusalem"), t("item-manasses")],
@@ -111,11 +112,13 @@ export const TEMAS: Tema[] = z.array(Tema).parse([
   // "Jesus" por extenso só depois de Gl 4:4, no "Aprofundar" de Herodes (decisão do autor).
   {
     id: "a-plenitude-dos-tempos", week: 8, title: "A plenitude dos tempos", intro: "r08-chegou",
-    topicos: [t("item-augusto"), t("item-nascimento-jesus"), t("momento-simeao"), t("item-jesus"), t("item-herodes-antipas")],
+    // Logo depois do nascimento, quem é ele diante da história (autor, 08/12/2026).
+    topicos: [t("item-augusto"), t("item-nascimento-jesus"), t("destaque-quem-e-jesus"), t("momento-simeao"), t("item-jesus"), t("item-herodes-antipas")],
   },
   {
     id: "o-reino-chegou", week: 8, title: "O Reino chegou",
-    topicos: [t("item-pilatos"), t("item-ministerio-jesus"), t("momento-nao-se-preocupem"), t("momento-cinco-paes"), t("momento-jovem-rico")],
+    // Os "Eu sou" de Jesus logo depois do Ministério (autor, 08/12/2026: "vai aparecendo gradativamente").
+    topicos: [t("item-pilatos"), t("item-ministerio-jesus"), t("destaque-eu-sou"), t("momento-nao-se-preocupem"), t("momento-cinco-paes"), t("momento-jovem-rico")],
   },
   // A cruz: a imagem primeiro; a Próxima seguinte abre a cruz no celular. At 1:8 vem antes da ascensão (At 1:9).
   { id: "a-cruz-e-a-ressurreicao", week: 8, title: "A cruz e a ressurreição", topicos: [t("topico-morte-ressurreicao", "item-morte-ressurreicao")], fim: ["versiculo-08", "pista-08", "versiculo-09"] },

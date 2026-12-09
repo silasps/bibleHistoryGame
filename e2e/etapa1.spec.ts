@@ -65,7 +65,7 @@ test("Etapa 1 na apresentação: o celular joga, o telão soma e a Queda apaga o
   // Rodada 7: na Criação e na Queda, a imagem do tópico vem antes da cena do jogo (o mesmo título): o jogo é a última.
   const go = (title: RegExp) => host.getByRole("navigation", { name: "Roteiro da sequência" }).getByRole("button", { name: title }).last().click()
   await host.getByRole("button", { name: /Começar a apresentação/ }).click()
-  await go(/^\d+\s*Criação/)
+  await go(/Jogo · a criação/)
   await phone.getByRole("button", { name: /haja luz/ }).click()
   await phone.getByRole("button", { name: "Revelar" }).click()
   await expect(projector.getByText("1 pessoa criando")).toBeVisible({ timeout: 10_000 })
@@ -74,7 +74,7 @@ test("Etapa 1 na apresentação: o celular joga, o telão soma e a Queda apaga o
   await expect(phone.getByRole("button", { name: "Lançar" })).toBeVisible()
   await expect(projector.locator("[data-surface=projector]")).toContainText("Acertos nos alvos bons")
 
-  await go(/^\d+\s*Queda\s*~/)
+  await go(/Jogo · a queda/)
   await expect(phone.getByText("Eles se esconderam da presença do Senhor Deus")).toBeVisible()
   await go(/Deus veste o homem/)
   await expect(projector.locator("[data-surface=projector]")).toContainText("primeiro sacrifício para vestir o homem")

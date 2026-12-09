@@ -46,12 +46,10 @@ describe("celular só na hora da ação", () => {
     expect(phone(s)).toMatchObject({ game: true, todo: "jogo" })
   })
 
-  it("pista: antes da liberação nada; depois, quebrar o selo", () => {
+  it("pista: já liberada ao chegar (autor, 08/12/2026); o telão chama e o celular quebra o selo", () => {
     const i = scenes.findIndex((sc) => sc.releases)
-    let s = roomAt(i)
-    expect(stage(s)).toBeNull()
-    expect(phone(s).clue).toBe(false)
-    s = host(s, { type: "release", evidenceId: scenes[i].releases! })
+    expect(phone(roomAt(i - 1)).clue).toBe(false)
+    const s = roomAt(i)
     expect(stage(s)).toBe("selo")
     expect(phone(s)).toMatchObject({ clue: true, todo: "selo" })
   })

@@ -5,6 +5,7 @@ import { buildBoard } from "./evidence"
 import { castVote, createPoll, openPoll, closePoll, tally } from "./poll"
 import { canTransition, transition, InvalidTransition } from "./scene-machine"
 import { createSession, reduceAudience, reduceHost, type Ctx, type SessionState } from "./session"
+import { toProjectorView } from "./projection"
 import { timingReport } from "./timing"
 
 const def = { options: [{ id: "a", label: "A" }, { id: "b", label: "B" }] }
@@ -137,6 +138,21 @@ describe("sessão ao vivo", () => {
     s = host(s, ctx(10), { type: "goto", index: last - 1 }, { type: "next" })
     expect(s.index).toBe(last)
     expect(s.step).toBe(0)
+  })
+
+  it("telão claro: o apresentador troca o fundo a qualquer hora (até antes de começar), e o telão recebe", () => {
+    const { state: s0, ctx } = genesisSession()
+    const narrative = ctx(0).narrative
+    expect(toProjectorView(s0, narrative, getEvidence).telaoClaro).toBe(false)
+    let s = host(s0, ctx(0), { type: "telao", claro: true })
+    expect(s.status).toBe("lobby")
+    expect(s.telaoClaro).toBe(true)
+    expect(toProjectorView(s, narrative, getEvidence).telaoClaro).toBe(true)
+    const v = s.version
+    s = host(s, ctx(1), { type: "telao", claro: true })
+    expect(s.version).toBe(v)
+    s = host(s, ctx(2), { type: "start" }, { type: "next" }, { type: "telao", claro: false })
+    expect(toProjectorView(s, narrative, getEvidence).telaoClaro).toBe(false)
   })
 
   it("Rodada 7: a pergunta do autor aparece no telão só enquanto ele mostra, e some ao trocar de cena", () => {

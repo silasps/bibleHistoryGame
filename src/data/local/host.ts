@@ -88,10 +88,13 @@ export class LocalHostController {
     const { state, error } = reduceHost(this.state, cmd, this.ctx())
     if (error) return error
     this.apply(state)
-    if (cmd.type === "release" && !this.syntheses[cmd.evidenceId]) {
-      const res = await fetchConnectionSynthesis(cmd.evidenceId)
+    // A síntese de cada pista liberada vem do servidor. Desde 08/12/2026 a pista da apresentação
+    // se libera ao chegar nela (sem o comando "release"), então busca a de toda pista liberada.
+    for (const evidenceId of state.released) {
+      if (this.syntheses[evidenceId]) continue
+      const res = await fetchConnectionSynthesis(evidenceId)
       if (res.ok) {
-        this.syntheses = { ...this.syntheses, [cmd.evidenceId]: res.synthesis }
+        this.syntheses = { ...this.syntheses, [evidenceId]: res.synthesis }
         this.persistAndPublish()
       }
     }

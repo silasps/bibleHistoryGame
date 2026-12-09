@@ -232,10 +232,15 @@ describe("Rodada 6: ênfases para jovens, linha em destaque e fechamento", () =>
   const pointsOf = (s: (typeof scenes)[number]) =>
     s.overview?.role === "item" && s.overview.itemId ? [s.overview.itemId, ...(s.overview.alsoItemIds ?? [])] : s.overview?.role === "beat" && s.overview.beatId ? [`m-${s.overview.beatId}`] : []
 
-  it("o roteiro inteiro cabe em 45 min, contando todos os jogos ao vivo como parada", async () => {
+  it("a fala cabe em 45 min com folga; com os 10 jogos ao vivo, passa um pouco, por decisão do autor", async () => {
     const { GAME_STOP_SECONDS, ROOM_GAMES } = await import("./jogos")
-    const seconds = scenes.reduce((n, s) => n + s.estimatedSeconds, 0) + ROOM_GAMES.length * GAME_STOP_SECONDS
-    expect(seconds / 60).toBeLessThanOrEqual(PRESENTATION_MAX_MINUTES)
+    const fala = scenes.reduce((n, s) => n + s.estimatedSeconds, 0)
+    // Sem os jogos, sobra tempo para as perguntas ao público (30 s cada).
+    expect(fala / 60).toBeLessThanOrEqual(PRESENTATION_MAX_MINUTES - 2)
+    // Autor, 08/12/2026: com os slides "Quem é ele", "Eu sou" e o mapa dos profetas, a conta dá
+    // uns 46 min com os 10 jogos, e ele decidiu "sem pular, por enquanto" (o ensaio decide).
+    // Este teto avisa se algo novo entrar sem falar com ele; a Área de preparação avisa acima de 45.
+    expect((fala + ROOM_GAMES.length * GAME_STOP_SECONDS) / 60).toBeLessThanOrEqual(PRESENTATION_MAX_MINUTES + 1.5)
   })
 
   it("os slides de revelação pessoal saíram; os de C&N continuam, um por semana, com a revelação pessoal junto (25 s)", () => {

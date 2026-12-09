@@ -70,7 +70,11 @@ export function ProjectorStage({ view, joinUrl, className, preview = false, audi
   }, [visual.trainKey, playsSound, stinger])
 
   return (
-    <div className={cn("relative aspect-video w-full overflow-hidden bg-night [container-type:size]", className)} data-surface={surface}>
+    <div
+      className={cn("relative aspect-video w-full overflow-hidden bg-night [container-type:size]", className)}
+      data-surface={surface}
+      data-telao={view?.telaoClaro ? "claro" : undefined}
+    >
       {!view && (
         <div className="grid h-full place-items-center text-[2cqw] text-mist" role="status">
           Aguardando a sala…
@@ -97,8 +101,10 @@ export function ProjectorStage({ view, joinUrl, className, preview = false, audi
       )}
 
       {view?.status === "running" && scene && !(scene.overview && OVERVIEW_ROLES.includes(scene.overview.role)) && (
-        <>
-          <StageBackground scene={scene} visual={visual} className="absolute inset-0" />
+        // Cenas com imagem de fundo (histórias): continuam escuras no telão claro. A pista (o PRD) segue o telão.
+        <div data-escuro={scene.overview?.role === "pista" ? undefined : ""} className="contents">
+          {/* No telão claro, a pista fica sem a ilustração do pergaminho (feita para o fundo escuro). */}
+          {view.telaoClaro && scene.overview?.role === "pista" ? <div className="stage-glow absolute inset-0" /> : <StageBackground scene={scene} visual={visual} className="absolute inset-0" />}
           {view.lightsCount > 0 && <LightsSky count={view.lightsCount} className="absolute inset-x-0 top-0 h-2/3" />}
 
           {/* Selo / fio dourado da conexão: só imagem, dica, contagem e referência. */}
@@ -147,7 +153,7 @@ export function ProjectorStage({ view, joinUrl, className, preview = false, audi
               </div>
             </div>
           )}
-        </>
+        </div>
       )}
 
       {view?.status === "ended" && (
@@ -159,8 +165,11 @@ export function ProjectorStage({ view, joinUrl, className, preview = false, audi
         </div>
       )}
 
-      {view?.status === "running" && !scene?.game?.startable && scene?.game?.phase === "on" && scene.game.top && scene.game.top.length > 0 && <LivePodium entries={scene.game.top} max={scene.game.max} />}
-      {view?.status === "running" && scene?.game?.startable && scene.game.phase === "on" && <LiveGameCard game={scene.game} />}
+      {/* Os jogos continuam escuros no telão claro. */}
+      <div data-escuro className="contents">
+        {view?.status === "running" && !scene?.game?.startable && scene?.game?.phase === "on" && scene.game.top && scene.game.top.length > 0 && <LivePodium entries={scene.game.top} max={scene.game.max} />}
+        {view?.status === "running" && scene?.game?.startable && scene.game.phase === "on" && <LiveGameCard game={scene.game} />}
+      </div>
 
       <AnimatePresence>
         {counting && <Counting key="contando" size="stage" />}
@@ -173,7 +182,11 @@ export function ProjectorStage({ view, joinUrl, className, preview = false, audi
             </div>
           </motion.div>
         )}
-        {view?.moment?.kind === "haja-luz" && !preview && <HajaLuzStage key={view.moment.startedAt} />}
+        {view?.moment?.kind === "haja-luz" && !preview && (
+          <div key={view.moment.startedAt} data-escuro className="contents">
+            <HajaLuzStage />
+          </div>
+        )}
       </AnimatePresence>
       {/* Hora de pegar o celular: fora das ações, o celular fica em repouso. */}
       <AnimatePresence>{phoneAction && <PhoneCue key={phoneAction} action={phoneAction} extra={phoneAction === "luz" ? `${view!.lightsCount} de ${view!.participantCount}` : undefined} />}</AnimatePresence>

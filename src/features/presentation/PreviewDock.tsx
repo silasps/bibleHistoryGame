@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils"
 import { DeepDive, hasDeepDive } from "./DeepDive"
 import { NoteButton, type NotesApi } from "./PresenterNotes"
 import { PresenterTopics } from "./PresenterTopics"
+import { tituloNoPainel } from "./TemaPanorama"
 
 /**
  * Ícone da barra: apagado quando a cena não tem aquilo; dourado com um ponto
@@ -188,7 +189,7 @@ export function PreviewDock(p: Props) {
             {p.cue}
           </p>
           {/* O título da cena atual é o título principal do painel. */}
-          <h1 className="truncate text-sm font-normal text-parchment">{scene.title}</h1>
+          <h1 className="truncate text-sm font-normal text-parchment">{tituloNoPainel(scene)}</h1>
           {p.nextTitle && <p className="truncate text-xs text-mist">A seguir: {p.nextTitle}</p>}
         </div>
         <div

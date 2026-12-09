@@ -1,7 +1,9 @@
 "use client"
 
-import { ChevronDown, Eye, EyeOff, LayoutList, MessageCircleQuestion } from "lucide-react"
-import { useState } from "react"
+import { ChevronDown, Eye, EyeOff, LayoutList, MessageCircleQuestion, Mic } from "lucide-react"
+import { useEffect, useState } from "react"
+import { loadFalaDoAutor } from "@/app/actions/fala"
+import type { LinhaDaFala } from "@/content/fala"
 import { Button } from "@/components/ui/button"
 import { getEnfase } from "@/content/etapas/enfases"
 import { getTema, perguntaKey, TEMPO_TEMA } from "@/content/overview/roteiro"
@@ -11,6 +13,21 @@ import type { Scene } from "@/content/schema"
 import { PERGUNTA_MAX } from "@/domain/session"
 import { cn } from "@/lib/utils"
 import type { NotesApi } from "./PresenterNotes"
+
+/** A fala do autor (server-only, só com acesso de apresentador): busca uma vez por página. */
+let falaCache: Promise<Record<string, LinhaDaFala[]>> | undefined
+function useFalaDoAutor(): Record<string, LinhaDaFala[]> {
+  const [fala, setFala] = useState<Record<string, LinhaDaFala[]>>({})
+  useEffect(() => {
+    let vivo = true
+    falaCache ??= loadFalaDoAutor().then((r) => (r.ok ? r.fala : {}))
+    falaCache.then((f) => vivo && setFala(f)).catch(() => {})
+    return () => {
+      vivo = false
+    }
+  }, [])
+  return fala
+}
 
 /**
  * O tema da cena atual: o dela ou, nas cenas que vêm depois de um tópico (jogo, versículo, pista), o último tema.
@@ -25,17 +42,38 @@ export function temaAtual(scenes: Scene[], index: number): { id: string; n: numb
   return undefined
 }
 
+/** Nome dos jogos da Etapa 1 e da cruz no painel (o título da cena é o do item, igual ao da imagem). */
+const JOGO_NO_PAINEL: Record<string, string> = {
+  criacao: "Jogo · a criação (∞)",
+  jardim: "Jogo · o jardim",
+  queda: "Jogo · a queda",
+  cruz: "Jogo · a cruz (os pontos voltam)",
+}
+
+/**
+ * Nome da cena no painel e no celular (autor, 08/12/2026: estava "Adão e Eva" e, a
+ * seguir, "Adão e Eva" de novo). A imagem do tópico fica com o nome do item; a
+ * cena do jogo, com o nome do jogo.
+ */
+export function tituloNoPainel(scene: Scene | undefined): string | undefined {
+  if (!scene) return undefined
+  const g = scene.game
+  if (g && !g.startable) return `🎮 ${g.title ?? JOGO_NO_PAINEL[g.id] ?? `Jogo · ${scene.title}`}`
+  return scene.title
+}
+
 /** O que a Próxima faz agora (só no painel). */
 export function proximaLabel(scene: Scene | undefined, next: Scene | undefined, gameStarted: boolean): string | undefined {
   if (scene?.game?.startable && !gameStarted) return `Próxima: começar o jogo “${scene.game.title ?? scene.game.id}”`
   if (!next) return undefined
   const o = next.overview
   if (o?.role === "tema") return `Próxima: tema “${next.title}”`
+  if (o?.destaque) return `Próxima: ${next.title}`
   if (o?.tema) return `Próxima: imagem de ${next.title}`
   if (o?.role === "versiculo") return `Próxima: ${next.title.replace(/^Versículo do plano · /, "versículo ")}`
   if (o?.role === "pista") return `Próxima: ${next.title} (o selo)`
   if (o?.role === "reflexao") return `Próxima: ${next.title}`
-  if (next.game) return `Próxima: ${next.title} (jogo no celular)`
+  if (next.game) return `Próxima: ${tituloNoPainel(next)} (no celular)`
   return `Próxima: ${next.title}`
 }
 
@@ -64,9 +102,16 @@ export function TemaPanorama({
 }) {
   const atual = temaAtual(scenes, index)
   const tema = atual ? getTema(atual.id) : undefined
-  const [aberto, setAberto] = useState<string | null>(null)
+  // O tópico atual já vem aberto (o que falar nele); ao trocar de cena, volta a abrir o atual.
+  const [escolha, setEscolha] = useState<{ index: number; id: string | null } | null>(null)
+  const [falaAberta, setFalaAberta] = useState(true)
+  const falas = useFalaDoAutor()
   if (!tema || !atual) return null
+  const fala = falas[tema.id] ?? []
   const topicos = topicosDoTema(tema.id)
+  const atualId = atual.n > 0 ? topicos[atual.n - 1]?.sceneId : undefined
+  const aberto = escolha && escolha.index === index ? escolha.id : (atualId ?? null)
+  const setAberto = (id: string | null) => setEscolha({ index, id })
   const byId = new Map(scenes.map((s) => [s.id, s]))
   const key = perguntaKey(tema.id)
   const texto = notes.notes[key] ?? ""
@@ -83,6 +128,29 @@ export function TemaPanorama({
       <h2 className="font-display text-2xl leading-tight text-gold-bright">{tema.title}</h2>
       {next && <p className="rounded-lg border border-gold/30 bg-gold/5 px-3 py-1.5 text-sm text-sand">{next}</p>}
 
+      {/* A sua fala deste tema (a sua mensagem de 08/12/2026, em tópicos). */}
+      {fala.length > 0 && (
+        <div className="rounded-xl border border-sage/40 bg-sage/5">
+          <button type="button" onClick={() => setFalaAberta(!falaAberta)} className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left" aria-expanded={falaAberta}>
+            <span className="flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-sage">
+              <Mic className="size-4" aria-hidden /> Sua fala · {fala.length} {fala.length === 1 ? "tópico" : "tópicos"}
+            </span>
+            <ChevronDown className={cn("size-4 text-mist transition-transform", falaAberta && "rotate-180")} aria-hidden />
+          </button>
+          {falaAberta && (
+            <ol className="space-y-2 border-t border-sage/20 px-3 py-2">
+              {fala.map((f) => (
+                <li key={f.text} className="text-[0.95rem] leading-snug text-parchment">
+                  {f.text}
+                  {f.refs && <span className="ml-1.5 whitespace-nowrap text-xs text-sand">{f.refs}</span>}
+                  {f.confira && <span className="mt-0.5 block text-xs leading-snug text-[#ffcf9e]">Confira: {f.confira}</span>}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      )}
+
       <ol className="space-y-1.5">
         {topicos.map((tp, i) => {
           const scene = byId.get(tp.sceneId)
@@ -92,7 +160,8 @@ export function TemaPanorama({
           const enfase = tp.enfaseId ? getEnfase(tp.enfaseId) : undefined
           const open = aberto === tp.sceneId
           const nota = notes.notes[tp.sceneId]?.trim()
-          const falar = open && scene ? topicosDaCena(scene).linhas : []
+          const falar = open && scene ? (scene.overview?.destaque ? (scene.steps ?? []).map((s) => s.text) : topicosDaCena(scene).linhas) : []
+          const para = tp.cards.find((c) => c.para)?.para
           return (
             <li key={tp.sceneId} className={cn("rounded-xl border", current ? "border-gold bg-gold/10" : "border-border", done && "opacity-60")}>
               <button type="button" onClick={() => setAberto(open ? null : tp.sceneId)} className="flex w-full items-start gap-3 px-3 py-2 text-left" aria-expanded={open}>
@@ -107,6 +176,7 @@ export function TemaPanorama({
                       {[marco && `★ marco · ${TEMPO_TEMA.marco} s`, enfase && `✦ ênfase${enfase.contraexemplo ? " (contraexemplo)" : ""}`, tp.game && `🎮 ${tp.game}`, tp.verse && `📖 ${tp.verse}`, nota && "📝 nota"].filter(Boolean).join(" · ")}
                     </span>
                   </span>
+                  {para && <span className="mt-0.5 block text-xs font-semibold text-sand">{para}</span>}
                   {tp.line && <span className="mt-0.5 block text-sm leading-snug text-mist">{tp.line}</span>}
                 </span>
                 <ChevronDown className={cn("mt-1 size-4 shrink-0 text-mist transition-transform", open && "rotate-180")} aria-hidden />

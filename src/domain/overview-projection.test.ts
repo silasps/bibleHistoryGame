@@ -68,7 +68,8 @@ describe("Visão Geral no telão", () => {
     const seen = new Map<number, number>()
     for (const { state, scenes: sc } of everyState("visao-geral", true)) {
       const o = toProjectorView(state, { scenes: sc }, getEvidence).scene?.overview
-      if (o?.role === "item" && o.etapa) {
+      // Os destaques (os "Eu sou" e o mapa dos profetas) não são itens da linha do tempo.
+      if (o?.role === "item" && o.etapa && o.itemId) {
         expect(o.revealedItemIds).toContain(o.itemId)
         expect(o.revealedItemIds.every((id) => itemsOfEtapa(o.etapa!).some((i) => i.id === id))).toBe(true)
         expect(o.revealedItemIds.length).toBeGreaterThanOrEqual(seen.get(o.etapa) ?? 0)

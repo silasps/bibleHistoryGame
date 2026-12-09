@@ -14,7 +14,7 @@ async function gotoScene(host: Page, title: RegExp) {
   await host.getByRole("navigation", { name: "Roteiro da sequência" }).getByRole("button", { name: title }).click()
 }
 
-test("demonstração local: a linha do tempo conduz e a pista da semana só abre depois da liberação", async ({ context }) => {
+test("demonstração local: a linha do tempo conduz; a pista chega liberada e o PRD só abre depois do selo", async ({ context }) => {
   const host = await context.newPage()
   await host.goto("/presenter")
   await expect(host.getByText("Visão Geral da Bíblia")).toBeVisible()
@@ -55,7 +55,8 @@ test("demonstração local: a linha do tempo conduz e a pista da semana só abre
   const stage = projector.locator("[data-surface=projector]")
   await expect(stage).toContainText("Criação")
   await expect(stage).toContainText("± 4000 a.C.")
-  await expect(stage).not.toContainText("Deus cria e organiza, de forma esplêndida, todas as coisas.")
+  // Desde 08/12/2026, a imagem do tópico ocupa o telão com o título, a data e a frase do resumo.
+  await expect(stage).toContainText("Deus cria e organiza, de forma esplêndida, todas as coisas.")
   await expect(host.getByText("Deus cria e organiza, de forma esplêndida, todas as coisas.").first()).toBeVisible()
   // A Próxima seguinte abre o jogo da Criação: o celular vira o minijogo (toque para a luz).
   await host.keyboard.press("PageDown")
@@ -69,7 +70,8 @@ test("demonstração local: a linha do tempo conduz e a pista da semana só abre
   await expect(stage).not.toContainText(AUTHOR_PRD)
   await expect(stage).not.toContainText(FORBIDDEN)
   // No painel, a prévia do telão mostra só a referência: o texto fica escondido.
-  const preview = host.locator("[data-surface=projector]")
+  // A primeira prévia é a do slide atual (a da coluna da direita é o próximo slide).
+  const preview = host.locator("[data-surface=projector]").first()
   await expect(preview).toContainText("Gênesis 3:15")
   await expect(preview).not.toContainText("Porei inimizade")
   // O lembrete revela uma palavra por clique e depois tudo.
@@ -79,15 +81,11 @@ test("demonstração local: a linha do tempo conduz e a pista da semana só abre
   await host.getByRole("button", { name: "Mostrar tudo" }).click()
   await expect(host.getByRole("button", { name: /Lembrar o versículo/ })).toBeDisabled()
 
-  // A pista chega selada: o telão mostra o selo e a dica; o celular descansa até a liberação.
+  // Autor (08/12/2026): ao chegar na pista, ela já fica liberada (sem "Liberar pista"): o telão mostra
+  // o selo e chama para o celular, e o celular mostra o selo para quebrar. O PRD só depois do selo.
   await gotoScene(host, /Pista 1 do plano/)
   await expect(stage).toContainText("1º selo do trilho")
   await expect(stage).toContainText("Abre depois do versículo Gênesis 3:15")
-  await expect(phone.getByText("Olhe para o telão")).toBeVisible()
-  await expect(phone.locator("body")).not.toContainText(AUTHOR_PRD)
-
-  // Liberou: o telão chama para o celular e o celular mostra o selo para quebrar.
-  await host.getByRole("button", { name: /Liberar pista/ }).first().click()
   await expect(stage).toContainText("Olhe o seu celular")
   await expect(phone.getByText(/É a sua vez/)).toBeVisible()
   await expect(stage).toContainText("Toquem no selo pelo celular")
@@ -108,7 +106,7 @@ test("demonstração local: a linha do tempo conduz e a pista da semana só abre
 test.describe("ao vivo com Supabase", () => {
   test.skip(!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY, "Supabase não configurado")
 
-  test("dois celulares independentes recebem a pista da semana só depois da liberação", async ({ browser }) => {
+  test("dois celulares independentes recebem a pista ao chegar nela e o PRD só depois de quebrar o selo", async ({ browser }) => {
     const host = await (await browser.newContext()).newPage()
     await host.goto("/presenter")
     await host.getByRole("button", { name: "Criar sala ao vivo" }).click()
@@ -127,10 +125,11 @@ test.describe("ao vivo com Supabase", () => {
     // Tópico sem ação: os celulares descansam e mandam olhar o telão.
     for (const p of phones) await expect(p.getByText("Olhe para o telão")).toBeVisible({ timeout: 10_000 })
 
-    await gotoScene(host, /Pista 1 do plano/)
+    // Antes de chegar na pista, o servidor não manda o PRD a ninguém.
     const before = await phones[0].evaluate(async (c) => (await fetch(`/api/rooms/${c}/audience`)).text(), code)
     expect(before).not.toContain(AUTHOR_PRD)
-    await host.getByRole("button", { name: /Liberar pista/ }).first().click()
+    // Ao chegar, a pista já fica liberada (autor, 08/12/2026); o celular mostra o selo, e o PRD só depois de quebrar.
+    await gotoScene(host, /Pista 1 do plano/)
     for (const p of phones) await expect(p.getByText(/Toque no selo para quebrar/)).toBeVisible({ timeout: 10_000 })
     await tapSeal(phones[0])
     await expect(phones[0].getByText(AUTHOR_PRD, { exact: false })).toBeVisible({ timeout: 10_000 })

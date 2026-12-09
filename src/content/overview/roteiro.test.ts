@@ -80,6 +80,15 @@ describe("Rodada 7: a apresentação por temas", () => {
     expect(herodes?.afterItemId).toBe("herodes")
   })
 
+  it("mistério até a chegada de Jesus: os textos dos selos das semanas 1 a 7 não o nomeiam (autor, 08/12/2026)", async () => {
+    const { getWeekConnection } = await import("@/content/released/overview")
+    for (let w = 1; w <= 7; w++) {
+      const blocks = getWeekConnection(w)?.blocks ?? []
+      expect(blocks.length, `semana ${w}`).toBeGreaterThan(0)
+      for (const b of blocks) expect(JSON.stringify(b), `semana ${w}`).not.toMatch(/Jesus|Cristo|\bFilho\b/)
+    }
+  })
+
   it("os títulos são curtos, sem travessão, e a frase de abertura de cada semana é do resumo do autor", () => {
     for (const t of TEMAS) {
       expect(t.title, t.id).not.toContain("—")

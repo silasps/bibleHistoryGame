@@ -158,13 +158,13 @@ export function BibleTimeline({ week, etapa, items, title: titleProp, variant = 
             <div
               className={cn(
                 "mt-[0.3cqh] max-w-full",
-                variant === "stage" && "rounded-[0.6cqh] bg-night/95 px-[0.5cqh] shadow-[0_0_1cqh_0.6cqh_color-mix(in_oklab,var(--color-night)_95%,transparent)]",
+                variant === "stage" && "rounded-[0.6cqh] bg-night/95 px-[0.5cqh] shadow-[0_0_1cqh_0.6cqh_color-mix(in_oklab,var(--night)_95%,transparent)]",
               )}
             >
-              <p className="text-[1.95cqh] font-semibold leading-tight" style={{ color }}>
+              <p className="cor-item text-[2.2cqh] font-semibold leading-tight" style={{ color }}>
                 {c.item.label}
               </p>
-              <p className="text-[1.55cqh] leading-tight text-mist">
+              <p className="text-[1.75cqh] leading-tight text-mist">
                 {[c.item.sub, formatSpan(c.item)].filter(Boolean).join(" · ")}
               </p>
             </div>

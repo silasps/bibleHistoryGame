@@ -101,7 +101,8 @@ export function LinhaUnica({ variant, pontos = [], depth = [] }: { variant: "vaz
           const isJesus = i === jesusAt
           const named = MARCOS.has(item.id)
           const up = acima.has(item.id)
-          const color = isJesus ? "#fff6d8" : ITEM_COLORS[item.color]
+          // Jesus: luz clara no telão escuro; no telão claro, dourado (--ponto-jesus em globals.css).
+          const color = isJesus ? "var(--ponto-jesus)" : ITEM_COLORS[item.color]
           return (
             <motion.div
               key={item.id}
@@ -156,7 +157,7 @@ export function LinhaUnica({ variant, pontos = [], depth = [] }: { variant: "vaz
             transition={{ duration: 2, repeat: Infinity }}
             aria-hidden
           />
-          <span className="absolute right-0 top-[3cqw] whitespace-nowrap font-display text-[2.4cqw] font-semibold text-[#bff0d8]">{LINHA_FINAL.hoje}</span>
+          <span className="absolute right-0 top-[3cqw] whitespace-nowrap cor-hoje font-display text-[2.4cqw] font-semibold text-[#bff0d8]">{LINHA_FINAL.hoje}</span>
         </motion.div>
       )}
 

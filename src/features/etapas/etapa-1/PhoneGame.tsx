@@ -224,8 +224,21 @@ function PointsBurst({ kind, done }: { kind: "infinito" | "zera"; done: boolean 
  * A cruz (Rodada 6, pedido do autor): o convite e a cruz para tocar. Não há
  * pontuação por desempenho: quem toca recupera todos os pontos e alcança a meta.
  */
-function CrossPhone({ received, onReceive }: { received: boolean; onReceive: () => void }) {
+function CrossPhone({ received: confirmado, onReceive }: { received: boolean; onReceive: () => void }) {
   const fx = useFx();
+  // Autor (08/12/2026): "cliquei várias vezes e só depois de muito tempo que apareceu a mensagem".
+  // A resposta é na hora do toque; o ponto vai para o servidor em seguida (e de novo, se não confirmar).
+  const [tocou, setTocou] = useState(false);
+  const received = confirmado || tocou;
+  const enviar = useRef(onReceive);
+  useEffect(() => {
+    enviar.current = onReceive;
+  }, [onReceive]);
+  useEffect(() => {
+    if (!tocou || confirmado) return;
+    const t = setTimeout(() => enviar.current(), 3000);
+    return () => clearTimeout(t);
+  }, [tocou, confirmado]);
   return (
     <section className="flex flex-1 flex-col items-center justify-center gap-5 px-4 text-center" aria-live="polite">
       {!received && <p className="font-display text-3xl leading-tight text-parchment [text-wrap:balance]">{CRUZ.convite}</p>}
@@ -234,6 +247,7 @@ function CrossPhone({ received, onReceive }: { received: boolean; onReceive: () 
         onClick={() => {
           if (received) return;
           vibrate(HAPTIC.vote);
+          setTocou(true);
           onReceive();
         }}
         disabled={received}
