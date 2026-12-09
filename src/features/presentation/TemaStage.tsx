@@ -382,21 +382,36 @@ function Vencer({ depth, kicker }: { depth: number; kicker?: string }) {
   return (
     <>
       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_75%_70%_at_50%_45%,color-mix(in_oklab,var(--night)_30%,transparent)_0%,var(--night)_100%)]" />
-      {/* O rosto aparece devagar, do fundo, em tela cheia; o texto fica embaixo, sobre a parte escura. */}
+      {/*
+        O rosto aparece devagar, do fundo (retrato quadrado do autor): grande no centro, com as bordas
+        se desfazendo no escuro e a própria imagem, desfocada, como luz ao redor. O texto fica embaixo;
+        nas frases seguintes, o rosto fica mais apagado para o texto ler bem.
+      */}
       <AnimatePresence>
         {rosto && (
           <motion.div
             key="rosto"
             aria-hidden
             className="absolute inset-0"
-            initial={fx.motion ? { opacity: 0, scale: 1.08 } : false}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={fx.motion ? { opacity: 0 } : false}
+            animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: fx.motion ? 3.2 : 0, ease: "easeOut" }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={imagem ?? reserva} alt="" draggable={false} className={cn("absolute inset-0 h-full w-full", imagem ? "object-cover" : "object-contain pb-[34cqh] pt-[4cqh]")} />
-            <div className="absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-night via-night/70 to-transparent" />
+            <img src={imagem ?? reserva} alt="" draggable={false} className="absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-[3cqw]" />
+            <div className="absolute inset-x-0 top-[3cqh] flex justify-center">
+              <motion.img
+                src={imagem ?? reserva}
+                alt=""
+                draggable={false}
+                className="h-[70cqh] w-[70cqh] object-cover [mask-image:radial-gradient(ellipse_50%_50%_at_50%_46%,black_52%,transparent_100%)]"
+                initial={fx.motion ? { scale: 1.08 } : false}
+                animate={{ scale: 1, opacity: passos.length ? 0.32 : 1 }}
+                transition={{ scale: { duration: fx.motion ? 4 : 0, ease: "easeOut" }, opacity: { duration: fx.motion ? 0.8 : 0 } }}
+              />
+            </div>
+            <div className="absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-t from-night via-night/75 to-transparent" />
           </motion.div>
         )}
       </AnimatePresence>
