@@ -259,9 +259,11 @@ describe("Rodada 6: ênfases para jovens, linha em destaque e fechamento", () =>
 
   it("cada ênfase está num slide da história, ganha o tempo dela e segue a ordem da Bíblia", async () => {
     const { ENFASES } = await import("./enfases")
-    const order = ENFASES.map((e) => scenes.findIndex((s) => s.overview?.enfaseId === e.id))
+    // Na história completa (sem ocultar nada): uma ênfase pode estar num slide oculto por padrão.
+    const completa = sequenceScenes("visao-geral", [])
+    const order = ENFASES.map((e) => completa.findIndex((s) => s.overview?.enfaseId === e.id))
     for (const [i, e] of ENFASES.entries()) {
-      const s = scenes[order[i]]
+      const s = completa[order[i]]
       expect(s, e.id).toBeDefined()
       const marco = isMarco(e.itemId ?? undefined) && s.overview?.itemId === e.itemId
       expect(s.estimatedSeconds - TEMPO_TEMA.comum * (s.overview?.alsoItemIds?.length ?? 0), e.id).toBe((e.nivel === "forte" ? TEMPO_TEMA.enfaseForte : TEMPO_TEMA.enfaseCurta) + (marco ? TEMPO_TEMA.marcoComEnfase : 0))

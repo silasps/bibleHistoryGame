@@ -34,7 +34,7 @@ export interface PollView {
 export interface OverviewView {
   role: "abertura" | "item" | "jogo" | "beat" | "versiculo" | "pista" | "reflexao" | "conclusao" | "linha" | "fechamento" | "tema"
   /** Rodada 7: o tema no centro do telão e quantos tópicos dele já apareceram. */
-  tema?: { id: string; n: number }
+  tema?: { id: string; n: number; ocultos?: string[] }
   /** Destaque só da apresentação: os "Eu sou" de Jesus ou o mapa dos profetas. */
   destaque?: "ninive" | "sarca" | "quem-e-jesus" | "eu-sou" | "obras" | "profetas" | "vencer" | "perder" | "martirio" | "joao-escreve" | "revelacao"
   /** Pergunta ao público que o autor está mostrando agora (texto dele). */

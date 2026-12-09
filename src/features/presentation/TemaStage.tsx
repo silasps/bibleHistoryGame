@@ -29,7 +29,8 @@ export function TemaStage({ overview }: { overview: OverviewView }) {
   const tema = overview.tema ? getTema(overview.tema.id) : undefined
   if (!tema || !overview.tema) return null
   const n = overview.tema.n
-  const topicos = topicosDoTema(tema.id)
+  // Só os tópicos que esta sala mostra (os desmarcados em "Organizar" saem da faixa e da contagem).
+  const topicos = topicosDoTema(tema.id, overview.tema.ocultos)
   const all = topicos.flatMap((tp, i) => tp.cards.map((card) => ({ card, topico: i })))
   // A faixa do tema só tem os pontos da história (os destaques não são datas da linha do tempo).
   const naLinha = all.filter((a) => !a.card.key.startsWith("destaque-") && !a.card.semPonto)

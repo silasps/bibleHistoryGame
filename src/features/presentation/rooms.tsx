@@ -9,6 +9,7 @@ import { DemoBadge } from "@/components/story/DemoBadge"
 import { SilentSound } from "@/fx/useSound"
 import { useLocalAudience, useLocalProjector } from "@/data/local/clients"
 import { useLocalHost } from "@/data/local/host"
+import { lerOcultos } from "@/data/local/organizacao"
 import { joinUrlFor, siteOrigin, type ProjectorRoomApi, type RoomMode } from "@/data/ports"
 import { useLiveAudience, useLiveHost, useLiveProjector } from "@/data/supabase/client"
 import { AudienceScreen } from "./AudienceScreen"
@@ -22,7 +23,8 @@ import { ProjectorStage } from "./ProjectorStage"
 const projectorUrl = (code: string, mode: RoomMode) => `/projector/${code}${mode === "demo" ? "?modo=demo" : ""}`
 
 export function DemoPresenter({ code, sequenceId, rehearsal, remote = false }: { code: string; sequenceId: string; rehearsal: boolean; remote?: boolean }) {
-  const room = useLocalHost(code, { sequenceId, rehearsal })
+  // A organização salva neste navegador (o que ficou desmarcado em "Organizar") vale para a sala nova.
+  const room = useLocalHost(code, { sequenceId, rehearsal, ocultos: lerOcultos(sequenceId) })
   return <PresenterConsole room={room} code={code} joinUrl={joinUrlFor(code, "demo", siteOrigin())} projectorUrl={projectorUrl(code, "demo")} remote={remote} />
 }
 

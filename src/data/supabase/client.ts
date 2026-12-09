@@ -10,7 +10,7 @@ import {
   playLive,
 } from "@/app/actions/live";
 import type { LinkState } from "@/components/story/ConnectionStatus";
-import { getEvidence, sequenceScenes } from "@/content";
+import { getEvidence, roomScenes } from "@/content";
 import {
   toProjectorView,
   type AudienceView,
@@ -172,7 +172,7 @@ export function useLiveHost(
       if (before) {
         const local = reduceHost(before, cmd, {
           now: Date.now(),
-          narrative: { scenes: sequenceScenes(before.sequenceId) },
+          narrative: { scenes: roomScenes(before) },
         });
         if (local.error) return local.error;
         current.current = local.state;
@@ -236,7 +236,7 @@ export function useLiveHost(
         t: "view",
         view: toProjectorView(
           data,
-          { scenes: sequenceScenes(data.sequenceId) },
+          { scenes: roomScenes(data) },
           getEvidence,
         ),
       });

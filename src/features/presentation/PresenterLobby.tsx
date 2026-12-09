@@ -1,12 +1,13 @@
 "use client"
 
-import { FlaskConical, Radio } from "lucide-react"
+import { FlaskConical, ListChecks, Radio } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
 import { toast } from "sonner"
 import { createLiveRoom } from "@/app/actions/live"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { useOcultosSalvos } from "@/data/local/organizacao"
 import { generateRoomCode } from "@/data/room-code"
 import { cn } from "@/lib/utils"
 
@@ -15,6 +16,7 @@ interface Seq {
   title: string
   description: string
   minutes: number
+  organizavel?: { segundos: Record<string, number>; padrao: string[] }
 }
 
 export function PresenterLobby({ sequences, liveAvailable, accessRequired }: { sequences: Seq[]; liveAvailable: boolean; accessRequired: boolean }) {
@@ -23,6 +25,13 @@ export function PresenterLobby({ sequences, liveAvailable, accessRequired }: { s
   const [rehearsal, setRehearsal] = useState(false)
   const [accessCode, setAccessCode] = useState("")
   const [pending, start] = useTransition()
+  const seq = sequences.find((s) => s.id === sequenceId)!
+  // A organização salva neste navegador (sem ela, os cortes dos ensaios).
+  const salvo = useOcultosSalvos(sequenceId)
+  const org = seq.organizavel
+  const ocultos = org ? (salvo.ocultos ?? org.padrao) : []
+  const marcadas = org ? Object.keys(org.segundos).filter((id) => !ocultos.includes(id)) : []
+  const minutos = org ? Math.round(marcadas.reduce((n, id) => n + org.segundos[id], 0) / 60) : seq.minutes
 
   const demo = () => {
     const code = generateRoomCode()
@@ -30,7 +39,7 @@ export function PresenterLobby({ sequences, liveAvailable, accessRequired }: { s
   }
   const live = () =>
     start(async () => {
-      const res = await createLiveRoom({ sequenceId, rehearsal, accessCode: accessCode || undefined })
+      const res = await createLiveRoom({ sequenceId, rehearsal, accessCode: accessCode || undefined, ocultos: org ? ocultos : undefined })
       if ("error" in res) toast.error(res.error)
       else router.push(`/presenter/${res.code}`)
     })
@@ -51,11 +60,25 @@ export function PresenterLobby({ sequences, liveAvailable, accessRequired }: { s
               <input type="radio" name="seq" value={s.id} checked={sequenceId === s.id} onChange={() => setSequenceId(s.id)} className="sr-only" />
               <p className="font-display text-2xl text-parchment">{s.title}</p>
               <p className="mt-1 text-sm text-mist">{s.description}</p>
-              <p className="mt-2 text-xs text-sand">Estimativa: ~{s.minutes} min</p>
+              <p className="mt-2 text-xs text-sand">Estimativa: ~{s.id === sequenceId ? minutos : s.minutes} min</p>
             </label>
           ))}
         </div>
       </fieldset>
+
+      {/* Organizar (autor, 09/12/2026): marcar o que aparece; o resto fica oculto, como no PowerPoint. */}
+      {org && (
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-gold/40 bg-gold/5 p-4">
+          <ListChecks className="size-6 shrink-0 text-gold" aria-hidden />
+          <p className="min-w-0 flex-1 text-sm text-parchment">
+            <span className="font-semibold">{marcadas.length}</span> de {Object.keys(org.segundos).length} slides marcados · ~{minutos} min
+            <span className="block text-xs text-mist">{salvo.ocultos ? "A sua organização (salva neste navegador)" : "Padrão: os cortes dos ensaios"}</span>
+          </p>
+          <Link href="/presenter/organizar" className={buttonVariants({ variant: "outline" })}>
+            Organizar
+          </Link>
+        </div>
+      )}
 
       <label className="flex items-center gap-3 text-sm text-parchment">
         <input type="checkbox" checked={rehearsal} onChange={(e) => setRehearsal(e.target.checked)} className="size-5 accent-[var(--gold)]" />

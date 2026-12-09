@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { AppHeader } from "@/components/app/AppHeader"
-import { sequences, sequenceScenes } from "@/content"
+import { allSequenceScenes, defaultHidden, isOrganizable, sequences, sequenceScenes } from "@/content"
 import { isLiveConfigured } from "@/data/supabase/admin"
 import { PresenterLobby } from "@/features/presentation/PresenterLobby"
 
@@ -13,6 +13,10 @@ export default function PresenterPage() {
     title: s.title,
     description: s.description,
     minutes: Math.round(sequenceScenes(s.id).reduce((sum, sc) => sum + sc.estimatedSeconds, 0) / 60),
+    // "Organizar" (autor, 09/12/2026): o tempo de cada cena, para somar só as marcadas.
+    organizavel: isOrganizable(s.id)
+      ? { segundos: Object.fromEntries(allSequenceScenes(s.id).map((sc) => [sc.id, sc.estimatedSeconds])), padrao: defaultHidden(s.id) }
+      : undefined,
   }))
   return (
     <div className="min-h-dvh bg-night">

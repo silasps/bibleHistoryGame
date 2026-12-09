@@ -233,7 +233,8 @@ export const Scene = z
          * Rodada 7: apresentação por temas. `n` = quantos tópicos do tema já
          * apareceram no telão (0 no título; k no k-ésimo tópico).
          */
-        tema: z.object({ id: z.string().regex(/^[a-z0-9-]+$/), n: z.number().int().min(0) }).optional(),
+        // `ocultos`: tópicos deste tema que a sala não mostra (anotado em `aplicarOcultos`).
+        tema: z.object({ id: z.string().regex(/^[a-z0-9-]+$/), n: z.number().int().min(0), ocultos: z.array(z.string()).optional() }).optional(),
         /** Destaque só da apresentação (autor, 08/12/2026): os "Eu sou" de Jesus e o mapa dos profetas. */
         destaque: z.enum(["ninive", "sarca", "quem-e-jesus", "eu-sou", "obras", "profetas", "vencer", "perder", "martirio", "joao-escreve", "revelacao"]).optional(),
         /** Linha do tempo em destaque (Rodada 6): vazia no começo, inteira até hoje no fim. */

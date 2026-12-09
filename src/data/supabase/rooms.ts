@@ -1,6 +1,6 @@
 import "server-only"
 
-import { getSequence, sequenceScenes } from "@/content"
+import { getSequence, roomScenes } from "@/content"
 import { generateRoomCode } from "@/data/room-code"
 import {
   createSession,
@@ -87,13 +87,15 @@ export async function loadRoom(code: string): Promise<{ row: RoomRow; state: Ses
   return { row, state: { ...row.state, participants, polls, lights: lit, plays } }
 }
 
-export async function createRoom(sequenceId: string, rehearsal: boolean): Promise<{ code: string; secret: string }> {
+export async function createRoom(sequenceId: string, rehearsal: boolean, ocultos?: string[]): Promise<{ code: string; secret: string }> {
   const seq = getSequence(sequenceId)
   if (!seq) throw new Error("Sequência desconhecida")
   const secret = newSecret()
   for (let attempt = 0; attempt < 5; attempt++) {
     const code = generateRoomCode()
-    const state = createSession({ roomCode: code, sequenceId: seq.id, sceneIds: seq.sceneIds, rehearsal, now: Date.now() })
+    // A sala guarda as cenas que o apresentador desmarcou em "Organizar" (e só as marcadas viram slides).
+    const sceneIds = roomScenes({ sequenceId: seq.id, ocultos }).map((s) => s.id)
+    const state = createSession({ roomCode: code, sequenceId: seq.id, sceneIds, rehearsal, ocultos, now: Date.now() })
     const { error } = await admin()
       .from("rooms")
       .insert({ code, host_secret_hash: hashSecret(secret), sequence_id: seq.id, state, version: 0 })
@@ -120,7 +122,7 @@ export async function applyHostCommand(
     if (!row) return { error: "Sala não encontrada ou expirada" }
     if (!secretMatches(secret, row.host_secret_hash)) return { error: "Sem permissão de apresentador" }
     const loaded = { row, state: stageOnly(row.state) }
-    const narrative = { scenes: sequenceScenes(row.sequence_id) }
+    const narrative = { scenes: roomScenes(loaded.state) }
     // "Mostrar pódio" precisa saber se alguém pontuou no jogo do slide.
     const game = cmd.type === "podium" ? narrative.scenes[loaded.state.index]?.game : undefined
     const input = game && game.max > 0 ? { ...loaded.state, plays: { [game.id]: await scoredPlays(code, game.id) } } : loaded.state
@@ -213,7 +215,7 @@ export async function castVote(
   if (!loaded) return { ok: false, error: "Sala não encontrada" }
   if (!participant) return { ok: false, error: "Entre na sala para votar" }
   // Valida com o mesmo reducer da demo (enquete aberta, opção existente).
-  const narrative = { scenes: sequenceScenes(loaded.row.sequence_id) }
+  const narrative = { scenes: roomScenes(loaded.state) }
   const { result } = reduceAudience(
     loaded.state,
     { type: "vote", participantId: participant.id, pollId, optionId },
@@ -243,7 +245,7 @@ export async function recordPlay(
   const [loaded, participant] = await Promise.all([loadRoom(code), participantFor(code, token)])
   if (!loaded || !participant) return false
   // Mesmo reducer da demo: só o jogo da cena atual, valor dentro do limite, sem voltar atrás.
-  const narrative = { scenes: sequenceScenes(loaded.row.sequence_id) }
+  const narrative = { scenes: roomScenes(loaded.state) }
   const { state, result } = reduceAudience(loaded.state, { type: "play", participantId: participant.id, gameId, value, done }, { now: Date.now(), narrative })
   if (result !== "accepted") return result === "unchanged"
   const next = state.plays![gameId][participant.id]

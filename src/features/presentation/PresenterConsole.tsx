@@ -33,7 +33,7 @@ import Link from "next/link"
 import { remoteControlLink } from "@/app/actions/live"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
-import { getEvidence, sequenceScenes } from "@/content"
+import { getEvidence, roomScenes } from "@/content"
 import { getCharacter } from "@/content/characters"
 import { getEtapa } from "@/content/etapas"
 import { getItem, getWeek } from "@/content/overview"
@@ -110,7 +110,7 @@ const TELAO_KEY = "bph-telao"
 export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, remote = false }: Props) {
   const { state } = room
   const [confirming, setConfirming] = useState<"end" | "delete" | null>(null)
-  const scenes = useMemo(() => (state ? sequenceScenes(state.sequenceId) : []), [state])
+  const scenes = useMemo(() => (state ? roomScenes(state) : []), [state])
   const scene = state ? scenes[state.index] : undefined
   const next = state ? scenes[state.index + 1] : undefined
   const poll = scene?.poll
@@ -145,9 +145,9 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
   const rubrica = scene?.id === "pausa-abertura" ? RUBRIC.intro : scene?.id === "pausa-conclusao" ? RUBRIC.conclusion : undefined
   // Rodada 7: o tema da cena (ou do tópico de que vieram o jogo e o versículo), para o panorama.
   const temaDoPainel = state ? temaAtual(scenes, state.index) : undefined
-  const temaContador = (t: { id: string; n: number }) => {
+  const temaContador = (t: { id: string; n: number; ocultos?: string[] }) => {
     const k = TEMAS.findIndex((x) => x.id === t.id) + 1
-    const total = topicosDoTema(t.id).length
+    const total = topicosDoTema(t.id, t.ocultos).length
     return `Tema ${k} de ${TEMAS.length}${scene?.overview?.tema && t.n > 0 ? ` · tópico ${t.n} de ${total}` : ""}`
   }
   const verse = useMemo(() => {

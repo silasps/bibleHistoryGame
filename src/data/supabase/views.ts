@@ -1,7 +1,7 @@
 import "server-only"
 
 import { cookies } from "next/headers"
-import { getEvidence, sequenceScenes } from "@/content"
+import { getEvidence, roomScenes } from "@/content"
 import { getReleasedSynthesis } from "@/content/released"
 import type { ReleasedSynthesis } from "@/content/schema"
 import { isRoomCode, normalizeRoomCode } from "@/data/room-code"
@@ -28,7 +28,7 @@ export async function roomOr404(rawCode: string) {
 export async function projectorResponse(rawCode: string) {
   const room = await roomOr404(rawCode)
   if ("response" in room) return room.response
-  const narrative = { scenes: sequenceScenes(room.row.sequence_id) }
+  const narrative = { scenes: roomScenes(room.state) }
   return json(toProjectorView(room.state, narrative, getEvidence))
 }
 
@@ -46,7 +46,7 @@ export async function audienceResponse(rawCode: string) {
     const s = getReleasedSynthesis(id)
     if (s) released[id] = s
   }
-  const narrative = { scenes: sequenceScenes(room.row.sequence_id) }
+  const narrative = { scenes: roomScenes(room.state) }
   return json(toAudienceView(room.state, narrative, getEvidence, participant?.id ?? null, released))
 }
 

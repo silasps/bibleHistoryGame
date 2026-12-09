@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react"
 import { fetchConnectionSynthesis } from "@/app/actions/synthesis"
-import { getEvidence, getSequence, sequenceScenes } from "@/content"
+import { getEvidence, getSequence, roomScenes } from "@/content"
 import type { ReleasedSynthesis } from "@/content/schema"
 import { toAudienceView, toProjectorView } from "@/domain/projection"
 import {
@@ -27,6 +27,8 @@ interface Saved {
 export interface LocalRoomInit {
   sequenceId: string
   rehearsal: boolean
+  /** Cenas desmarcadas em "Organizar" (sem: os ocultos por padrão). */
+  ocultos?: string[]
 }
 
 /**
@@ -49,7 +51,16 @@ export class LocalHostController {
     const seq = init ? getSequence(init.sequenceId) : undefined
     this.state =
       saved?.state ??
-      (seq ? createSession({ roomCode: code, sequenceId: seq.id, sceneIds: seq.sceneIds, rehearsal: init?.rehearsal, now: Date.now() }) : null)
+      (seq
+        ? createSession({
+            roomCode: code,
+            sequenceId: seq.id,
+            sceneIds: roomScenes({ sequenceId: seq.id, ocultos: init?.ocultos }).map((s) => s.id),
+            rehearsal: init?.rehearsal,
+            ocultos: init?.ocultos,
+            now: Date.now(),
+          })
+        : null)
     this.syntheses = saved?.syntheses ?? {}
     this.tabs = new Set(saved?.tabs ?? [])
   }
@@ -73,7 +84,7 @@ export class LocalHostController {
   }
 
   private ctx() {
-    return { now: Date.now(), narrative: { scenes: sequenceScenes(this.state!.sequenceId) } }
+    return { now: Date.now(), narrative: { scenes: roomScenes(this.state!) } }
   }
 
   private apply(next: SessionState) {
@@ -129,7 +140,7 @@ export class LocalHostController {
 
   private publish() {
     if (!this.state || !this.channel) return
-    const narrative = { scenes: sequenceScenes(this.state.sequenceId) }
+    const narrative = { scenes: roomScenes(this.state) }
     const projector = toProjectorView(this.state, narrative, getEvidence)
     writeJSON(projectorCacheKey(this.code), projector)
     this.channel.post({ t: "projector-view", view: projector })
@@ -153,7 +164,7 @@ export class LocalHostController {
   }
 
   voteRandomly() {
-    const scene = this.state ? sequenceScenes(this.state.sequenceId)[this.state.index] : undefined
+    const scene = this.state ? roomScenes(this.state)[this.state.index] : undefined
     const poll = scene?.poll
     if (!poll || this.state?.polls[poll.id]?.status !== "open") return
     // Pesos aleatórios por enquete deixam o resultado menos uniforme.
@@ -178,7 +189,7 @@ export class LocalHostController {
   }
 
   playRandomly() {
-    const game = this.state ? sequenceScenes(this.state.sequenceId)[this.state.index]?.game : undefined
+    const game = this.state ? roomScenes(this.state)[this.state.index]?.game : undefined
     if (!game || game.max === 0) return
     for (const id of this.simIds()) {
       const value = Math.max(1, Math.round(game.max * (0.3 + Math.random() * 0.7)))
@@ -188,7 +199,7 @@ export class LocalHostController {
   }
 
   breakSeals() {
-    const scene = this.state ? sequenceScenes(this.state.sequenceId)[this.state.index] : undefined
+    const scene = this.state ? roomScenes(this.state)[this.state.index] : undefined
     const evidenceId = scene?.releases
     if (!evidenceId || !this.state?.released.includes(evidenceId)) return
     for (const id of this.simIds()) {

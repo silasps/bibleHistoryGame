@@ -48,11 +48,21 @@ async function presenterAllowed(accessCode: string | undefined): Promise<boolean
   return !required || accessCode === required
 }
 
-export async function createLiveRoom(input: { sequenceId: string; rehearsal: boolean; accessCode?: string }) {
+/** Cenas desmarcadas em "Organizar": ids de cena conhecidos, no máximo 400. */
+const Ocultos = z.array(z.string().regex(/^[a-z0-9-]+$/).max(80)).max(400)
+
+export async function createLiveRoom(input: { sequenceId: string; rehearsal: boolean; accessCode?: string; ocultos?: string[] }) {
   if (!isLiveConfigured()) return { error: "Supabase não configurado" } as const
   if (!(await presenterAllowed(input.accessCode))) return { error: "Código de apresentador incorreto" } as const
-  if (!getSequence(input.sequenceId)) return { error: "Sequência inválida" } as const
-  const { code, secret } = await createRoom(input.sequenceId, !!input.rehearsal)
+  const seq = getSequence(input.sequenceId)
+  if (!seq) return { error: "Sequência inválida" } as const
+  const parsed = input.ocultos === undefined ? undefined : Ocultos.safeParse(input.ocultos)
+  if (parsed && !parsed.success) return { error: "Organização inválida" } as const
+  // Só cenas da sequência; e ao menos uma tem de sobrar.
+  const known = new Set(seq.sceneIds)
+  const ocultos = parsed?.data.filter((id) => known.has(id))
+  if (ocultos && ocultos.length >= known.size) return { error: "Marque pelo menos um slide" } as const
+  const { code, secret } = await createRoom(input.sequenceId, !!input.rehearsal, ocultos)
   ;(await cookies()).set(hostCookie(code), secret, COOKIE_OPTIONS)
   return { code } as const
 }

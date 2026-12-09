@@ -4,7 +4,8 @@ import { cincoMotoristas } from "./analogies/cinco-motoristas"
 import { muroTrem } from "./analogies/muro-trem"
 import { getBook } from "./books"
 import { genesis13 } from "./episodes/genesis-1-3/episode"
-import { overviewEpisode, PRESENTATION_SCENE_IDS, SOLO_SCENE_IDS } from "./overview/sequence"
+import { aplicarOcultos, overviewEpisode, PRESENTATION_SCENE_IDS, SOLO_SCENE_IDS } from "./overview/sequence"
+import { OCULTOS_PADRAO } from "./overview/roteiro"
 import { filledGameSlots, pauseSceneId, reflectionSlots, soloPauseScene } from "./reflections"
 import { scaffolds } from "./scaffolds"
 import { Act, Episode, type BibleRef, type EpisodeInput, type Evidence, type Scene } from "./schema"
@@ -192,7 +193,34 @@ export function soloEtapaScenes(): Scene[] {
   return SOLO_SCENE_IDS.filter((id) => !gameOnlyScenes.has(id)).map((id) => sceneIndex.get(id)!.scene)
 }
 
-/** Cenas de uma sequência, na ordem da apresentação. */
-export function sequenceScenes(sequenceId: string): Scene[] {
+/** Todas as cenas de uma sequência, também as ocultas (a lista de "Organizar"). */
+export function allSequenceScenes(sequenceId: string): Scene[] {
   return (getSequence(sequenceId)?.sceneIds ?? []).map((id) => sceneIndex.get(id)!.scene)
 }
+
+/** Sequência que se organiza (marcar e desmarcar cenas), como ocultar slides no PowerPoint. */
+export const isOrganizable = (sequenceId: string) => sequenceId === "visao-geral"
+
+const organized = new Map<string, Scene[]>()
+/**
+ * Cenas de uma sequência, na ordem da apresentação, sem as ocultas. `ocultos`: as cenas que o
+ * apresentador desmarcou para a sala (salas antigas não têm: valem os ocultos por padrão).
+ */
+export function sequenceScenes(sequenceId: string, ocultos?: readonly string[]): Scene[] {
+  const all = allSequenceScenes(sequenceId)
+  if (!isOrganizable(sequenceId)) return all
+  const key = `${sequenceId}|${ocultos ? [...ocultos].sort().join(",") : "padrao"}`
+  let list = organized.get(key)
+  if (!list) {
+    list = aplicarOcultos(all, ocultos ? new Set(ocultos) : OCULTOS_PADRAO)
+    if (organized.size > 20) organized.clear()
+    organized.set(key, list)
+  }
+  return list
+}
+
+/** As cenas de uma sala (a sequência dela, sem as cenas que ela oculta). */
+export const roomScenes = (state: { sequenceId: string; ocultos?: readonly string[] }) => sequenceScenes(state.sequenceId, state.ocultos)
+
+/** Cenas ocultas por padrão (os cortes dos ensaios do autor). */
+export const defaultHidden = (sequenceId: string): string[] => (isOrganizable(sequenceId) ? [...OCULTOS_PADRAO] : [])

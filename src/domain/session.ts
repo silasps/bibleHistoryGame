@@ -58,6 +58,11 @@ export interface SessionState {
    * Salas antigas não têm; vale como escuro.
    */
   telaoClaro?: boolean
+  /**
+   * Cenas que o apresentador desmarcou em "Organizar" (autor, 09/12/2026: ocultar, como no
+   * PowerPoint). Salas antigas não têm: valem os ocultos por padrão. `sceneIds` já vem sem elas.
+   */
+  ocultos?: string[]
   polls: Record<string, PollState>
   released: string[]
   participants: Record<string, Participant>
@@ -143,6 +148,7 @@ export function createSession(input: {
   sequenceId: string
   sceneIds: string[]
   rehearsal?: boolean
+  ocultos?: string[]
   now: number
 }): SessionState {
   return {
@@ -154,6 +160,7 @@ export function createSession(input: {
     status: "lobby",
     paused: false,
     rehearsal: input.rehearsal ?? false,
+    ...(input.ocultos ? { ocultos: input.ocultos } : {}),
     polls: {},
     released: [],
     participants: {},

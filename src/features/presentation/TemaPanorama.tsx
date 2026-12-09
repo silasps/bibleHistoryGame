@@ -33,11 +33,11 @@ function useFalaDoAutor(): Record<string, LinhaDaFala[]> {
  * O tema da cena atual: o dela ou, nas cenas que vêm depois de um tópico (jogo, versículo, pista), o último tema.
  * Na abertura e no fechamento (fora das semanas), nenhum.
  */
-export function temaAtual(scenes: Scene[], index: number): { id: string; n: number } | undefined {
+export function temaAtual(scenes: Scene[], index: number): { id: string; n: number; ocultos?: string[] } | undefined {
   if (!scenes[index] || semanaDaCena(scenes[index].id) === undefined) return undefined
   for (let i = index; i >= 0; i--) {
     const t = scenes[i]?.overview?.tema
-    if (t) return i === index ? t : { id: t.id, n: topicosDoTema(t.id).length }
+    if (t) return i === index ? t : { id: t.id, n: topicosDoTema(t.id, t.ocultos).length, ocultos: t.ocultos }
   }
   return undefined
 }
@@ -108,7 +108,7 @@ export function TemaPanorama({
   const falas = useFalaDoAutor()
   if (!tema || !atual) return null
   const fala = falas[tema.id] ?? []
-  const topicos = topicosDoTema(tema.id)
+  const topicos = topicosDoTema(tema.id, atual.ocultos)
   const atualId = atual.n > 0 ? topicos[atual.n - 1]?.sceneId : undefined
   const aberto = escolha && escolha.index === index ? escolha.id : (atualId ?? null)
   const setAberto = (id: string | null) => setEscolha({ index, id })

@@ -5,7 +5,7 @@ import { ENFASES } from "../etapas/enfases"
 import { ROOM_GAMES } from "../etapas/jogos"
 import { isSchoolItem } from "../etapas/escola"
 import { excerpts, items } from "."
-import { CARTAO_JUNTO, CARTOES_REPETIDOS, FORA_DA_APRESENTACAO, MARCOS, TEMAS } from "./roteiro"
+import { CARTAO_JUNTO, CARTOES_REPETIDOS, FORA_DA_APRESENTACAO, MARCOS, OCULTOS_PADRAO, TEMAS } from "./roteiro"
 import { semanaDaCena, topicosDoTema } from "./sequence"
 
 describe("Rodada 7: a apresentação por temas", () => {
@@ -14,12 +14,31 @@ describe("Rodada 7: a apresentação por temas", () => {
   const at = (id: string) => ids.indexOf(id)
   const cards = TEMAS.flatMap((t) => topicosDoTema(t.id).flatMap((tp) => tp.cards))
 
-  it("cada cena do modo solo entra uma vez só na apresentação (menos as aberturas de etapa)", () => {
-    const fora = new Set([...FORA_DA_APRESENTACAO].map((id) => `item-${id}`))
-    const solo = soloEtapaScenes().map((s) => s.id).filter((id) => !/^etapa-\d+$/.test(id) && !fora.has(id))
-    for (const id of solo) expect(ids.filter((x) => x === id), id).toHaveLength(1)
-    expect(new Set(ids).size).toBe(ids.length)
-    expect(ids.some((id) => /^etapa-\d+$/.test(id))).toBe(false)
+  it("cada cena do modo solo entra uma vez só na história completa (menos as aberturas de etapa)", () => {
+    // Domiciano não tem slide: a imagem dele entra no de Patmos.
+    const completa = sequenceScenes("visao-geral", []).map((s) => s.id)
+    const junto = new Set(Object.keys(CARTAO_JUNTO).map((id) => `item-${id}`))
+    const solo = soloEtapaScenes().map((s) => s.id).filter((id) => !/^etapa-\d+$/.test(id) && !junto.has(id))
+    for (const id of solo) expect(completa.filter((x) => x === id), id).toHaveLength(1)
+    expect(new Set(completa).size).toBe(completa.length)
+    expect(completa.some((id) => /^etapa-\d+$/.test(id))).toBe(false)
+  })
+
+  it("Organizar (autor, 09/12/2026): o que ele tira fica oculto, não some; a sala mostra só o que está marcado", () => {
+    const completa = sequenceScenes("visao-geral", []).map((s) => s.id)
+    for (const id of OCULTOS_PADRAO) {
+      expect(completa, id).toContain(id)
+      expect(ids, id).not.toContain(id)
+    }
+    expect(ids).toEqual(completa.filter((id) => !OCULTOS_PADRAO.has(id)))
+    // Desmarcar um tópico renumera o tema e o tira da faixa do telão.
+    const sem = sequenceScenes("visao-geral", [...OCULTOS_PADRAO, "item-noe"])
+    const diluvio = sem.find((s) => s.id === "item-diluvio")!
+    expect(diluvio.overview?.tema).toMatchObject({ id: "o-mundo-se-afasta", n: 1, ocultos: ["item-noe"] })
+    expect(topicosDoTema("o-mundo-se-afasta", diluvio.overview?.tema?.ocultos).map((t) => t.sceneId)).not.toContain("item-noe")
+    // O jogo de Nínive roda uma vez só, mesmo com Amós de volta.
+    const comAmos = sequenceScenes("visao-geral", [...OCULTOS_PADRAO].filter((id) => id !== "item-amos"))
+    expect(comAmos.filter((s) => s.game?.id === "ninive").map((s) => s.id)).toEqual(["destaque-ninive"])
   })
 
   it("cada item da linha do tempo da escola aparece como imagem em exatamente um tópico", () => {
@@ -36,7 +55,7 @@ describe("Rodada 7: a apresentação por temas", () => {
   it("cada tema tem de 1 a 6 tópicos (ou só o título), no máximo 7 imagens, e o título de cada imagem cabe numa linha", () => {
     // Só o título (autor, 09/12/2026): "Entre os Testamentos", tudo sendo preparado para a plenitude dos tempos.
     const soTitulo = new Set(["entre-os-testamentos"])
-    expect(TEMAS.filter((t) => t.topicos.length === 0).map((t) => t.id)).toEqual([...soTitulo])
+    expect(TEMAS.filter((t) => topicosDoTema(t.id).length === 0).map((t) => t.id)).toEqual([...soTitulo])
     for (const t of TEMAS) {
       const tp = topicosDoTema(t.id)
       if (!soTitulo.has(t.id)) expect(tp.length, t.id).toBeGreaterThan(0)
@@ -67,18 +86,19 @@ describe("Rodada 7: a apresentação por temas", () => {
     for (const id of ["item-criacao", "item-adao-eva", "jogo-arvore", "item-queda", "item-morte-ressurreicao"]) expect(scenes[at(id)].overview?.tema, id).toBeUndefined()
   })
 
-  it("todos os jogos, as ênfases e os marcos estão na apresentação", () => {
-    for (const g of ROOM_GAMES) expect(scenes.some((s) => s.game?.id === g.id && s.overview?.tema), g.id).toBe(true)
+  it("todos os jogos, as ênfases e os marcos estão na apresentação (na história completa)", () => {
+    const completa = sequenceScenes("visao-geral", [])
+    for (const g of ROOM_GAMES) expect(completa.some((s) => s.game?.id === g.id && s.overview?.tema), g.id).toBe(true)
     for (const id of ["criacao", "jardim", "arvore", "queda", "vestes", "fora", "cruz"]) expect(scenes.some((s) => s.game?.id === id), id).toBe(true)
-    for (const e of ENFASES) expect(scenes.some((s) => s.overview?.enfaseId === e.id && s.overview.tema), e.id).toBe(true)
+    for (const e of ENFASES) expect(completa.some((s) => s.overview?.enfaseId === e.id && s.overview.tema), e.id).toBe(true)
     expect(MARCOS.size).toBe(18)
     for (const m of MARCOS) expect(cards.find((c) => c.key === m)?.marco, m).toBe(true)
   })
 
   it("o tópico mostra a imagem na sua vez: o título começa em 0, e cada tópico conta mais um", () => {
     for (const t of TEMAS) {
-      expect(scenes[at(`tema-${t.id}`)].overview?.tema).toEqual({ id: t.id, n: 0 })
-      topicosDoTema(t.id).forEach((tp, k) => expect(scenes[at(tp.sceneId)].overview?.tema, tp.sceneId).toEqual({ id: t.id, n: k + 1 }))
+      expect(scenes[at(`tema-${t.id}`)].overview?.tema).toMatchObject({ id: t.id, n: 0 })
+      topicosDoTema(t.id).forEach((tp, k) => expect(scenes[at(tp.sceneId)].overview?.tema, tp.sceneId).toMatchObject({ id: t.id, n: k + 1 }))
     }
   })
 

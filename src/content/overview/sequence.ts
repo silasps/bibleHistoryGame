@@ -12,7 +12,7 @@ import { DESTAQUES, EU_SOU, OBRAS, JOAO_ESCREVE, PERDER, profetaDoItem, QUEM_E_J
 import { LINHAS_AO_VIVO } from "./linhas-ao-vivo"
 import { FECHAMENTO, LINHA_FINAL, LINHA_INICIO } from "./fechamento"
 import { mapaDoItem } from "./mapas"
-import { CARTAO_JUNTO, isMarco, TEMAS, TEMPO_TEMA, type Tema } from "./roteiro"
+import { CARTAO_JUNTO, isMarco, OCULTOS_PADRAO, TEMAS, TEMPO_TEMA, type Tema } from "./roteiro"
 
 // Monta a apresentação "Visão Geral da Bíblia" a partir APENAS do material do
 // autor: linha do tempo (ordem e datas) + resumo (linhas e profundidade) +
@@ -353,12 +353,13 @@ const fechoFinal = FECHAMENTO.filter((f) => f.depoisDaConclusao).map(fechamentoS
  * desde o C&N anterior (a referência é a apresentação, não a linha do tempo
  * antiga). Quando dois C&N vêm juntos, o trecho se divide na pista de cada semana.
  */
-function withPontos(list: SceneInput[]): SceneInput[] {
+type ComPontos = Pick<SceneInput, "id" | "overview">
+function withPontos<T extends ComPontos>(list: T[]): T[] {
   const out = list.map((s) => ({ ...s, overview: s.overview && { ...s.overview } }))
   const all: string[] = []
   let pending: string[] = []
   const cut = new Map<number, number>()
-  const isCn = (s?: SceneInput) => s?.overview?.role === "reflexao" && /-carater-natureza$/.test(s.overview.slotId ?? "")
+  const isCn = (s?: ComPontos) => s?.overview?.role === "reflexao" && /-carater-natureza$/.test(s.overview.slotId ?? "")
   out.forEach((s, i) => {
     const o = s.overview
     const add = (...ids: string[]) => ids.forEach((id) => !pending.includes(id) && pending.push(id))
@@ -367,7 +368,7 @@ function withPontos(list: SceneInput[]): SceneInput[] {
     if (o?.role === "pista" && o.week) cut.set(o.week, pending.length)
     if (!isCn(s) || isCn(out[i - 1])) return
     // Bloco de C&N seguidos: cada um fica com o trecho até a pista da sua semana; o último, com o resto.
-    const block: SceneInput[] = []
+    const block: T[] = []
     for (let j = i; isCn(out[j]); j++) block.push(out[j])
     let from = 0
     block.forEach((b, k) => {
@@ -639,10 +640,43 @@ for (const tema of TEMAS) {
   presentation.push(...tema.fim.map(take))
 }
 presentation.push(...etapaOrder.slice(etapaOrder.indexOf(linhaFinal)))
+/**
+ * Os tópicos de um tema, na ordem (cartões do telão e panorama do painel), sem os ocultos da sala
+ * (`ocultos`: as cenas desmarcadas em "Organizar"; sem ela, os ocultos por padrão).
+ */
+export function topicosDoTema(temaId: string, ocultos?: readonly string[]): TemaTopico[] {
+  const fora = ocultos ? new Set(ocultos) : OCULTOS_PADRAO
+  return (temaTopicos.get(temaId) ?? []).filter((tp) => !fora.has(tp.sceneId))
+}
 
-/** Os tópicos de um tema, na ordem (cartões do telão e panorama do painel). */
-export function topicosDoTema(temaId: string): TemaTopico[] {
-  return temaTopicos.get(temaId) ?? []
+type CenaDoRoteiro = Pick<SceneInput, "id" | "overview" | "game">
+/**
+ * A apresentação de uma sala: a história completa sem as cenas ocultas. Renumera os tópicos de
+ * cada tema (o telão conta só os que aparecem), anota no tema quais tópicos dele estão ocultos e
+ * refaz os pontos das linhas do C&N e da linha final com o que a sala mostra.
+ */
+export function aplicarOcultos<T extends CenaDoRoteiro>(list: T[], ocultos: ReadonlySet<string>): T[] {
+  const porTema = new Map<string, string[]>()
+  for (const s of list) {
+    const t = s.overview?.tema
+    if (t && t.n > 0 && ocultos.has(s.id)) porTema.set(t.id, [...(porTema.get(t.id) ?? []), s.id])
+  }
+  const n = new Map<string, number>()
+  const visiveis = list.filter((s) => !ocultos.has(s.id))
+  // Um jogo que mudou de slide (ex.: Nínive, de Amós para o destaque) roda uma vez só: no slide que
+  // não é oculto por padrão (o do roteiro de hoje).
+  const dono = new Map<string, string>()
+  for (const s of visiveis) if (s.game && (!dono.has(s.game.id) || !OCULTOS_PADRAO.has(s.id))) dono.set(s.game.id, s.id)
+  const out = visiveis
+    .map((s) => (s.game && dono.get(s.game.id) !== s.id ? { ...s, game: undefined } : s))
+    .map((s) => {
+      const t = s.overview?.tema
+      if (!t) return s
+      const k = t.n > 0 ? (n.get(t.id) ?? 0) + 1 : 0
+      if (t.n > 0) n.set(t.id, k)
+      return { ...s, overview: { ...s.overview!, tema: { id: t.id, n: k, ocultos: porTema.get(t.id) ?? [] } } }
+    })
+  return withPontos(out)
 }
 
 const finalScenes = withPontos(presentation)

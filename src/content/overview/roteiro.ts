@@ -29,7 +29,8 @@ export const Tema = z.object({
   introTexto: z.string().max(140).optional(),
   /** Tema só com o título (sem tópicos): a etapa da história, para o clima da música. */
   etapa: z.number().int().optional(),
-  topicos: z.array(Topico).max(6),
+  /** A história completa; os ocultos por padrão (OCULTOS_PADRAO) e os que o autor desmarcar em "Organizar" saem da sala. */
+  topicos: z.array(Topico).max(12),
   fim: z.array(Id).default([]),
 })
 export type Tema = z.infer<typeof Tema>
@@ -39,6 +40,8 @@ const t = (cena: string, ...depois: string[]) => ({ cena, depois })
 /**
  * Itens da linha da escola que o autor tirou da apresentação (09/12/2026: a escola orientou que a
  * lista é só um direcionador; ficam os eventos ligados aos PRDs). Continuam no modo solo.
+ * Autor (09/12/2026): "não quero que remova completamente ... só que ele fique oculto", como no
+ * PowerPoint. Eles continuam no roteiro (em "Organizar", desmarcados) e voltam se ele marcar.
  */
 export const FORA_DA_APRESENTACAO = new Set<string>([
   "aram", // Aram/Síria: "pode tirar esse slide, não conecta na história"
@@ -73,6 +76,17 @@ export const FORA_DA_APRESENTACAO = new Set<string>([
 ])
 
 /** Itens sem slide próprio cuja imagem entra no slide de outro (autor, 09/12/2026). */
+/**
+ * Cenas ocultas por padrão (as que o autor tirou nos ensaios). Em "Organizar", ele marca ou desmarca
+ * qualquer cena da história para a sala que vai criar.
+ */
+export const OCULTOS_PADRAO: ReadonlySet<string> = new Set([
+  ...[...FORA_DA_APRESENTACAO].filter((id) => id !== "domiciano").map((id) => `item-${id}`),
+  // Semana 8 (09/12/2026): "pode remover esses" (Quem é ele) e o menino dos cinco pães, no lugar de "O que Jesus fez".
+  "destaque-quem-e-jesus",
+  "momento-cinco-paes",
+])
+
 export const CARTAO_JUNTO: Record<string, string> = { domiciano: "patmos" }
 
 /** Imagens que aparecem em dois slides de propósito (ex.: Josias junto de Ezequias e no slide dele). */
@@ -125,18 +139,18 @@ export const TEMAS: Tema[] = z.array(Tema).parse([
   { id: "o-reino-dividido", week: 4, title: "O reino dividido", topicos: [t("item-roboao"), t("item-divisao-reino"), t("item-jeroboao")] },
   {
     id: "israel-no-norte", week: 4, title: "Israel, no norte",
-    topicos: [t("item-acabe"), t("item-elias"), t("item-eliseu")],
+    topicos: [t("item-acabe"), t("item-elias"), t("item-aram"), t("item-eliseu")],
     fim: ["pausa-s4-carater-natureza"],
   },
 
   // ── Semana 5 · Primeiros Profetas ───────────────────────────────────────
   // Amós, Oseias e Jonas (Israel) e Isaías, Joel e Miqueias (Judá) já dividem um slide cada: as imagens entram juntas.
   // O mapa dos profetas abre a semana dos profetas (autor, 08/12/2026): para quem e quando, até Malaquias.
-  { id: "os-profetas-avisam", week: 5, title: "Os profetas avisam", intro: "r05-intro", topicos: [t("destaque-profetas"), t("destaque-ninive")], fim: ["versiculo-05", "pista-05"] },
+  { id: "os-profetas-avisam", week: 5, title: "Os profetas avisam", intro: "r05-intro", topicos: [t("destaque-profetas"), t("item-amos"), t("item-isaias"), t("destaque-ninive")], fim: ["versiculo-05", "pista-05"] },
   {
     id: "a-assiria-e-os-reis-de-juda", week: 5, title: "A Assíria e os reis de Judá",
     // Autor (09/12/2026): Samaria cai; no reino do sul, o cerco, Ezequias (com Josias), Manassés e Naum.
-    topicos: [t("item-queda-samaria"), t("item-cerco-jerusalem"), t("item-ezequias"), t("item-manasses")],
+    topicos: [t("item-assiria"), t("item-queda-samaria"), t("item-cerco-jerusalem"), t("item-ezequias"), t("item-manasses")],
     fim: ["pausa-s5-carater-natureza"],
   },
 
@@ -151,10 +165,10 @@ export const TEMAS: Tema[] = z.array(Tema).parse([
   { id: "a-casa-de-deus-primeiro", week: 7, title: "A casa de Deus primeiro", topicos: [t("item-reconstrucao-templo"), t("item-segundo-retorno"), t("item-ester")] },
   { id: "o-fim-do-antigo-testamento", week: 7, title: "O fim do Antigo Testamento", topicos: [t("item-terceiro-retorno"), t("item-fim-at")] },
   {
-    // Só o título, com a frase do autor (09/12/2026); a fala dele fica no panorama do painel.
+    // Por padrão, só o título com a frase do autor (09/12/2026); os tópicos ficam ocultos em "Organizar".
     id: "entre-os-testamentos", week: 7, title: "Entre os Testamentos", etapa: 13,
     introTexto: "Tudo sendo preparado para a plenitude dos tempos.",
-    topicos: [],
+    topicos: [t("item-imperio-grego"), t("item-macabeus"), t("item-pompeu"), t("item-imperio-romano"), t("item-herodes")],
     fim: ["pausa-s7-carater-natureza"],
   },
 
@@ -163,12 +177,12 @@ export const TEMAS: Tema[] = z.array(Tema).parse([
   {
     id: "a-plenitude-dos-tempos", week: 8, title: "A plenitude dos tempos", intro: "r08-chegou",
     // Logo depois do nascimento, quem é ele diante da história (autor, 08/12/2026).
-    topicos: [t("item-nascimento-jesus"), t("destaque-quem-e-jesus"), t("momento-simeao"), t("item-jesus")],
+    topicos: [t("item-augusto"), t("item-nascimento-jesus"), t("destaque-quem-e-jesus"), t("momento-simeao"), t("item-jesus"), t("item-herodes-antipas")],
   },
   {
     id: "o-reino-chegou", week: 8, title: "O Reino chegou",
     // Os "Eu sou" de Jesus logo depois do Ministério (autor, 08/12/2026: "vai aparecendo gradativamente").
-    topicos: [t("item-ministerio-jesus"), t("destaque-eu-sou"), t("momento-nao-se-preocupem"), t("momento-cinco-paes"), t("destaque-obras"), t("momento-jovem-rico")],
+    topicos: [t("item-pilatos"), t("item-ministerio-jesus"), t("destaque-eu-sou"), t("momento-nao-se-preocupem"), t("momento-cinco-paes"), t("destaque-obras"), t("momento-jovem-rico")],
   },
   // A cruz: a imagem primeiro; a Próxima seguinte abre a cruz no celular. At 1:8 vem antes da ascensão (At 1:9).
   // Depois da cruz e da ressurreição (Mt 28:5–6 e a pista), o coro "Eu vou vencer!" (autor, 09/12/2026).
@@ -192,9 +206,13 @@ export const TEMAS: Tema[] = z.array(Tema).parse([
 
   // ── Semana 10 · Paulo ───────────────────────────────────────────────────
   // Paulo num slide só (o título traz "inimigo declarado"; o slide, as viagens) e o PRD (Rm 5:10).
-  { id: "paulo", week: 10, title: "Paulo", intro: "r10-inimigo", topicos: [t("item-ministerio-paulo", "versiculo-10", "pista-10")] },
+  {
+    id: "paulo", week: 10, title: "Paulo", intro: "r10-inimigo",
+    // As viagens ficam ocultas por padrão; Rm 5:10 e a pista vêm depois de Ártemis (At 19), antes da prisão.
+    topicos: [t("item-ministerio-paulo"), t("item-primeira-viagem"), t("item-concilio"), t("item-segunda-viagem"), t("item-timoteo"), t("item-terceira-viagem"), t("item-templo-artemis", "versiculo-10", "pista-10")],
+  },
   // Roma queimada explica a perseguição; depois, o martírio dos apóstolos (no lugar de "Até o fim").
-  { id: "o-martirio-da-igreja", week: 10, title: "O martírio da Igreja", topicos: [t("item-roma-queimada"), t("destaque-martirio")], fim: ["pausa-s10-carater-natureza"] },
+  { id: "o-martirio-da-igreja", week: 10, title: "O martírio da Igreja", topicos: [t("item-prisao-roma"), t("item-nero"), t("item-roma-queimada"), t("item-martirio-paulo-pedro"), t("destaque-martirio")], fim: ["pausa-s10-carater-natureza"] },
 
   // ── Semana 11 · João ────────────────────────────────────────────────────
   // Autor (09/12/2026): a queda de Jerusalém; sob Domiciano, João exilado em Patmos; João escreve para a
