@@ -314,24 +314,35 @@ function CnTrecho({ pontos, slotId, week }: { pontos: readonly string[]; slotId?
   const items = useMemo(() => pontosItens(pontos), [pontos])
   // O atributo que o autor digitar no painel (nuvem) vale mais que o do código.
   const { map } = useCnAtributos("visao-geral", true)
-  const doCodigo = ((slotId ? getSlot(slotId)?.cn : undefined) ?? []).map((a) => ({ tipo: a.tipo, nome: a.nome, refs: a.refs.length ? formatRefs(a.refs) : undefined }))
-  const atributos = atributosDoEspaco(slotId ? map[slotId] : undefined, doCodigo)
+  const doCodigo = ((slotId ? getSlot(slotId)?.cn : undefined) ?? []).map((a) => ({ tipo: a.tipo, nome: a.nome, refs: a.refs.length ? formatRefs(a.refs) : undefined, itemId: a.itemId }))
+  const todos = atributosDoEspaco(slotId ? map[slotId] : undefined, doCodigo)
+  // Autor (09/12/2026): o traço de Deus em cima do momento da semana em que ele aparece.
+  const naLinha = todos.filter((a) => a.itemId && pontos.includes(a.itemId))
+  const selos: Record<string, string[]> = {}
+  for (const a of naLinha) (selos[a.itemId!] ??= []).push(a.nome)
+  const atributos = todos.filter((a) => !naLinha.includes(a))
   const dois = atributos.length > 1
+  const muitos = atributos.length > 2
   return (
     <>
-      <motion.div className={cn("absolute inset-x-0 bottom-0", dois ? "top-[17cqh]" : "top-[13cqh]")} initial={fx.motion ? { opacity: 0, y: 20 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
+      <motion.div className={cn("absolute inset-x-0 bottom-0", muitos ? "top-[25cqh]" : dois ? "top-[17cqh]" : "top-[13cqh]")} initial={fx.motion ? { opacity: 0, y: 20 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
         {/* O nome da semana do Manual (a banca avalia por semana; pedido do autor, 03/12/2026). Nunca "Semana N". */}
-        <BibleTimeline items={items} title={(week ? getWeek(week)?.title : undefined) ?? trechoTitle(pontos)} />
+        <BibleTimeline items={items} title={(week ? getWeek(week)?.title : undefined) ?? trechoTitle(pontos)} selos={selos} />
       </motion.div>
       {/* Caráter e natureza juntos: um embaixo do outro, cada um numa linha só (os nomes longos não cabem lado a lado). */}
       <div className={cn("absolute inset-x-0 top-[6.4cqh] flex items-center justify-center", dois ? "flex-col gap-[0.7cqh]" : "gap-[1.2cqw]")}>
         {atributos.length > 0 ? (
           atributos.map((a) => (
             <motion.span key={a.nome} initial={fx.motion ? { opacity: 0, scale: 0.9 } : false} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.6 }}>
-              <CnSeal text={a.nome} prefix={a.tipo === "natureza" ? "Natureza de Deus" : "Caráter de Deus"} refs={a.refs} className={dois ? "whitespace-nowrap px-[1.4cqw] py-[0.55cqh] text-[1.15cqw] tracking-[0.14em]" : "px-[1.6cqw] py-[0.8cqh] text-[1.4cqw]"} />
+              <CnSeal
+                text={a.nome}
+                prefix={a.tipo === "natureza" ? "Natureza de Deus" : "Caráter de Deus"}
+                refs={a.refs}
+                className={muitos ? "whitespace-nowrap px-[1.2cqw] py-[0.45cqh] text-[1.05cqw] tracking-[0.1em]" : dois ? "whitespace-nowrap px-[1.4cqw] py-[0.55cqh] text-[1.15cqw] tracking-[0.14em]" : "px-[1.6cqw] py-[0.8cqh] text-[1.4cqw]"}
+              />
             </motion.span>
           ))
-        ) : (
+        ) : naLinha.length ? null : (
           <span aria-hidden className="inline-flex items-center rounded-full border border-dashed border-gold/35 px-[2.4cqw] py-[0.8cqh] text-[1.4cqw] text-gold/40">
             ✦
           </span>

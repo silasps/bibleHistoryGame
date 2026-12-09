@@ -25,12 +25,29 @@ export const Tema = z.object({
   title: z.string().min(1).max(34),
   /** Trecho do resumo do autor que abre a semana (só no 1º tema dela). */
   intro: Id.optional(),
+  /** A frase de abertura dita pelo autor, no lugar da do trecho (ex.: Salomão, 09/12/2026). */
+  introTexto: z.string().max(140).optional(),
   topicos: z.array(Topico).min(1).max(6),
   fim: z.array(Id).default([]),
 })
 export type Tema = z.infer<typeof Tema>
 
 const t = (cena: string, ...depois: string[]) => ({ cena, depois })
+
+/**
+ * Itens da linha da escola que o autor tirou da apresentação (09/12/2026: a escola orientou que a
+ * lista é só um direcionador; ficam os eventos ligados aos PRDs). Continuam no modo solo.
+ */
+export const FORA_DA_APRESENTACAO = new Set<string>([
+  "aram", // Aram/Síria: "pode tirar esse slide, não conecta na história"
+  // Semana 5 (09/12/2026): Amós e Isaías ficam no mapa dos profetas; a Assíria, na fala ("a Assíria invade Samaria").
+  "amos",
+  "isaias",
+  "assiria",
+])
+
+/** Imagens que aparecem em dois slides de propósito (ex.: Josias junto de Ezequias e no slide dele). */
+export const CARTOES_REPETIDOS = new Set<string>(["josias"])
 
 export const TEMAS: Tema[] = z.array(Tema).parse([
   // ── Semana 1 · Origens e Cosmovisão ─────────────────────────────────────
@@ -45,7 +62,8 @@ export const TEMAS: Tema[] = z.array(Tema).parse([
   { id: "a-promessa", week: 1, title: "A promessa", topicos: [t("item-abraao"), t("item-alianca-abraamica"), t("item-isaque"), t("item-jaco")] },
   {
     id: "o-povo-no-egito", week: 1, title: "O povo no Egito e a libertação",
-    topicos: [t("item-migracao-egito"), t("item-tempo-egito"), t("item-moises"), t("item-exodo")],
+    // Moisés: o cesto (com o jogo) e, depois, a sarça (autor, 09/12/2026).
+    topicos: [t("item-migracao-egito"), t("item-tempo-egito"), t("item-moises"), t("destaque-sarca"), t("item-exodo")],
     fim: ["pausa-s1-carater-natureza"],
   },
 
@@ -74,21 +92,22 @@ export const TEMAS: Tema[] = z.array(Tema).parse([
   },
 
   // ── Semana 4 · Reis ─────────────────────────────────────────────────────
-  { id: "salomao-e-o-templo", week: 4, title: "Salomão e o templo", intro: "r04-intro", topicos: [t("item-salomao"), t("item-templo")], fim: ["versiculo-04", "pista-04"] },
+  { id: "salomao-e-o-templo", week: 4, title: "Salomão e o templo", intro: "r04-intro", introTexto: "Deus abençoa o seu povo com um tempo de paz.", topicos: [t("item-salomao"), t("item-templo")], fim: ["versiculo-04", "pista-04"] },
   { id: "o-reino-dividido", week: 4, title: "O reino dividido", topicos: [t("item-roboao"), t("item-divisao-reino"), t("item-jeroboao")] },
   {
     id: "israel-no-norte", week: 4, title: "Israel, no norte",
-    topicos: [t("item-acabe"), t("item-elias"), t("item-aram"), t("item-eliseu")],
+    topicos: [t("item-acabe"), t("item-elias"), t("item-eliseu")],
     fim: ["pausa-s4-carater-natureza"],
   },
 
   // ── Semana 5 · Primeiros Profetas ───────────────────────────────────────
   // Amós, Oseias e Jonas (Israel) e Isaías, Joel e Miqueias (Judá) já dividem um slide cada: as imagens entram juntas.
   // O mapa dos profetas abre a semana dos profetas (autor, 08/12/2026): para quem e quando, até Malaquias.
-  { id: "os-profetas-avisam", week: 5, title: "Os profetas avisam", intro: "r05-intro", topicos: [t("destaque-profetas"), t("item-amos"), t("item-isaias")], fim: ["versiculo-05", "pista-05"] },
+  { id: "os-profetas-avisam", week: 5, title: "Os profetas avisam", intro: "r05-intro", topicos: [t("destaque-profetas"), t("destaque-ninive")], fim: ["versiculo-05", "pista-05"] },
   {
     id: "a-assiria-e-os-reis-de-juda", week: 5, title: "A Assíria e os reis de Judá",
-    topicos: [t("item-assiria"), t("item-queda-samaria"), t("item-ezequias"), t("item-cerco-jerusalem"), t("item-manasses")],
+    // Autor (09/12/2026): Samaria cai; no reino do sul, o cerco, Ezequias (com Josias), Manassés e Naum.
+    topicos: [t("item-queda-samaria"), t("item-cerco-jerusalem"), t("item-ezequias"), t("item-manasses")],
     fim: ["pausa-s5-carater-natureza"],
   },
 
@@ -121,12 +140,17 @@ export const TEMAS: Tema[] = z.array(Tema).parse([
     topicos: [t("item-pilatos"), t("item-ministerio-jesus"), t("destaque-eu-sou"), t("momento-nao-se-preocupem"), t("momento-cinco-paes"), t("momento-jovem-rico")],
   },
   // A cruz: a imagem primeiro; a Próxima seguinte abre a cruz no celular. At 1:8 vem antes da ascensão (At 1:9).
-  { id: "a-cruz-e-a-ressurreicao", week: 8, title: "A cruz e a ressurreição", topicos: [t("topico-morte-ressurreicao", "item-morte-ressurreicao")], fim: ["versiculo-08", "pista-08", "versiculo-09"] },
+  // Depois da cruz e da ressurreição (Mt 28:5–6 e a pista), o coro "Eu vou vencer!" (autor, 09/12/2026).
+  {
+    id: "a-cruz-e-a-ressurreicao", week: 8, title: "A cruz e a ressurreição",
+    topicos: [t("topico-morte-ressurreicao", "item-morte-ressurreicao", "versiculo-08", "pista-08"), t("destaque-vencer")],
+    fim: ["versiculo-09"],
+  },
   { id: "a-ascensao", week: 8, title: "A ascensão", topicos: [t("item-ascensao")], fim: ["pausa-s8-carater-natureza"] },
 
   // ── Semana 9 · Igreja ───────────────────────────────────────────────────
   { id: "a-igreja-nasce", week: 9, title: "A Igreja nasce", intro: "r09-ordenanca", topicos: [t("item-pentecostes")], fim: ["pista-09"] },
-  { id: "o-evangelho-se-espalha", week: 9, title: "O evangelho se espalha", topicos: [t("item-ministerio-pedro"), t("item-estevao"), t("item-conversao-paulo"), t("item-visao-pedro")] },
+  { id: "o-evangelho-se-espalha", week: 9, title: "O evangelho se espalha", topicos: [t("item-ministerio-pedro"), t("item-estevao"), t("destaque-perder"), t("item-conversao-paulo"), t("item-visao-pedro")] },
   {
     id: "ate-os-gentios", week: 9, title: "Até os gentios",
     topicos: [t("item-ministerio-paulo"), t("item-primeira-viagem"), t("item-concilio"), t("item-nero"), t("item-roma-queimada")],

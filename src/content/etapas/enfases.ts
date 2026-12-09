@@ -133,16 +133,8 @@ const ENFASES_INPUT: z.input<typeof Enfase>[] = [
       p("O resultado", "Responde com dureza ao povo, e o reino se divide.", [ref("1Kgs", 12, 13, 16)], RESUMO(4), "narracao"),
     ],
   },
-  // Semana 6 · Josias, Jeremias e Daniel.
-  {
-    id: "josias", itemId: "josias", nivel: "curta", semana: 6,
-    idade: { texto: "rei aos 8 anos", ref: ref("2Chr", 34, 1) },
-    passos: [
-      p("A busca", "Sendo ainda moço, Josias começou a buscar o Deus de Davi, seu pai.", [ref("2Chr", 34, 3)], ESCOLHA),
-      p("O que encontrou", "No templo, encontram o livro da Lei do Senhor.", [ref("2Kgs", 22, 8)], RESUMO(6), "narracao"),
-      p("A resposta", "Josias renova a aliança diante do Senhor, com todo o povo.", [ref("2Kgs", 23, 3)], RESUMO(6), "narracao"),
-    ],
-  },
+  // Semana 6 · Jeremias e Daniel.
+  // Josias: a ênfase saiu a pedido do autor (09/12/2026, "pode tirar a ênfase do Josias").
   {
     id: "jeremias", itemId: "jeremias", nivel: "curta", semana: 6,
     passos: [

@@ -17,7 +17,8 @@ describe("telão (ProjectorView)", () => {
         expect(json).not.toMatch(/\bPRD\b|plano redentivo/i)
         for (const secret of secretTexts) expect(json).not.toContain(secret)
       }
-    })
+      // Passa por todos os estados das ~190 cenas: mais tempo que o padrão de 5 s quando roda junto com os outros.
+    }, 30_000)
   }
 
   it("a pista informa ao telão qual PRD buscar só depois da liberação", () => {

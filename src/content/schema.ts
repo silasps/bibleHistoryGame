@@ -235,7 +235,7 @@ export const Scene = z
          */
         tema: z.object({ id: z.string().regex(/^[a-z0-9-]+$/), n: z.number().int().min(0) }).optional(),
         /** Destaque só da apresentação (autor, 08/12/2026): os "Eu sou" de Jesus e o mapa dos profetas. */
-        destaque: z.enum(["quem-e-jesus", "eu-sou", "profetas"]).optional(),
+        destaque: z.enum(["ninive", "sarca", "quem-e-jesus", "eu-sou", "profetas", "vencer", "perder"]).optional(),
         /** Linha do tempo em destaque (Rodada 6): vazia no começo, inteira até hoje no fim. */
         linha: z.enum(["vazia", "final"]).optional(),
         /**

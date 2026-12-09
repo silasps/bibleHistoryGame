@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button"
 import type { AudienceRoomApi, RoomMode } from "@/data/ports"
 import { phoneFocus, type PhoneAction } from "@/domain/phone-action"
 import { PROGRESSO } from "@/content/etapas/pontos"
-import type { ClueView, JourneyPoints } from "@/domain/projection"
+import type { AudienceView, ClueView, JourneyPoints } from "@/domain/projection"
 import { SEAL_TAPS, sealGameId } from "@/domain/session"
 import { HAPTIC, vibrate } from "@/fx/haptics"
 import { ParticleField } from "@/fx/ParticleField"
@@ -25,6 +25,7 @@ import { PlayerScore, PointsTag } from "./PlayerScore"
 import { Counting, ResultsPhone, useFreshResults } from "./Podium"
 import { PollResults } from "./PollResults"
 import { SealedClue } from "./SealedClue"
+import { getRoomGame } from "@/content/etapas/jogos"
 
 /** Celular do público: sem cadastro, só apelido opcional. */
 export function AudienceScreen({ room, mode, code }: { room: AudienceRoomApi & { error?: string | null }; mode: RoomMode; code: string }) {
@@ -85,6 +86,7 @@ export function AudienceScreen({ room, mode, code }: { room: AudienceRoomApi & {
   // A tela não apaga durante a sala (como um vídeo tocando), para estar pronta na hora da ação.
   useWakeLock(joined && !!view && view.status !== "ended")
   const turn = useTurnSignal(focus.todo, scene?.id)
+  const fimDoJogo = useFimDoJogo(scene)
   // A pista da cena atual aparece em destaque; o Arquivo guarda as outras.
   const featured = scene?.clueId ? view?.clues.find((c) => c.evidenceId === scene.clueId) : undefined
   const archive = view?.clues.filter((c) => c.evidenceId !== featured?.evidenceId) ?? []
@@ -247,6 +249,7 @@ export function AudienceScreen({ room, mode, code }: { room: AudienceRoomApi & {
         {counting && <Counting key="contando" size="phone" />}
         {results && <ResultsPhone key={results.key} results={results} onClose={closeResults} />}
         {view?.moment?.kind === "haja-luz" && <HajaLuzPhone key={view.moment.startedAt} startedAt={view.moment.startedAt} myOrder={view.moment.myOrder} total={view.moment.total} />}
+        {fimDoJogo && <FimDoJogo key="fim-do-jogo" title={fimDoJogo.title} value={fimDoJogo.value} />}
       </AnimatePresence>
     </div>
   )
@@ -257,6 +260,46 @@ const TURN_TEXT: Record<PhoneAction, string> = {
   votar: "Hora de votar!",
   selo: "Quebre o selo!",
   luz: "Acenda a sua luz!",
+  reliquia: "Hora da relíquia!",
+}
+
+/**
+ * Autor (09/12/2026): "só se eu passar o slide é que acaba. E aí no celular dele vai aparecer a
+ * pontuação uns 3 segundos e depois segue para o próximo slide". Vale para os jogos ao vivo.
+ */
+function useFimDoJogo(scene: AudienceView["scene"] | undefined) {
+  const [ultimo, setUltimo] = useState<{ id: string; title: string; value: number } | null>(null)
+  const [fim, setFim] = useState<{ title: string; value: number } | null>(null)
+  const g = scene?.game?.startable ? scene.game : undefined
+  if (g?.mine && (ultimo?.id !== g.id || ultimo?.value !== g.mine.value)) setUltimo({ id: g.id, title: getRoomGame(g.id)?.title ?? "", value: g.mine.value })
+  if (ultimo && ultimo.id !== g?.id) {
+    setUltimo(null)
+    setFim({ title: ultimo.title, value: ultimo.value })
+  }
+  useEffect(() => {
+    if (!fim) return
+    const t = setTimeout(() => setFim(null), 3000)
+    return () => clearTimeout(t)
+  }, [fim])
+  return fim
+}
+
+function FimDoJogo({ title, value }: { title: string; value: number }) {
+  return (
+    <motion.div
+      role="status"
+      className="fixed inset-0 z-50 grid place-items-center bg-night/95 p-6 text-center backdrop-blur"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+    >
+      <div className="space-y-3">
+        <p className="text-sm uppercase tracking-[0.3em] text-gold">Fim do jogo · {title}</p>
+        <p className="font-display text-7xl leading-none text-gold-bright tabular-nums">{value}</p>
+        <p className="text-lg text-parchment">Sua pontuação</p>
+      </div>
+    </motion.div>
+  )
 }
 
 /** Quando abre uma ação, o celular vibra e mostra "É a sua vez" por alguns segundos. */

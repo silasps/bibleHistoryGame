@@ -242,6 +242,13 @@ export function reduceHost(state: SessionState, cmd: HostCommand, ctx: Ctx): Hos
       if (game?.startable && state.gameLive?.id !== game.id) {
         return { state: bump({ ...state, gameLive: { id: game.id, phase: "on", startedAt: now } }) }
       }
+      // Autor (09/12/2026): na pista, se o selo ainda não abriu no telão, a Próxima abre (sem martelar).
+      const pista = narrative.scenes[state.index]
+      if (pista?.overview?.role === "pista" && pista.releases && state.released.includes(pista.releases) && state.cue?.kind !== "selo") {
+        const presentes = Object.keys(state.participants).length
+        const quebraram = Object.entries(state.plays?.[sealGameId(pista.releases)] ?? {}).filter(([pid, r]) => r.done && state.participants[pid]).length
+        if (!(presentes > 0 && quebraram >= presentes)) return { state: bump({ ...state, cue: { kind: "selo", at: now } }) }
+      }
       // Na última cena (Cristo voltará), a Próxima mostra o que falta do "Aprofundar", até a frase final.
       if (state.index === state.sceneIds.length - 1) {
         const max = narrative.scenes[state.index]?.steps?.length ?? 0

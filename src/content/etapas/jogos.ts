@@ -133,6 +133,8 @@ export interface AnnounceGame extends BaseGame {
   mechanic: "anunciar"
   message: { label: string; ref: Ref }
   places: { id: string; label: string; x: number; y: number }[]
+  /** Onde Jonas começa: fora da cidade (o primeiro passo é a porta; autor, 09/12/2026). */
+  inicio?: { x: number; y: number }
   king: { label: string; ref: Ref }
 }
 
@@ -151,7 +153,8 @@ export const ROOM_GAMES: EtapaRoomGame[] = [
     id: "arca", kind: "arca", etapa: 2, itemId: "noe", mechanic: "escolher", gesture: "tocar",
     title: "Para dentro da arca",
     instruction: "Toque nos pares de animais para levá-los à arca. Objetos de hoje não entram!",
-    scoring: "+100 por par · −50 por objeto errado · bônus pelo tempo que sobrar",
+    // Ao vivo (autor, 09/12/2026): quantos pares conseguir até o slide passar (o teto é 1000 pontos).
+    scoring: "+100 por par · −50 por objeto errado",
     ref: ref("Gen", 7, 8, 9),
     art: "arca", palette: ["#cfe0f0", "#5c7e9c", "#1c2a3a"],
     pairs: 4,
@@ -269,6 +272,7 @@ export const ROOM_GAMES: EtapaRoomGame[] = [
     instruction: "Toque em cada lugar da cidade para Jonas anunciar a mensagem",
     scoring: "+80 por lugar alcançado · bônus pelo tempo que sobrar",
     message: { label: "Daqui a quarenta dias, Nínive será destruída", ref: ref("Jonah", 3, 4) },
+    inicio: { x: 5, y: 95 },
     places: [
       { id: "porta", label: "A porta da cidade", x: 16, y: 82 },
       { id: "mercado", label: "O mercado", x: 34, y: 60 },

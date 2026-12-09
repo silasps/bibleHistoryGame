@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { AnimatePresence, motion } from "motion/react"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useContext, useEffect, useRef, useState } from "react"
 import type { ChooseGame } from "@/content/etapas/jogos"
 import { formatRef } from "@/content/refs"
 import { arcaConta, arcaScore } from "@/domain/score"
@@ -12,7 +12,7 @@ import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
 import { Backdrop } from "../etapa-1/art"
 import { Finale } from "./Finale"
-import { GAME_MS, GameHud, Pops, StepHint, objectFile, seeded, useCountdown, useLatest, usePops } from "./kit"
+import { ContagemSemFim, GAME_MS, GameHud, Pops, StepHint, objectFile, seeded, useCountdown, useLatest, usePops } from "./kit"
 
 interface Piece {
   key: number
@@ -78,20 +78,23 @@ export function Choose({ game, onProgress, stopped }: { game: ChooseGame; onProg
   const [lastIn, setLastIn] = useState<string | null>(null)
   const { pops, add } = usePops()
   const tally = useRef({ pairs: 0, errors: 0, done: false })
+  // Ao vivo (autor, 09/12/2026): sem limite de pares; quem acaba é o apresentador ao passar o slide.
+  const aoVivo = useContext(ContagemSemFim)
+  const meta = aoVivo ? Infinity : game.pairs
 
   const finish = useCallback(
     (leftMs: number) => {
       if (tally.current.done) return
       tally.current.done = true
-      const s = arcaScore(tally.current.pairs, tally.current.errors, game.pairs, leftMs, GAME_MS)
+      const s = arcaScore(tally.current.pairs, tally.current.errors, meta, leftMs, GAME_MS)
       setFinal(s)
       setOver(true)
       report.current(s, true)
     },
-    [game.pairs, report],
+    [meta, report],
   )
   const { left, leftRef } = useCountdown(GAME_MS, !over && !stopped, () => finish(0))
-  const score = over ? final : arcaScore(pairs, errors, game.pairs, left, GAME_MS)
+  const score = over ? final : arcaScore(pairs, errors, meta, left, GAME_MS)
 
   useEffect(() => {
     if (stopped) finish(0)
@@ -140,13 +143,14 @@ export function Choose({ game, onProgress, stopped }: { game: ChooseGame; onProg
       setLastIn(p.glyph)
       tally.current.pairs += 1
       setPairs(tally.current.pairs)
-      if (tally.current.pairs >= game.pairs) finish(leftRef.current)
-      else report.current(arcaScore(tally.current.pairs, tally.current.errors, game.pairs, leftRef.current, GAME_MS), false)
+      if (tally.current.pairs >= meta) finish(leftRef.current)
+      else report.current(arcaScore(tally.current.pairs, tally.current.errors, meta, leftRef.current, GAME_MS), false)
     } else {
       vibrate(HAPTIC.light)
       add(p.x, p.y, "−50", false)
       tally.current.errors += 1
       setErrors(tally.current.errors)
+      report.current(arcaScore(tally.current.pairs, tally.current.errors, meta, leftRef.current, GAME_MS), false)
       setLocked(true)
       setTimeout(() => setLocked(false), 1000)
     }
@@ -156,7 +160,7 @@ export function Choose({ game, onProgress, stopped }: { game: ChooseGame; onProg
     <div className="relative h-full w-full overflow-hidden select-none">
       <Backdrop name={game.art} portrait palette={game.palette} />
       <div className="absolute inset-0 bg-black/25" />
-      <GameHud left={left} total={GAME_MS} score={score} label={`Pares ${pairs}/${game.pairs}`} />
+      <GameHud left={left} total={GAME_MS} score={score} label={aoVivo ? `Pares ${pairs}` : `Pares ${pairs}/${game.pairs}`} />
       <StepHint>
         {game.instruction}{" · "}<span className="whitespace-nowrap">{formatRef(game.ref, "short")}</span>
       </StepHint>

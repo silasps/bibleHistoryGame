@@ -72,6 +72,7 @@ import type { SessionState } from "@/domain/session"
 import { clock, useElapsed } from "../etapas/games/LiveGameCard"
 import { ProjectorStage } from "./ProjectorStage"
 import { RehearsalTimer } from "./RehearsalTimer"
+import { SilentSound } from "@/fx/useSound"
 
 /** Ícone discreto dos momentos de conexão: um fio dourado, sem texto explicativo. */
 function ThreadMark({ className }: { className?: string }) {
@@ -640,7 +641,12 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
               <p className="truncate px-3 py-2 text-xs uppercase tracking-[0.25em] text-gold">
                 A seguir · <span className="normal-case tracking-normal text-parchment">{tituloNoPainel(next)}</span>
               </p>
-              <ProjectorStage view={nextView} joinUrl={joinUrl} preview />
+              {/* Sem som: só a imagem do próximo slide. Sem isto, esta segunda prévia mandava a música parar. */}
+              <div aria-hidden inert>
+                <SilentSound.Provider value>
+                  <ProjectorStage view={nextView} joinUrl={joinUrl} preview surface="proximo" />
+                </SilentSound.Provider>
+              </div>
             </div>
           )}
           <div className="rounded-2xl border border-border bg-ink p-4">

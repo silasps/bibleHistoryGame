@@ -1,7 +1,7 @@
 "use client"
 
 import { AnimatePresence, motion } from "motion/react"
-import { useEffect, useRef, useState } from "react"
+import { createContext, useContext, useEffect, useRef, useState } from "react"
 import { artFile } from "@/components/art/art-files"
 import { GAME_SECONDS } from "@/content/etapas/jogos"
 import { cn } from "@/lib/utils"
@@ -25,6 +25,7 @@ export function useCountdown(totalMs: number, running: boolean, onEnd?: () => vo
   const [left, setLeft] = useState(totalMs)
   const leftRef = useRef(totalMs)
   const end = useLatest(onEnd)
+  const semFim = useContext(ContagemSemFim)
   useEffect(() => {
     if (!running) return
     let prev = performance.now()
@@ -36,11 +37,12 @@ export function useCountdown(totalMs: number, running: boolean, onEnd?: () => vo
       setLeft(next)
       if (next <= 0) {
         clearInterval(t)
-        end.current?.()
+        // Ao vivo, o zero não acaba o jogo: segue em "tempo extra" até o apresentador seguir.
+        if (!semFim) end.current?.()
       }
     }, 100)
     return () => clearInterval(t)
-  }, [running, end])
+  }, [running, end, semFim])
   const reset = (ms = totalMs) => {
     leftRef.current = ms
     setLeft(ms)
@@ -48,8 +50,32 @@ export function useCountdown(totalMs: number, running: boolean, onEnd?: () => vo
   return { left, leftRef, reset }
 }
 
+/**
+ * Ao vivo (autor, 09/12/2026): "pode fazer a contagem sem parar o jogo, porque pode ser que eu
+ * ganhe mais tempo". A contagem chega a zero e o jogo continua, em tempo extra; quem acaba é o
+ * apresentador (pódio ou Próxima). No modo solo, sem apresentador, o zero ainda acaba o jogo.
+ */
+export const ContagemSemFim = createContext(false)
+
+/** Segundos de tempo extra desde que `ativo` ficou verdadeiro. */
+function useTempoExtra(ativo: boolean) {
+  const [s, setS] = useState(0)
+  useEffect(() => {
+    if (!ativo) return
+    const inicio = performance.now()
+    const t = setInterval(() => setS(Math.floor((performance.now() - inicio) / 1000)), 250)
+    return () => {
+      clearInterval(t)
+      setS(0)
+    }
+  }, [ativo])
+  return s
+}
+
 /** Barra do topo: tempo que sobra, pontos e um rótulo curto (ex.: "Pares 3/7"). */
 export function GameHud({ left, total, score, label, className }: { left: number; total: number; score: number; label?: string; className?: string }) {
+  const semFim = useContext(ContagemSemFim)
+  const extra = useTempoExtra(semFim && left <= 0)
   const share = Math.max(0, Math.min(1, left / total))
   const low = left < Math.min(10_000, total / 3)
   return (
@@ -58,7 +84,7 @@ export function GameHud({ left, total, score, label, className }: { left: number
         <div className={cn("h-full rounded-full transition-[width] duration-100", low ? "bg-[#ff8576]" : "bg-gold-bright")} style={{ width: `${share * 100}%` }} />
       </div>
       <div className="flex items-center justify-between gap-2 text-sm font-semibold text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.9)]">
-        <span className="tabular-nums">{Math.ceil(left / 1000)}s</span>
+        <span className="tabular-nums">{semFim && left <= 0 ? `tempo extra +${extra}s` : `${Math.ceil(left / 1000)}s`}</span>
         {label && <span className="min-w-0 truncate text-center text-xs font-normal text-sand">{label}</span>}
         <span className="tabular-nums text-gold-bright">{score} pts</span>
       </div>

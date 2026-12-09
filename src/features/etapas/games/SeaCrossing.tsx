@@ -9,7 +9,7 @@ import { HAPTIC, vibrate } from "@/fx/haptics"
 import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
 import { Finale } from "./Finale"
-import { GAME_MS, GameHud, StepHint, svgObject, useCountdown } from "./kit"
+import { GAME_MS, GameHud, StepHint, svgObject, useCountdown, objectFile } from "./kit"
 
 // Celular em pé, viewBox 100×150: margem do Egito embaixo, mar no meio, a outra margem em cima.
 const SEA_TOP = 40
@@ -71,6 +71,8 @@ export function SeaCrossing({ game, onProgress, stopped }: { game: SeaGame; onPr
   const [crossed, setCrossed] = useState<boolean[]>(() => Array(game.groups).fill(false))
   const [drag, setDrag] = useState<{ i: number; p: Pt } | null>(null)
   const [attempt, setAttempt] = useState(1)
+  // A imagem do autor: Moisés de corpo inteiro segurando o cajado (public/art/objetos/moises-cajado).
+  const moisesImg = objectFile("moises-cajado")
   const [lost, setLost] = useState(false)
   const [final, setFinal] = useState<number | null>(null)
   const draggingStaff = useRef(false)
@@ -206,16 +208,24 @@ export function SeaCrossing({ game, onProgress, stopped }: { game: SeaGame; onPr
         {[52, 64, 76, 88, 100].map((y) => (
           <path key={y} d={`M 0 ${y} q 6 -2 12 0 t 12 0 t 12 0 t 12 0 t 12 0 t 12 0 t 12 0 t 12 0 t 12 0`} fill="none" stroke="#ffffff" strokeOpacity={open && !closing ? 0.08 : 0.18} strokeWidth="0.7" />
         ))}
-        {/* Moisés na margem. */}
-        <g transform="translate(18 120)">
-          <circle cx="0" cy="-8" r="2.6" fill="#c08a5e" />
-          <path d="M -4 -5 L 4 -5 L 5 8 L -5 8 Z" fill="#8a6a3a" />
-          <path d="M -3 -10 Q 0 -14 3 -10" fill="#e9e1d0" />
-        </g>
-        {/* Cajado. */}
+        {/* Moisés na margem (sem a imagem do autor, o desenho simples). */}
+        {!moisesImg && (
+          <g transform="translate(18 120)">
+            <circle cx="0" cy="-8" r="2.6" fill="#c08a5e" />
+            <path d="M -4 -5 L 4 -5 L 5 8 L -5 8 Z" fill="#8a6a3a" />
+            <path d="M -3 -10 Q 0 -14 3 -10" fill="#e9e1d0" />
+          </g>
+        )}
+        {/* Cajado (com a imagem do autor, é Moisés segurando o cajado que se arrasta até o mar). */}
         <motion.g animate={{ x: staff.x, y: staff.y }} transition={staffHeld ? { duration: 0 } : { type: "spring", stiffness: 140, damping: 16 }}>
-          <path d="M 0 -12 L 0 10" stroke="#6b4a2a" strokeWidth="1.8" strokeLinecap="round" />
-          <path d="M 0 -12 q 4 -2 3 3" fill="none" stroke="#6b4a2a" strokeWidth="1.8" strokeLinecap="round" />
+          {moisesImg ? (
+            <image href={moisesImg} x={-10} y={-24} width={20} height={34} preserveAspectRatio="xMidYMid meet" />
+          ) : (
+            <>
+              <path d="M 0 -12 L 0 10" stroke="#6b4a2a" strokeWidth="1.8" strokeLinecap="round" />
+              <path d="M 0 -12 q 4 -2 3 3" fill="none" stroke="#6b4a2a" strokeWidth="1.8" strokeLinecap="round" />
+            </>
+          )}
           {phase === "cajado" && <motion.circle r="9" fill="none" stroke="#f4d27a" strokeWidth="0.7" strokeDasharray="2 2" animate={fx.motion ? { opacity: [0.9, 0.2, 0.9] } : undefined} transition={{ duration: 1.3, repeat: Infinity }} />}
         </motion.g>
         {/* O povo. */}

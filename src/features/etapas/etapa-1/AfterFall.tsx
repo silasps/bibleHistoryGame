@@ -4,7 +4,7 @@
 import { Lock } from "lucide-react"
 import { motion } from "motion/react"
 import { artFile, sceneFile } from "@/components/art/art-files"
-import { CREATION, ETAPA1_LABELS, GARDEN_TARGETS, RELICS } from "@/content/etapas/etapa-1"
+import { CREATION, ETAPA1_LABELS, GARDEN_TARGETS, QUEDA_SEPARACAO, RELICS } from "@/content/etapas/etapa-1"
 import { ALL_RELICS } from "@/content/etapas/relics"
 import { formatRef } from "@/content/refs"
 import { journeyTotal, type Inventory } from "@/domain/relics"
@@ -137,7 +137,7 @@ export function RelicBar({ inventory, className }: { inventory: Inventory; class
 /** Telão: o mesmo momento, grande, com a linha do autor. */
 export function AfterFallStage({ kind, line }: { kind: AfterFallKind; line?: string }) {
   const fx = useFx()
-  const scene = kind === "fora" ? sceneFile("querubins", false) : kind === "vestes" ? sceneFile("vestes", false) : undefined
+  const scene = kind === "fora" ? sceneFile("querubins", false) : kind === "vestes" ? sceneFile("vestes", false) : kind === "queda" ? sceneFile(QUEDA_SEPARACAO.fundo, false) : undefined
   return (
     <motion.div className="absolute inset-0 bg-black" initial={fx.motion ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 2 }}>
       {scene && <img src={scene} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />}
@@ -153,6 +153,19 @@ export function AfterFallStage({ kind, line }: { kind: AfterFallKind; line?: str
             {line}
           </motion.p>
         )}
+        {/* O peso da separação (autor, 09/12/2026): as duas frases dele, uma depois da outra, devagar. */}
+        {kind === "queda" &&
+          QUEDA_SEPARACAO.linhas.map((l, k) => (
+            <motion.p
+              key={l}
+              initial={fx.motion ? { opacity: 0 } : false}
+              animate={{ opacity: 1 }}
+              transition={{ delay: fx.motion ? 6 + k * 6 : 0, duration: 2.4 }}
+              className={`max-w-[66cqw] font-display leading-snug [text-shadow:0_2px_18px_rgba(0,0,0,0.95)] ${k === 0 ? "text-[2.6cqw] text-sand" : "text-[2.4cqw] italic text-mist"}`}
+            >
+              {l}
+            </motion.p>
+          ))}
         <p className="text-[1.6cqw] text-gold">{formatRef(kind === "vestes" ? RELICS.vestes.ref : kind === "fora" ? ETAPA1_LABELS.fallRef : ETAPA1_LABELS.darknessRef, "long")}</p>
       </div>
     </motion.div>

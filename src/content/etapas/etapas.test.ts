@@ -47,7 +47,9 @@ describe("etapas da história", () => {
     expect(ids.indexOf("item-sansao")).toBeLessThan(ids.indexOf("item-rute-boaz"))
     expect(ids).not.toContain("item-debora")
     // At 1:8 é dito antes da ascensão; a pista 9 e as pausas da semana 9 ficam depois de Pentecostes.
-    expect(ids.indexOf("versiculo-09")).toBe(ids.indexOf("pista-08") + 1)
+    // Autor (09/12/2026): depois da cruz, da ressurreição (Mt 28:5–6) e da pista 8, o coro "Eu vou vencer!".
+    expect(ids.indexOf("destaque-vencer")).toBe(ids.indexOf("pista-08") + 1)
+    expect(ids.indexOf("versiculo-09")).toBe(ids.indexOf("destaque-vencer") + 1)
     // Rodada 7: entre o versículo e a imagem da ascensão, o título do tema "A ascensão".
     expect(ids.indexOf("tema-a-ascensao")).toBe(ids.indexOf("versiculo-09") + 1)
     expect(ids.indexOf("item-ascensao")).toBe(ids.indexOf("versiculo-09") + 2)
@@ -235,12 +237,14 @@ describe("Rodada 6: ênfases para jovens, linha em destaque e fechamento", () =>
   it("a fala cabe em 45 min com folga; com os 10 jogos ao vivo, passa um pouco, por decisão do autor", async () => {
     const { GAME_STOP_SECONDS, ROOM_GAMES } = await import("./jogos")
     const fala = scenes.reduce((n, s) => n + s.estimatedSeconds, 0)
-    // Sem os jogos, sobra tempo para as perguntas ao público (30 s cada).
-    expect(fala / 60).toBeLessThanOrEqual(PRESENTATION_MAX_MINUTES - 2)
-    // Autor, 08/12/2026: com os slides "Quem é ele", "Eu sou" e o mapa dos profetas, a conta dá
-    // uns 46 min com os 10 jogos, e ele decidiu "sem pular, por enquanto" (o ensaio decide).
-    // Este teto avisa se algo novo entrar sem falar com ele; a Área de preparação avisa acima de 45.
-    expect((fala + ROOM_GAMES.length * GAME_STOP_SECONDS) / 60).toBeLessThanOrEqual(PRESENTATION_MAX_MINUTES + 1.5)
+    // A fala sozinha nunca passa de 45 min.
+    expect(fala / 60).toBeLessThanOrEqual(PRESENTATION_MAX_MINUTES)
+    // Autor, 08/12/2026: com "Quem é ele", "Eu sou" e o mapa dos profetas, ~46 min com os 10 jogos, e ele
+    // decidiu "sem pular, por enquanto". Em 09/12 entraram o coro "Eu vou vencer!", "Ser perseguido é
+    // vencer?" e mais frases em "Quem é ele" (~44:26 de fala, ~47:46 com os jogos), e ele vai revisar os
+    // slides e deixar só os eventos ligados aos PRDs (orientação da escola). Teto provisório até essa
+    // revisão; a Área de preparação avisa acima de 45.
+    expect((fala + ROOM_GAMES.length * GAME_STOP_SECONDS) / 60).toBeLessThanOrEqual(PRESENTATION_MAX_MINUTES + 3)
   })
 
   it("os slides de revelação pessoal saíram; os de C&N continuam, um por semana, com a revelação pessoal junto (25 s)", () => {

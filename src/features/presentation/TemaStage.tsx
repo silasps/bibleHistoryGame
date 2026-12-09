@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { artFile } from "@/components/art/art-files"
 import { ITEM_COLORS, ItemArt } from "@/components/art/ItemArt"
 import { getEnfase, TEMA_ENFASE, type Enfase } from "@/content/etapas/enfases"
-import { DESTAQUES, EU_SOU, MAPA_PROFETAS, PROFETAS_DA_VINDA, QUEM_E_JESUS, type DestaqueId } from "@/content/overview/destaques"
+import { DESTAQUES, EU_SOU, MAPA_PROFETAS, PERDER, PROFETAS_DA_VINDA, QUEM_E_JESUS, VENCER, type DestaqueId } from "@/content/overview/destaques"
 import { formatRefs } from "@/content/refs"
 import { getTema } from "@/content/overview/roteiro"
 import { topicosDoTema, type TemaCard, type TemaTopico } from "@/content/overview/sequence"
@@ -31,13 +31,17 @@ export function TemaStage({ overview }: { overview: OverviewView }) {
   const n = overview.tema.n
   const topicos = topicosDoTema(tema.id)
   const all = topicos.flatMap((tp, i) => tp.cards.map((card) => ({ card, topico: i })))
+  // A faixa do tema só tem os pontos da história (os destaques não são datas da linha do tempo).
+  const naLinha = all.filter((a) => !a.card.key.startsWith("destaque-") && !a.card.semPonto)
   const atual = n > 0 ? topicos[n - 1] : undefined
   const enfase = atual?.enfaseId ? getEnfase(atual.enfaseId) : undefined
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-night">
       <AnimatePresence initial={false}>
-        {atual && overview.destaque ? (
+        {atual && (overview.destaque === "sarca" || overview.destaque === "ninive") ? (
+          <TopicoTela key={atual.sceneId} topico={atual} lado={n % 2 ? "esquerda" : "direita"} tema={tema.title} overview={overview} enfase={enfase} />
+        ) : atual && overview.destaque ? (
           <DestaqueTela key={atual.sceneId} id={overview.destaque} card={atual.cards[0]} depth={overview.depth.length} />
         ) : atual ? (
           <TopicoTela key={atual.sceneId} topico={atual} lado={n % 2 ? "esquerda" : "direita"} tema={tema.title} overview={overview} enfase={enfase} />
@@ -51,7 +55,7 @@ export function TemaStage({ overview }: { overview: OverviewView }) {
         {atual && overview.destaque !== "profetas" && <div aria-hidden className="absolute inset-x-0 bottom-0 h-[20%] bg-gradient-to-t from-night via-night/80 to-transparent" />}
         {/* No mapa dos profetas, o tempo é a faixa do próprio mapa (antes, durante e depois do exílio). */}
         {overview.destaque !== "profetas" && (
-          <LinhaDoTema cards={all.map((a) => a.card)} lit={all.filter((a) => a.topico < n).length} newest={new Set(all.filter((a) => a.topico === n - 1).map((a) => a.card.key))} />
+          <LinhaDoTema cards={naLinha.map((a) => a.card)} lit={naLinha.filter((a) => a.topico < n).length} newest={new Set(naLinha.filter((a) => a.topico === n - 1).map((a) => a.card.key))} />
         )}
       </div>
 
@@ -70,14 +74,14 @@ function TituloTela({ title, line, cards, depthLine }: { title: string; line?: s
   return (
     <motion.div className="absolute inset-0" initial={fx.motion ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: fx.motion ? 0.6 : 0 }}>
       {files.length > 0 && (
-        <div aria-hidden className="absolute inset-0 flex opacity-[0.22]">
+        <div aria-hidden className="absolute inset-0 flex opacity-[0.5]">
           {files.map((f) => (
             // eslint-disable-next-line @next/next/no-img-element
             <img key={f} src={f} alt="" className="h-full min-w-0 flex-1 object-cover" draggable={false} />
           ))}
         </div>
       )}
-      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_70%_65%_at_50%_45%,var(--night)_35%,color-mix(in_oklab,var(--night)_55%,transparent)_100%)]" />
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_48%_34%_at_50%_45%,color-mix(in_oklab,var(--night)_88%,transparent)_0%,color-mix(in_oklab,var(--night)_55%,transparent)_70%,color-mix(in_oklab,var(--night)_25%,transparent)_100%)]" />
       <div className="absolute left-1/2 top-[45%] w-[80cqw] -translate-x-1/2 -translate-y-1/2 text-center">
         <motion.h2
           className={cn("font-display font-semibold leading-[1.05] text-gold-bright [text-shadow:0_0_3cqw_rgba(216,169,72,0.35)] [text-wrap:balance]", titleSize(title))}
@@ -106,9 +110,9 @@ function TituloTela({ title, line, cards, depthLine }: { title: string; line?: s
 /** Um tópico: a imagem ocupa o telão, e o texto grande fica do outro lado. Sempre com as cores do telão escuro (texto sobre imagem). */
 function TopicoTela({ topico, lado, tema, overview, enfase }: { topico: TemaTopico; lado: "esquerda" | "direita"; tema: string; overview: OverviewView; enfase?: Enfase }) {
   const fx = useFx()
-  const main = topico.cards.find((c) => artFile("items", c.art)) ?? topico.cards[0]
+  const main = topico.cards.find((c) => c.arquivo || artFile("items", c.art)) ?? topico.cards[0]
   const extras = topico.cards.filter((c) => c !== main)
-  const file = main ? artFile("items", main.art) : undefined
+  const file = main ? (main.arquivo ?? artFile("items", main.art)) : undefined
   const passos = enfase && overview.depth.length <= enfase.passos.length ? overview.depth.length : 0
   const depthLine = !passos && overview.depth.length ? overview.depth.at(-1) : undefined
   const texto = depthLine ?? overview.stageLine
@@ -142,7 +146,10 @@ function TopicoTela({ topico, lado, tema, overview, enfase }: { topico: TemaTopi
         transition={{ duration: fx.motion ? 0.9 : 0, ease: [0.3, 0.7, 0.2, 1] }}
       >
         <motion.div className="h-full w-full" initial={{ scale: 1 }} animate={{ scale: fx.motion ? 1.05 : 1 }} transition={{ duration: fx.motion ? 16 : 0, ease: "linear" }}>
-          {file ? (
+          {file && main.arquivo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={file} alt={main.label} className="h-full w-full object-cover [mask-image:radial-gradient(ellipse_72%_72%_at_50%_50%,black_60%,transparent_100%)]" draggable={false} />
+          ) : file ? (
             <ItemArt
               art={main.art}
               color={main.color}
@@ -237,7 +244,18 @@ function DestaqueTela({ id, card, depth }: { id: DestaqueId; card?: TemaCard; de
           transition={{ duration: fx.motion ? 18 : 0, ease: "linear" }}
         />
       )}
-      {id === "eu-sou" ? <EuSou file={file} card={card} depth={depth} /> : id === "quem-e-jesus" ? <QuemEJesus file={file} card={card} depth={depth} /> : <Profetas />}
+      {id === "eu-sou" ? (
+        <EuSou file={file} card={card} depth={depth} />
+      ) : id === "quem-e-jesus" ? (
+        <QuemEJesus file={file} card={card} depth={depth} />
+      ) : id === "vencer" ? (
+        <Vencer depth={depth} />
+
+      ) : id === "perder" ? (
+        <Perder depth={depth} />
+      ) : (
+        <Profetas />
+      )}
     </motion.div>
   )
 }
@@ -286,27 +304,29 @@ function QuemEJesus({ file, card, depth }: { file?: string; card?: TemaCard; dep
   const ditas = QUEM_E_JESUS.slice(0, depth)
   const atual = ditas.at(-1)
   const profetas = depth >= QUEM_E_JESUS.length
+  // Com muitas frases (ou os profetas no fim), o texto ocupa a largura toda e a imagem fica atrás.
+  const largo = profetas || ditas.length >= 6
   return (
     <>
-      <div aria-hidden className={cn("absolute inset-y-0 right-0 bg-gradient-to-l from-night via-night/85 to-transparent transition-[width] duration-700", profetas ? "w-full" : "w-[70%]")} />
+      <div aria-hidden className={cn("absolute inset-y-0 right-0 bg-gradient-to-l from-night via-night/85 to-transparent transition-[width] duration-700", largo ? "w-full" : "w-[70%]")} />
       {file && card && (
         <motion.div
           className="absolute left-[3cqw] top-[6cqh] h-[80cqh] w-[80cqh]"
           initial={fx.motion ? { opacity: 0, x: "-3cqw" } : false}
-          animate={{ opacity: profetas ? 0.25 : 1, x: 0 }}
+          animate={{ opacity: largo ? 0.22 : 1, x: 0 }}
           transition={{ duration: fx.motion ? 0.9 : 0 }}
         >
           <ItemArt art={card.art} color={card.color} title={card.label} className="h-full w-full rounded-[2cqw] drop-shadow-[0_2cqh_3cqh_rgba(0,0,0,0.55)] [mask-image:radial-gradient(ellipse_72%_72%_at_50%_50%,black_60%,transparent_100%)]" />
         </motion.div>
       )}
-      <div className={cn("absolute bottom-[8cqh] top-[6cqh] flex flex-col justify-center transition-[width] duration-700", profetas ? "left-[6cqw] right-[6cqw]" : "right-[4cqw] w-[48cqw]")}>
+      <div className={cn("absolute top-[5cqh] flex flex-col justify-center transition-[width] duration-700", profetas ? "bottom-[11cqh]" : "bottom-[8cqh]", largo ? "left-[6cqw] right-[6cqw]" : "right-[4cqw] w-[48cqw]")}>
         <p className="text-[1.5cqw] font-semibold uppercase tracking-[0.3em] text-gold">{DESTAQUES["quem-e-jesus"].kicker}</p>
         <h2 className={cn("font-display font-semibold leading-none text-parchment", depth ? "mt-[0.8cqh] text-[3.6cqw]" : "mt-[2cqh] text-[7cqw]")}>{DESTAQUES["quem-e-jesus"].title}</h2>
         {/* As frases já ditas, em etiquetas. */}
         {ditas.length > 1 && (
           <ul className="mt-[2cqh] flex flex-wrap gap-[0.7cqw]">
             {ditas.slice(0, -1).map((d) => (
-              <li key={d.curto} className="rounded-full border border-gold/35 bg-night/70 px-[1cqw] py-[0.4cqh] text-[1.3cqw] text-sand">
+              <li key={d.curto} className={cn("rounded-full border border-gold/35 bg-night/70 px-[1cqw] py-[0.4cqh] text-sand", ditas.length > 10 ? "text-[1.15cqw]" : "text-[1.3cqw]")}>
                 {d.curto}
               </li>
             ))}
@@ -315,7 +335,7 @@ function QuemEJesus({ file, card, depth }: { file?: string; card?: TemaCard; dep
         <AnimatePresence mode="wait">
           {atual && (
             <motion.div key={atual.curto} className="mt-[2.4cqh]" initial={fx.motion ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.45 }}>
-              <p className={cn("font-display font-semibold leading-tight text-gold-bright [text-wrap:balance]", profetas ? "text-[3.2cqw]" : "text-[3.4cqw]")}>{atual.text}</p>
+              <p className={cn("font-display font-semibold leading-tight text-gold-bright [text-wrap:balance]", profetas ? "text-[2.8cqw]" : "text-[3.4cqw]")}>{atual.text}</p>
               <p className="mt-[1cqh] text-[1.4cqw] text-mist">
                 {formatRefs(atual.refs, "short")}
                 {atual.selo && <span className="ml-[1cqw] rounded-full border border-gold/40 px-[0.8cqw] py-[0.2cqh] text-gold">{atual.selo}</span>}
@@ -325,7 +345,7 @@ function QuemEJesus({ file, card, depth }: { file?: string; card?: TemaCard; dep
         </AnimatePresence>
         {/* O último passo: os profetas que falaram da vinda dele. */}
         {profetas && (
-          <ul className="mt-[3cqh] grid grid-cols-4 gap-x-[1.6cqw] gap-y-[2cqh]">
+          <ul className="mt-[2cqh] grid grid-cols-4 gap-x-[1.6cqw] gap-y-[1.4cqh]">
             {PROFETAS_DA_VINDA.map((pr, k) => (
               <motion.li key={pr.nome} className="leading-tight" initial={fx.motion ? { opacity: 0, y: 10 } : false} animate={{ opacity: 1, y: 0 }} transition={{ delay: fx.motion ? 0.15 * k : 0 }}>
                 <p className="font-display text-[2.3cqw] font-semibold text-parchment">{pr.nome}</p>
@@ -334,6 +354,81 @@ function QuemEJesus({ file, card, depth }: { file?: string; card?: TemaCard; dep
               </motion.li>
             ))}
           </ul>
+        )}
+      </div>
+    </>
+  )
+}
+
+/** "Eu vou vencer!" (autor, 09/12/2026): o coro do público; depois, a virada com as palavras de Jesus. */
+function Vencer({ depth, kicker }: { depth: number; kicker?: string }) {
+  const fx = useFx()
+  const passos = VENCER.passos.slice(0, depth)
+  return (
+    <>
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_75%_70%_at_50%_45%,color-mix(in_oklab,var(--night)_30%,transparent)_0%,var(--night)_100%)]" />
+      <div className="absolute inset-x-[7cqw] bottom-[7cqh] top-[6cqh] flex flex-col items-center justify-center text-center">
+        {kicker && <p className="mb-[3cqh] text-[1.7cqw] font-semibold uppercase tracking-[0.25em] text-gold">{kicker}</p>}
+        <motion.h2
+          className={cn("font-display font-semibold leading-none text-gold-bright [text-shadow:0_0_4cqw_rgba(244,210,122,0.55)] transition-[font-size] duration-700", depth ? "text-[4.4cqw]" : "text-[10cqw]")}
+          animate={!depth && fx.motion ? { scale: [1, 1.05, 1] } : { scale: 1 }}
+          transition={!depth && fx.motion ? { duration: 1.6, repeat: Infinity, ease: "easeInOut" } : { duration: 0.4 }}
+        >
+          {VENCER.coro}
+        </motion.h2>
+        <AnimatePresence mode="wait">
+          {passos.length > 0 && (
+            <motion.div key={passos.length} className="mt-[4cqh] space-y-[2.4cqh]" initial={fx.motion ? { opacity: 0, y: 14 } : false} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
+              <p className="mx-auto max-w-[78cqw] font-display text-[3.6cqw] leading-tight text-parchment [text-wrap:balance] [text-shadow:0_0.3cqw_2cqw_rgba(0,0,0,0.8)]">{passos.at(-1)!.text}</p>
+              {passos.at(-1)!.citacao && (
+                <figure>
+                  <blockquote className="mx-auto max-w-[74cqw] font-display text-[2.8cqw] italic leading-snug text-gold-bright [text-wrap:balance]">“{passos.at(-1)!.citacao!.text}”</blockquote>
+                  <figcaption className="mt-[0.8cqh] text-[1.7cqw] text-sand">
+                    {formatRefs(passos.at(-1)!.citacao!.refs, "long")} <span className="text-mist">(NAA)</span>
+                  </figcaption>
+                </figure>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </>
+  )
+}
+
+/** "Ser perseguido é vencer?" (autor, 09/12/2026): a pergunta, o que se perde por Jesus e Mt 10:39. */
+function Perder({ depth }: { depth: number }) {
+  const fx = useFx()
+  return (
+    <>
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_75%_70%_at_50%_45%,color-mix(in_oklab,var(--night)_60%,transparent)_0%,var(--night)_100%)]" />
+      <div className="absolute inset-x-[7cqw] bottom-[7cqh] top-[6cqh] flex flex-col items-center justify-center text-center">
+        <h2 className={cn("font-display font-semibold leading-tight text-parchment [text-wrap:balance] [text-shadow:0_0.3cqw_2cqw_rgba(0,0,0,0.8)] transition-[font-size] duration-700", depth ? "text-[3.8cqw]" : "text-[7.4cqw]")}>{PERDER.pergunta}</h2>
+        {depth >= 1 && (
+          <motion.div className="mt-[3.4cqh]" initial={fx.motion ? { opacity: 0, y: 12 } : false} animate={{ opacity: depth >= 2 ? 0.55 : 1, y: 0 }} transition={{ duration: 0.5 }}>
+            <p className={cn("font-display text-gold-bright transition-[font-size] duration-500", depth >= 2 ? "text-[2.4cqw]" : "text-[3.4cqw]")}>{PERDER.convite}</p>
+            <ul className="mt-[1.6cqh] space-y-[0.9cqh]">
+              {PERDER.lista.map((item, k) => (
+                <motion.li
+                  key={item}
+                  className={cn("font-display text-parchment transition-[font-size] duration-500", depth >= 2 ? "text-[2cqw]" : "text-[2.9cqw]")}
+                  initial={fx.motion ? { opacity: 0, x: -12 } : false}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: fx.motion && depth === 1 ? 0.6 + k * 0.7 : 0, duration: 0.45 }}
+                >
+                  {item}
+                </motion.li>
+              ))}
+            </ul>
+          </motion.div>
+        )}
+        {depth >= 2 && (
+          <motion.figure className="mt-[3.4cqh]" initial={fx.motion ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+            <blockquote className="mx-auto max-w-[76cqw] font-display text-[3.4cqw] font-semibold leading-snug text-gold-bright [text-wrap:balance]">“{PERDER.citacao.text}”</blockquote>
+            <figcaption className="mt-[1cqh] text-[1.8cqw] text-sand">
+              {formatRefs(PERDER.citacao.refs, "long")} <span className="text-mist">(NAA)</span>
+            </figcaption>
+          </motion.figure>
         )}
       </div>
     </>

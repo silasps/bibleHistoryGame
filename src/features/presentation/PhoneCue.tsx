@@ -10,6 +10,7 @@ const WHAT: Record<PhoneAction, string> = {
   votar: "Hora de votar",
   selo: "Quebre o selo",
   luz: "Acenda a sua luz",
+  reliquia: "Hora da relíquia",
 }
 
 /**

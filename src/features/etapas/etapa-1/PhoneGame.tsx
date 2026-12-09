@@ -15,6 +15,7 @@ import { AfterFallPhone } from "./AfterFall";
 import { CreationReveal } from "./CreationReveal";
 import { GardenWalk } from "./GardenWalk";
 import { TreeAim } from "./TreeAim";
+import { ContagemSemFim } from "../games/kit";
 
 interface Props {
   game: GameView;
@@ -92,15 +93,18 @@ export function PhoneGame({ game, line, scope, play }: Props) {
         <div className="absolute inset-0">
           {/* O som da ação (ex.: as trombetas de Jericó) toca no celular de quem tocou. */}
           <ActionSound.Provider value>
-            <RoomGamePlay
-              key={room.id}
-              game={room}
-              stopped={podium}
-              onProgress={(value, done) => {
-                report(value, done);
-                if (done) dispatch({ type: "relic", id: room.relic.id });
-              }}
-            />
+            {/* Ao vivo, a contagem não acaba o jogo: o apresentador decide quando seguir (autor, 09/12/2026). */}
+            <ContagemSemFim.Provider value={true}>
+              <RoomGamePlay
+                key={room.id}
+                game={room}
+                stopped={podium}
+                onProgress={(value, done) => {
+                  report(value, done);
+                  if (done) dispatch({ type: "relic", id: room.relic.id });
+                }}
+              />
+            </ContagemSemFim.Provider>
           </ActionSound.Provider>
         </div>
       </div>

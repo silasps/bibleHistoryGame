@@ -7,8 +7,10 @@ import { BibleRef } from "../schema"
  */
 export const CnAtributo = z.object({
   tipo: z.enum(["carater", "natureza"]),
-  nome: z.string().min(1).max(40),
+  nome: z.string().min(1).max(60),
   refs: z.array(BibleRef).default([]),
+  /** O ponto da linha do tempo em que esse traço de Deus aparece (o selo fica em cima dele no telão). */
+  itemId: z.string().optional(),
 })
 export type CnAtributo = z.infer<typeof CnAtributo>
 
@@ -33,7 +35,7 @@ export const ReflectionSlot = z.object({
   /** Conexão com a vida. */
   aplicacao: z.string().optional(),
   /** Só nos espaços de Caráter e Natureza: o atributo que o autor disser (até 2). */
-  cn: z.array(CnAtributo).max(2).default([]),
+  cn: z.array(CnAtributo).max(8).default([]),
 })
 export type ReflectionSlot = z.infer<typeof ReflectionSlot>
 export type ReflectionSlotInput = z.input<typeof ReflectionSlot>

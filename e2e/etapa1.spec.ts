@@ -44,6 +44,8 @@ test("Etapa 1 no solo: Criação, jardim, árvore, Queda, vestes e a semente", a
   await expect(page.getByText("PRD · Plano Redentor de Deus")).toBeVisible()
   await expect(page.getByText(/Relíquia: A promessa/)).toBeVisible()
   await page.getByRole("button", { name: /Continuar/ }).click()
+  // Desde 09/12/2026, a semana 1 tem o C&N do autor: a pausa de C&N aparece antes do fim.
+  await page.getByRole("button", { name: /Continuar/ }).click()
   await expect(page.getByText(/Etapa 1 concluída/)).toBeVisible()
   await expect(page.getByText(/As vestes de pele · A promessa/)).toBeVisible()
 })

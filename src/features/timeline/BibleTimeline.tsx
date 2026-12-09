@@ -18,6 +18,8 @@ const AXIS_Y = 54
 const LANE_Y: Record<TimelineCard["side"], [number, number]> = { acima: [37, 20], abaixo: [71, 88] }
 
 interface Props {
+  /** C&N: os traços de Deus em cima do ponto (itemId → nomes). */
+  selos?: Record<string, string[]>
   /** Trecho da linha do tempo: uma etapa (apresentação) ou uma semana (jogo). */
   week?: number
   etapa?: number
@@ -41,7 +43,7 @@ interface Props {
   className?: string
 }
 
-export function BibleTimeline({ week, etapa, items, title: titleProp, variant = "stage", focusId, revealed, spotlightId, visited, onSelect, showTitle = true, emphasis = false, className }: Props) {
+export function BibleTimeline({ week, etapa, items, title: titleProp, variant = "stage", focusId, revealed, spotlightId, visited, onSelect, showTitle = true, emphasis = false, selos, className }: Props) {
   const base = variant === "trail" ? 12 : 11
   const layout = useMemo(
     () => (items ? layoutPoints(items, base) : etapa !== undefined ? layoutEtapa(etapa, base) : layoutWeek(week ?? 1, base)),
@@ -142,6 +144,11 @@ export function BibleTimeline({ week, etapa, items, title: titleProp, variant = 
             }}
             transition={{ duration: fx.motion ? 0.6 : 0 }}
           >
+            {selos?.[c.item.id]?.map((nome) => (
+              <span key={nome} className="mb-[0.5cqh] whitespace-nowrap rounded-full border border-gold/70 bg-night/90 px-[0.9cqh] py-[0.25cqh] text-[2.1cqh] font-semibold text-gold-bright shadow-[0_0_1.2cqh_rgba(244,210,122,0.45)]">
+                ✦ {nome}
+              </span>
+            ))}
             <div className="relative h-[10.5cqh] w-[10.5cqh]">
               {spotlightId !== c.item.id && (
                 <motion.div layoutId={`art-${c.item.id}`} className="h-full w-full" transition={{ duration: fx.motion ? 0.8 : 0, ease: [0.3, 0.7, 0.2, 1] }}>

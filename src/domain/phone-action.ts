@@ -4,7 +4,7 @@ import type { AudienceView, ProjectorView } from "./projection"
  * Ações do público no celular. Fora delas, o celular fica em repouso ("olhe
  * para o telão") e o telão avisa quando é hora de pegar o celular.
  */
-export type PhoneAction = "jogo" | "votar" | "selo" | "luz"
+export type PhoneAction = "jogo" | "votar" | "selo" | "luz" | "reliquia"
 
 /**
  * Cenas de jogo que são só para assistir no telão: o celular fica em repouso
@@ -12,6 +12,14 @@ export type PhoneAction = "jogo" | "votar" | "selo" | "luz"
  */
 const SO_TELAO = new Set<string>(["jardim"])
 const isAcao = (game?: { kind: string } | null) => !!game && !SO_TELAO.has(game.kind)
+/**
+ * Momentos sem nada para jogar (autor, 09/12/2026: "não vi começando"): a queda e fora do jardim
+ * aparecem no celular sem chamar ninguém; nas vestes, o celular recebe a relíquia ("Hora da relíquia").
+ */
+const SO_VER = new Set<string>(["queda", "fora"])
+const RELIQUIA = new Set<string>(["vestes"])
+const temJogo = (game?: { kind: string } | null) => isAcao(game) && !SO_VER.has(game!.kind) && !RELIQUIA.has(game!.kind)
+const temReliquia = (game?: { kind: string } | null) => !!game && RELIQUIA.has(game.kind)
 
 /** O telão avisa "olhe o seu celular" enquanto houver uma destas ações abertas. */
 export function stagePhoneAction(view: ProjectorView | null): PhoneAction | null {
@@ -20,7 +28,8 @@ export function stagePhoneAction(view: ProjectorView | null): PhoneAction | null
   if (view.moment) return null
   const s = view.scene
   if (!s) return null
-  if (isAcao(s.game) && (!s.game!.startable || s.game!.phase === "on")) return "jogo"
+  if (temReliquia(s.game)) return "reliquia"
+  if (temJogo(s.game) && (!s.game!.startable || s.game!.phase === "on")) return "jogo"
   if (s.poll?.status === "open") return "votar"
   if (s.seal === "liberado") return "selo"
   return null
@@ -52,7 +61,8 @@ export function phoneFocus(view: AudienceView | null, brokenHere: string[] = [])
   let todo: PhoneAction | null = null
   if (!view.paused) {
     if (light && !view.me?.lit) todo = "luz"
-    else if (game && s.game!.phase !== "podio") todo = "jogo"
+    else if (game && temReliquia(s.game)) todo = "reliquia"
+    else if (game && temJogo(s.game) && s.game!.phase !== "podio") todo = "jogo"
     else if (poll && s.poll!.status === "open" && !s.poll!.myVote) todo = "votar"
     else if (clue && !featured!.broken && !brokenHere.includes(featured!.evidenceId)) todo = "selo"
   }

@@ -55,9 +55,9 @@ test("demonstração local: a linha do tempo conduz; a pista chega liberada e o 
   const stage = projector.locator("[data-surface=projector]")
   await expect(stage).toContainText("Criação")
   await expect(stage).toContainText("± 4000 a.C.")
-  // Desde 08/12/2026, a imagem do tópico ocupa o telão com o título, a data e a frase do resumo.
-  await expect(stage).toContainText("Deus cria e organiza, de forma esplêndida, todas as coisas.")
-  await expect(host.getByText("Deus cria e organiza, de forma esplêndida, todas as coisas.").first()).toBeVisible()
+  // A imagem antes do jogo da Etapa 1: só o título e a data (09/12/2026); a frase vem com o jogo e fica no panorama.
+  await expect(stage).not.toContainText("Deus cria e organiza, de forma esplêndida, todas as coisas.")
+  await expect(host.getByRole("region", { name: "Panorama do tema" }).getByText("Deus cria e organiza, de forma esplêndida, todas as coisas.").first()).toBeVisible()
   // A Próxima seguinte abre o jogo da Criação: o celular vira o minijogo (toque para a luz).
   await host.keyboard.press("PageDown")
   await expect(phone.getByRole("button", { name: /haja luz/ })).toBeVisible()

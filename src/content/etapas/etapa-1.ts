@@ -64,6 +64,20 @@ export const RELICS: Record<"arvore-vida" | "vestes" | "semente", Relic> = {
 }
 
 /** Textos curtos dos momentos sem fala do autor na tela (rótulos, não interpretação). */
+/**
+ * A Queda no telão (autor, 09/12/2026): "quero que seja um slide que traga esse peso da separação
+ * de Deus". Depois da frase do telão, estas duas, dele, aparecem devagar.
+ */
+export const QUEDA_SEPARACAO = {
+  linhas: [
+    "A santidade de Deus não pode ser ferida: Deus não pode se juntar à humanidade do jeito que ela está, em pecado.",
+    "Agora vamos ver a história da humanidade vivendo longe de Deus.",
+  ],
+  refs: [ref("Gen", 3, 8), ref("Gen", 3, 23, 24), ref("Isa", 59, 2), ref("Hab", 1, 13)],
+  /** Imagem de fundo (public/art/cenas/separacao.webp), quando o autor gerar. */
+  fundo: "separacao",
+}
+
 export const ETAPA1_LABELS = {
   hajaLuz: "Toque para dizer: haja luz",
   scratch: "Deslize o dedo para revelar",

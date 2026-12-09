@@ -125,14 +125,26 @@ const Ele = z.object({
 })
 const e = (curto: string, text: string, kind: "interpretacao" | "parafrase", refs: ReturnType<typeof ref>[], selo?: string, sugestao = false): z.input<typeof Ele> => ({ curto, text, kind, refs, selo, sugestao })
 
+// Na ordem da história, de Gênesis a Malaquias (autor, 09/12/2026: "quero mais coisas que falem
+// sobre ele"). As frases dele ficam como ele escreveu; as minhas são `sugestao`, para ele aprovar.
 export const QUEM_E_JESUS = z.array(Ele).parse([
-  e("da linhagem de Davi", "Ele é aquele que veio da linhagem de Davi.", "interpretacao", [ref("2Sam", 7, 12, 16), ref("Matt", 1, 1), ref("Luke", 1, 32, 33)], "3º selo · 2Sm 7:16"),
   e("pisa na cabeça da serpente", "Ele é aquele que pisa na cabeça da serpente.", "interpretacao", [ref("Gen", 3, 15)], "1º selo · Gn 3:15"),
+  e("o segundo Adão", "Ele é o segundo Adão: pela obediência dele, muitos se tornam justos.", "parafrase", [ref("Rom", 5, 19), ref("1Cor", 15, 45)], undefined, true),
+  e("o descendente de Abraão", "Ele é o descendente de Abraão em quem todas as famílias da terra são abençoadas.", "interpretacao", [ref("Gen", 12, 3), ref("Gal", 3, 8), ref("Gal", 3, 16)], "1º selo · Gn 12:3", true),
+  e("a nossa Páscoa", "Ele é a nossa Páscoa: o Cordeiro cujo sangue livra da morte.", "interpretacao", [ref("Exod", 12, 13), ref("1Cor", 5, 7)], undefined, true),
+  e("o profeta como Moisés", "Ele é o profeta como Moisés, que Deus prometeu levantar no meio do povo.", "parafrase", [ref("Deut", 18, 15), ref("Acts", 3, 22)], undefined, true),
+  e("levantado como a serpente", "Ele é como a serpente levantada no deserto: quem olha para ele vive.", "interpretacao", [ref("Num", 21, 8, 9), ref("John", 3, 14, 15)], undefined, true),
+  e("Deus no meio do povo", "Ele é Deus no meio do povo, como no tabernáculo: o Emanuel, Deus conosco.", "interpretacao", [ref("Exod", 25, 8), ref("John", 1, 14), ref("Matt", 1, 23)], undefined, true),
+  e("o caminho, a verdade e a vida", "No tabernáculo havia o caminho, a verdade e a vida; e ele diz: eu sou o caminho, a verdade e a vida.", "interpretacao", [ref("John", 14, 6), ref("Heb", 10, 19, 20)]),
+  e("o sumo sacerdote", "Ele é o sumo sacerdote que entrou no Santo dos Santos de uma vez por todas.", "parafrase", [ref("Lev", 16, 15, 16), ref("Heb", 9, 11, 12)], "2º selo · Levítico", true),
   e("o Cordeiro", "Ele é o Cordeiro que foi entregue para tirar o pecado do povo de uma vez por todas.", "interpretacao", [ref("John", 1, 29), ref("Heb", 10, 10, 14), ref("Lev", 16, 21, 22)], "2º selo · Levítico"),
   e("o judeu perfeito", "Ele é o judeu perfeito.", "interpretacao", [ref("Gal", 4, 4), ref("Matt", 5, 17), ref("Heb", 4, 15)]),
-  e("o caminho, a verdade e a vida", "No tabernáculo havia o caminho, a verdade e a vida; e ele diz: eu sou o caminho, a verdade e a vida.", "interpretacao", [ref("John", 14, 6), ref("Heb", 10, 19, 20)]),
+  e("da linhagem de Davi", "Ele é aquele que veio da linhagem de Davi.", "interpretacao", [ref("2Sam", 7, 12, 16), ref("Matt", 1, 1), ref("Luke", 1, 32, 33)], "3º selo · 2Sm 7:16"),
+  e("o Rei de um reino sem fim", "Ele é o Rei de um reino que não terá fim.", "parafrase", [ref("2Sam", 7, 16), ref("Luke", 1, 33)], "3º selo · 2Sm 7:16", true),
+  e("maior que Salomão", "Ele é maior que Salomão, e o seu corpo é o verdadeiro templo.", "parafrase", [ref("Matt", 12, 42), ref("John", 2, 19, 21)], undefined, true),
+  e("maior que Jonas", "Ele é maior que Jonas: três dias, e depois a vida.", "interpretacao", [ref("Jonah", 1, 17), ref("Matt", 12, 40, 41)], undefined, true),
   e("o servo sofredor", "Ele é o servo sofredor de quem Isaías falou.", "interpretacao", [ref("Isa", 53, 3, 5)]),
-  e("o descendente de Abraão", "Ele é o descendente de Abraão em quem todas as famílias da terra são abençoadas.", "interpretacao", [ref("Gen", 12, 3), ref("Gal", 3, 8), ref("Gal", 3, 16)], "1º selo · Gn 12:3", true),
+  e("a redenção completa", "Ele é a redenção completa de que o povo precisava.", "interpretacao", [ref("Gal", 4, 4, 5), ref("Heb", 9, 12)], undefined, true),
   e("de quem os profetas falaram", "Ele é aquele de quem os profetas falaram.", "interpretacao", [ref("Luke", 24, 27), ref("Acts", 3, 18)]),
 ])
 
@@ -150,9 +162,50 @@ export const PROFETAS_DA_VINDA = z.array(DaVinda).parse([
   v("Malaquias", "o mensageiro prepara o caminho", ref("Mal", 3, 1)),
 ])
 
+// 4. "Eu vou vencer!" (autor, 09/12/2026): depois da cruz e da ressurreição, o público repete em
+//    coro; depois, a virada: "você só está falando as palavras de Jesus". As frases são dele; as
+//    citações, da NAA conferida no bible.com em 09/12/2026 (Jo 16:33; Rm 8:37; Mt 10:39).
+//
+// 5. "Ser perseguido é vencer?" (autor, 09/12/2026): quando a Igreja começa a ser perseguida.
+
+const Passo = z.object({ text: z.string().max(130), citacao: ContentBlock.optional() })
+
+export const VENCER = {
+  coro: "Eu vou vencer!",
+  passos: z.array(Passo).parse([
+    {
+      text: "Na verdade, você só está falando as palavras de Jesus.",
+      citacao: { kind: "texto_biblico", text: "No mundo, vocês passam por aflições; mas tenham coragem: eu venci o mundo.", refs: [ref("John", 16, 33)], quoteVerified: true },
+    },
+    {
+      text: "Se ele venceu, você vai vencer, se estiver conectado nele.",
+      citacao: { kind: "texto_biblico", text: "Em todas estas coisas, porém, somos mais que vencedores, por meio daquele que nos amou.", refs: [ref("Rom", 8, 37)], quoteVerified: true },
+    },
+    { text: "Mas vitória, para ele, nem sempre tem o mesmo significado que para nós." },
+  ]),
+}
+
+export const PERDER = {
+  pergunta: "Ser perseguido é vencer?",
+  convite: "Você está disposto a perder por Jesus…",
+  lista: z.array(z.string().max(50)).parse(["a sua carreira", "o seu plano de ficar rico", "o seu plano de ter um casamento perfeito", "tudo o que você projeta para o futuro?"]),
+  citacao: ContentBlock.parse({
+    kind: "texto_biblico",
+    text: "Quem acha a sua vida a perderá; e quem perde a vida por minha causa, esse a achará.",
+    refs: [ref("Matt", 10, 39)],
+    quoteVerified: true,
+  }),
+}
+
 /** Os destaques como cenas da apresentação. */
 export const DESTAQUES = {
-  "quem-e-jesus": { title: "Quem é ele", kicker: "Diante da história", seconds: 45 },
+  // Autor (09/12/2026): primeiro o jogo do cesto (o menino salvo no Nilo); depois, o encontro na sarça.
+  sarca: { title: "Moisés e a sarça ardente", kicker: "Êxodo 3", seconds: 15 },
+  // Autor (09/12/2026): depois do mapa dos profetas, já o jogo de Jonas em Nínive (os slides de Amós e Isaías saem).
+  ninive: { title: "Jonas e Nínive", kicker: "Jonas 3", seconds: 10 },
+  "quem-e-jesus": { title: "Quem é ele", kicker: "Diante da história", seconds: 70 },
+  vencer: { title: "Eu vou vencer!", kicker: "Todos juntos", seconds: 45 },
+  perder: { title: "Ser perseguido é vencer?", kicker: "A Igreja perseguida", seconds: 35 },
   "eu-sou": { title: "Os “Eu sou” de Jesus", kicker: "Evangelho de João", seconds: 35 },
   // Autor (08/12/2026): "pode só mostrar o mapa na tela e eu só pincelo sobre isso". Tudo de uma vez.
   profetas: { title: "Os profetas", kicker: "Para quem e quando", seconds: 20 },

@@ -41,7 +41,8 @@ export const resumo01: ResumoExcerptInput[] = [
     id: "r01-queda",
     week: 1,
     text: "Acontece que a serpente engana o homem e a mulher dizendo que o fruto é bom. O homem, então, desobedece a Deus, tanto ele quanto a mulher que Deus havia criado para ele, e comem o fruto que Deus tinha proibido. Por causa dessa desobediência do homem o mal entra no mundo e cria uma grande desordem que precisa de redenção.",
-    stageLine: "Por causa da desobediência, o mal entra no mundo e cria uma grande desordem que precisa de redenção.",
+    // Autor (09/12/2026): "eu não quero que fale de desordem"; a frase do telão é a dele.
+    stageLine: "Por causa da desobediência, o pecado entra no mundo e cria separação entre o homem, a criação e Deus.",
     refs: [ref("Gen", 3, 1, 7)],
     itemIds: ["queda"],
   },

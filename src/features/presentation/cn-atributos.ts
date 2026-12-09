@@ -7,6 +7,8 @@ export interface CnAtributoTela {
   tipo: "carater" | "natureza"
   nome: string
   refs?: string
+  /** Ponto da linha em que o selo fica (C&N por momento, semana 1). */
+  itemId?: string
 }
 
 /**
@@ -31,7 +33,7 @@ export function useCnAtributos(sequenceId: string, poll = false) {
 }
 
 /** Os atributos do espaço como selos: o que foi digitado no painel tem prioridade. */
-export function atributosDoEspaco(digitado: { carater?: string; natureza?: string } | undefined, doCodigo: { tipo: "carater" | "natureza"; nome: string; refs?: string }[]): CnAtributoTela[] {
+export function atributosDoEspaco(digitado: { carater?: string; natureza?: string } | undefined, doCodigo: { tipo: "carater" | "natureza"; nome: string; refs?: string; itemId?: string }[]): CnAtributoTela[] {
   if (digitado?.carater || digitado?.natureza) {
     return [
       ...(digitado.carater ? [{ tipo: "carater" as const, nome: digitado.carater }] : []),

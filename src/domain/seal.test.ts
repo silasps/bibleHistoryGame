@@ -62,6 +62,21 @@ describe("selo do trilho", () => {
     expect(toProjectorView(s, { scenes }, getEvidence).scene?.seal).toBe("aberto")
   })
 
+  it("na pista, a Próxima abre o selo do telão se ele ainda não abriu; a seguinte segue (autor, 09/12/2026)", () => {
+    let s = atFirstPista()
+    const i = s.index
+    s = reduceHost(s, { type: "next" }, ctx).state
+    expect(s.index).toBe(i)
+    expect(toProjectorView(s, { scenes }, getEvidence).scene?.seal).toBe("aberto")
+    s = reduceHost(s, { type: "next" }, ctx).state
+    expect(s.index).toBe(i + 1)
+    // Se todos já quebraram, o selo já abriu sozinho: a Próxima segue direto.
+    let t = atFirstPista()
+    t = breakSeal(breakSeal(t, "p1").state, "p2").state
+    t = reduceHost(t, { type: "next" }, ctx).state
+    expect(t.index).toBe(i + 1)
+  })
+
   it("só as pistas da apresentação se liberam sozinhas; o jogo de Gênesis continua com a liberação do apresentador", () => {
     const g = getSequence("genesis")!
     const gScenes = sequenceScenes(g.id)

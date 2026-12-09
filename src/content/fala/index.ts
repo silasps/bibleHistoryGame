@@ -23,11 +23,16 @@ export type LinhaDaFala = z.infer<typeof Linha>
 const l = (text: string, refs?: string, confira?: string): LinhaDaFala => ({ text, refs, confira })
 
 export const FALA_DO_AUTOR: Record<string, LinhaDaFala[]> = z.record(z.string(), z.array(Linha)).parse({
-  "o-comeco": [l("Os pontos altos da história começam na criação.", "Gn 1–2")],
+  "o-comeco": [
+    l("Os pontos altos da história começam na criação.", "Gn 1–2"),
+    l("A cada pista aberta (o PRD no telão), o público fala junto, em coro: eu vou vencer! Na cruz vem a virada: são as palavras de Jesus."),
+  ],
   "o-mundo-se-afasta": [l("Depois do dilúvio, a aliança com Noé: o arco-íris.", "Gn 9:12–17")],
   "a-promessa": [
     l("Depois, a aliança com Abraão.", "Gn 12:1–3; 15:5–6"),
     l("Depois de Abraão, a aliança com Isaque e Jacó, e os 12 filhos de Jacó.", "Gn 26:3–4; 28:13–15; 35:22–26"),
+    l("Isaque: o meu futuro vai ser incerto? Peraí, eu sou jovem e agora o meu pai vai tirar a minha vida? Porque Deus mandou? Tá bom, vamos lá. E ele obedece em silêncio.", "Gn 22:6–10"),
+    l("Quando o pai vai fazer o sacrifício, Deus providencia o cordeiro.", "Gn 22:8, 13–14"),
   ],
   "o-povo-no-egito": [
     l("Desses 12 filhos vem José: vendido para o Egito, ele se torna escravo lá, mas Deus o coloca como governador.", "Gn 37:28; 41:41–43"),
@@ -100,6 +105,18 @@ export const FALA_DO_AUTOR: Record<string, LinhaDaFala[]> = z.record(z.string(),
     l("Isaías é muito importante, porque já começa a anunciar a vinda do Messias. O povo que escutava pensava: quem é? Mas eles recebem essa promessa.", "Is 7:14; 9:6–7; 53"),
     l("Miqueias, que também tem um PRD: Belém.", "Mq 5:2"),
   ],
+  "a-assiria-e-os-reis-de-juda": [
+    l(
+      "A Assíria, então, invade Samaria. Samaria cai.",
+      "2Rs 17:5–6",
+      "Quem invade Samaria (722 a.C.) e cerca Jerusalém (701 a.C.) é a Assíria (2Rs 17:5–6; 18:13), não a Síria (Arã).",
+    ),
+    l("E agora a gente entra no reino de Judá, o reino do sul."),
+    l("A Assíria cerca Jerusalém, mas Ezequias ora, e Deus livra a cidade.", "2Rs 19:15–19, 35"),
+    l("Ezequias e Josias: dois reis que fazem reforma religiosa.", "2Rs 18:3–6; 23:1–25"),
+    l("Depois de Ezequias veio um tal de Manassés, uma história muito boa de redenção do Senhor: ele se arrepende, e Deus perdoa (no Aprofundar).", "2Cr 33:10–13"),
+    l("Naum profetiza a queda da Assíria.", "Na 1:1; 3:7"),
+  ],
   "os-ultimos-avisos": [l("Habacuque: qual era a situação. Às vésperas da Babilônia, ele pergunta: por quê?", "Hc 1:2–6; 2:4")],
   "o-fim-do-antigo-testamento": [l("Até chegar ao profeta Malaquias, o último profeta do Antigo Testamento. O que estava acontecendo ali?", "Ml 1:1; 3:1")],
   "entre-os-testamentos": [
@@ -123,7 +140,13 @@ export const FALA_DO_AUTOR: Record<string, LinhaDaFala[]> = z.record(z.string(),
     l("Quando Jesus chega, ele diz: o reino chegou. Eu sou a luz do mundo, eu sou a videira verdadeira, eu sou… (slide “Eu sou”, um por vez)", "Mt 12:28; Jo 8:12; 15:1"),
     l("Jesus instrui os seus discípulos e executa o seu ministério, trazendo várias curas e estabelecendo o seu reino.", "Mt 4:23; 10:1"),
   ],
-  "a-cruz-e-a-ressurreicao": [l("Na cruz, todos os pontos voltam para os jogadores.", "Cl 2:14")],
+  "a-cruz-e-a-ressurreicao": [
+    l("Na cruz, todos os pontos voltam para os jogadores.", "Cl 2:14"),
+    l("Slide “Eu vou vencer!”: chamar todos para falarem repetidas vezes, em coro: eu vou vencer!"),
+    l("A virada: talvez você ache que eu estou usando a Bíblia como autoajuda para a sua vida. Mas, na verdade, você só está falando as palavras de Jesus: hora nenhuma foram suas palavras, mas as dele.", "Jo 16:33"),
+    l("Depois: se Jesus venceu, quem está conectado nele também vence (a frase e Rm 8:37 estão no telão).", "Rm 8:37; Jo 15:5"),
+    l("E vitória, para ele, nem sempre tem o mesmo significado para nós: agora começa a Igreja, e os apóstolos começam a ser perseguidos."),
+  ],
   "a-ascensao": [
     l("Jesus dá as últimas palavras: eu estou indo, mas vou preparar a morada para vocês. Na casa de meu Pai há muitas moradas.", "Jo 14:2–3"),
     l("Esse é o ponto alto: a esperança."),
@@ -155,6 +178,8 @@ export const FALA_DO_AUTOR: Record<string, LinhaDaFala[]> = z.record(z.string(),
     l("Um grande perseguidor: Paulo. Fariseu, sabia tudo da lei; estudou aos pés de Gamaliel.", "At 22:3; Fp 3:5"),
     l("Estêvão proclama Jesus e conta a história toda, o panorama que eu contei para vocês aqui.", "At 7:2–53"),
     l("O povo o joga para fora e o apedreja; Paulo estava ali, vigiando as capas.", "At 7:58–8:1"),
+    l("Slide “Ser perseguido é vencer?”: você está disposto a perder a sua carreira por Jesus? O seu plano de ficar rico? O seu plano de ter um casamento perfeito? Tudo o que você projeta para o futuro?"),
+    l("Quem perde a sua vida por mim, a encontrará.", "Mt 10:39; 16:25"),
     l("No caminho de uma perseguição, uma luz; ele cai e pergunta: Senhor, quem és tu? Eu sou Jesus, a quem você persegue.", "At 9:3–5"),
   ],
   "ate-os-gentios": [

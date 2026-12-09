@@ -1,4 +1,5 @@
 import { etapaOfItem, getBeat, guestsOf, presentableEtapas, prdMoments, slideItemsOfEtapa, type Etapa } from "../etapas"
+import { artFile } from "@/components/art/art-files"
 import { beatContent } from "../etapas/beat-content"
 import { enfaseDoItem, enfaseDoMomento, enfaseSeconds, getEnfase } from "../etapas/enfases"
 import { FALAS } from "../etapas/falas"
@@ -7,7 +8,7 @@ import { formatRef, formatRefs } from "../refs"
 import type { EpisodeInput, EvidenceInput, SceneInput } from "../schema"
 import { excerpts, excerptsForItem, formatSpan, getItem, getWeek, stageLineForItem, weeks, type ResumoExcerpt } from "."
 import { aprofundarDe } from "./aprofundar"
-import { DESTAQUES, EU_SOU, profetaDoItem, QUEM_E_JESUS, type DestaqueId } from "./destaques"
+import { DESTAQUES, EU_SOU, PERDER, profetaDoItem, QUEM_E_JESUS, VENCER, type DestaqueId } from "./destaques"
 import { FECHAMENTO, LINHA_FINAL, LINHA_INICIO } from "./fechamento"
 import { mapaDoItem } from "./mapas"
 import { isMarco, TEMAS, TEMPO_TEMA, type Tema } from "./roteiro"
@@ -396,6 +397,10 @@ const etapaOrder: SceneInput[] = [
 
 /** Cartão de um tópico no telão: imagem, título pequeno e data. Só conteúdo público. */
 export interface TemaCard {
+  /** Imagem de outra pasta (ex.: a cena do Nilo), no lugar da imagem do item. */
+  arquivo?: string
+  /** Só a imagem, sem ponto na faixa do tema (ex.: Josias junto de Ezequias, fora da ordem das datas). */
+  semPonto?: boolean
   key: string
   label: string
   sub: string
@@ -426,10 +431,11 @@ function itemCard(id: string): TemaCard | undefined {
 }
 
 /** Cartão dos destaques: a imagem de um item do mesmo tema. */
-const DESTAQUE_ART: Record<DestaqueId, string> = { "quem-e-jesus": "nascimento-jesus", "eu-sou": "ministerio-jesus", profetas: "isaias" }
+const DESTAQUE_ART: Record<DestaqueId, string> = { ninive: "jonas", sarca: "moises", "quem-e-jesus": "nascimento-jesus", "eu-sou": "ministerio-jesus", profetas: "isaias", vencer: "morte-ressurreicao", perder: "estevao" }
 function destaqueCard(id: DestaqueId): TemaCard {
   const host = getItem(DESTAQUE_ART[id])!
-  return { key: `destaque-${id}`, label: DESTAQUES[id].title, sub: DESTAQUES[id].kicker, art: host.art, color: host.color, marco: false }
+  const sub = id === "sarca" || id === "ninive" ? formatSpan(host) || host.sub || DESTAQUES[id].kicker : DESTAQUES[id].kicker
+  return { key: `destaque-${id}`, label: DESTAQUES[id].title, sub, art: host.art, color: host.color, marco: false }
 }
 
 /** Cena de um destaque (só na apresentação): os passos do "Aprofundar" vão aparecendo um a um no telão. */
@@ -441,7 +447,14 @@ function destaqueScene(id: DestaqueId): SceneInput {
       ? EU_SOU.map((d, k) => ({ id: `destaque-eu-sou-${k + 1}`, label: "Aprofundar", text: `“${d.text}” · ${formatRefs(d.refs, "short")}` }))
       : id === "quem-e-jesus"
         ? QUEM_E_JESUS.map((d, k) => ({ id: `destaque-quem-e-jesus-${k + 1}`, label: "Aprofundar", text: d.text }))
-        : undefined
+        : id === "vencer"
+          ? VENCER.passos.map((d, k) => ({ id: `destaque-vencer-${k + 1}`, label: "Aprofundar", text: d.text }))
+          : id === "perder"
+            ? [
+                { id: "destaque-perder-1", label: "Aprofundar", text: `${PERDER.convite} ${PERDER.lista.join(", ")}` },
+                { id: "destaque-perder-2", label: "Aprofundar", text: `“${PERDER.citacao.text}” · ${formatRefs(PERDER.citacao.refs, "short")}` },
+              ]
+            : undefined
   return {
     id: `destaque-${id}`,
     type: "historical_context",
@@ -449,7 +462,17 @@ function destaqueScene(id: DestaqueId): SceneInput {
     perspective: "historical_observer",
     visual: "timeline",
     illumination: 0.5,
-    overview: { role: "item", week: host.week, etapa: etapaOfItem(host.id)?.n, destaque: id },
+    overview: {
+      role: "item",
+      week: host.week,
+      etapa: etapaOfItem(host.id)?.n,
+      destaque: id,
+      stageLine: id === "sarca" ? slideLineFor("moises") : id === "ninive" ? slideLineFor("jonas") : undefined,
+      // Os pontos da linha do C&N: Jonas no jogo; no mapa, os profetas da semana 5 (os slides deles saíram).
+      ...(id === "ninive" ? { itemId: "jonas" } : id === "profetas" ? { itemId: "amos", alsoItemIds: ["oseias", "isaias", "joel", "miqueias"] } : {}),
+    },
+    // O jogo de Nínive vem com o destaque (antes ficava no slide de Amós, que saiu da apresentação).
+    game: id === "ninive" ? etapaOrder.find((s) => s.game?.id === "ninive")?.game : undefined,
     steps,
     presenterCue: "historia",
     estimatedSeconds: DESTAQUES[id].seconds,
@@ -494,7 +517,8 @@ function topicoScene(itemId: string): SceneInput {
     perspective: "historical_observer",
     visual: "timeline",
     illumination: 0.55,
-    overview: { role: "item", week: item.week, etapa: etapaOfItem(itemId)?.n, itemId, stageLine: slideLineFor(itemId) },
+    // Só a imagem, o título e a data (autor, 09/12/2026): a frase do resumo vem na cena seguinte, a do jogo.
+    overview: { role: "item", week: item.week, etapa: etapaOfItem(itemId)?.n, itemId },
     presenterCue: "historia",
     estimatedSeconds: TEMPO_TEMA.comum,
   }
@@ -518,11 +542,14 @@ function temaScene(tema: Tema): SceneInput {
     visual: "timeline",
     fxCue: "stars",
     illumination: 0.4,
-    overview: { role: "tema", week: tema.week, etapa: etapaDoTopico(tema.topicos[0].cena), tema: { id: tema.id, n: 0 }, stageLine: intro?.stageLine },
+    overview: { role: "tema", week: tema.week, etapa: etapaDoTopico(tema.topicos[0].cena), tema: { id: tema.id, n: 0 }, stageLine: tema.introTexto ?? intro?.stageLine },
     presenterCue: "historia",
     estimatedSeconds: TEMPO_TEMA.titulo,
   }
 }
+
+/** A redenção de Manassés, na fala do autor (09/12/2026), no Aprofundar do slide dele. */
+const MANASSES_REDENCAO = "Mas Manassés se arrepende, e o Senhor o perdoa."
 
 const oldById = new Map([...etapaOrder, ...(Object.keys(DESTAQUES) as DestaqueId[]).map(destaqueScene)].map((s) => [s.id, s]))
 const take = (id: string) => {
@@ -537,6 +564,11 @@ for (const tema of TEMAS) {
   const list: TemaTopico[] = []
   tema.topicos.forEach((tp, k) => {
     const scene = tp.cena.startsWith("topico-") ? topicoScene(tp.cena.slice("topico-".length)) : take(tp.cena)
+    // Autor (09/12/2026): o jogo do cesto vem antes da sarça. Nesta cena, o menino salvo no Nilo.
+    if (scene.id === "item-moises") scene.overview = { ...scene.overview!, stageLine: FALAS["moises-protegido"].stageLine }
+    // Autor (09/12/2026): "quero focar no Manassés: ele se arrepende e o Senhor perdoa" (2Cr 33:12–13).
+    if (scene.id === "item-manasses" && !scene.steps?.some((s) => s.id === "manasses-redencao"))
+      scene.steps = [{ id: "manasses-redencao", label: "Da sua fala", text: MANASSES_REDENCAO }, ...(scene.steps ?? [])]
     scene.overview = { ...scene.overview!, tema: { id: tema.id, n: k + 1 } }
     scene.estimatedSeconds = topicoSeconds(scene)
     const after = tp.depois.map(take)
@@ -544,8 +576,15 @@ for (const tema of TEMAS) {
     const verse = after.find((a) => a.overview?.role === "versiculo")
     list.push({
       sceneId: scene.id,
-      cards: cardsOf(scene),
-      line: scene.overview.stageLine,
+      cards:
+        scene.id === "item-moises"
+          ? cardsOf(scene).map((c) => ({ ...c, arquivo: artFile("cenas", "nilo") }))
+          : // Autor (09/12/2026): Ezequias e Josias juntos, os dois reis que fazem reforma religiosa.
+            scene.id === "item-ezequias"
+            ? [...cardsOf(scene), { ...itemCard("josias")!, semPonto: true }]
+            : cardsOf(scene),
+      // A imagem antes do jogo não tem a frase no telão; no painel, ela continua.
+      line: scene.overview.stageLine ?? (tp.cena.startsWith("topico-") ? slideLineFor(tp.cena.slice("topico-".length)) : undefined),
       enfaseId: scene.overview.enfaseId,
       game: game ? (game.title ?? game.id) : undefined,
       verse: verse?.title.replace(/^Versículo do plano · /, ""),

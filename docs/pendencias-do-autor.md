@@ -22,6 +22,31 @@ O Manual (p. 14) pede que a apresentação use linhas do tempo, resumos, versíc
 
 A banca avalia por **semana**: o slide de C&N de cada semana mostra o nome dela (por exemplo, “Pentateuco”), e as pistas (1º a 11º selo) marcam a passagem.
 
+## Revisão dos slides e “Eu vou vencer!” (9/12/2026)
+
+- [x] **Semana 1 revisada** (9/12/2026, “check”).
+- [ ] **Na revisão (9/12/2026), o que já mudou:**
+  - O coro “Eu vou vencer!” aparece no telão em toda pista aberta, embaixo do PRD; o slide do coro de Isaque saiu. Na cruz continua a virada (Jo 16:33).
+  - C&N por momento, com o selo em cima do ponto da linha: semana 1 (Criador na Criação, Relacional em Adão e Eva, Santo no Dilúvio, Bom em Noé, De aliança na Aliança Abraâmica, Provedor no Sacrifício de Isaque, Ouve o seu povo no Êxodo), semana 2 (Poderoso no Sinai, Quer se relacionar no Tabernáculo, Santo: “eu santifico vocês” em Levítico, Provedor no deserto, Capacita na unção de Josué) e semana 3 (Capacitador em Josué, Irado com a idolatria e Ouve o clamor do seu povo nos Juízes, Redentor em Rute e Boaz, Que fala em Samuel, De aliança na Aliança Davídica).
+  - Queda: “o pecado entra no mundo e cria separação…”, com as suas duas frases aparecendo devagar; prompt do fundo (a separação).
+  - Jardim: a frase só no fim do movimento, em cima. As imagens antes dos jogos da Etapa 1 só com título e data.
+  - Moisés: primeiro o jogo do cesto (o Nilo e “Deus protege um menino”), depois a sarça.
+  - Salomão e o templo: “Deus abençoa o seu povo com um tempo de paz.” (se era “abençoe”, me diga).
+  - Aram/Síria saiu da apresentação (fica no modo solo).
+  - Semana 5: “Os profetas avisam” → mapa (para quem e quando) → Jonas e Nínive (o jogo) → versículo → selo. Os slides de Amós, Isaías e Assíria saíram (Amós e Isaías ficam no mapa e na linha do C&N). Depois: Queda de Samaria → Cerco Assírio → Ezequias, com Josias junto (os dois reis da reforma; Josias continua com o slide dele na semana 6) → Manassés (Aprofundar: “Mas Manassés se arrepende, e o Senhor o perdoa.”) com Naum. C&N: Justiça (Amós), Amor (Oseias), Perdoador (Jonas), Fiel à sua promessa (Isaías), Justo (Miqueias). Na fala: é a **Assíria** que invade Samaria e cerca Jerusalém (não a Síria).
+  - Selo: na pista, se o selo ainda não abriu no telão, a Próxima abre (sem martelar); a próxima Próxima segue.
+  - Jogos ao vivo: a contagem chega a zero e o jogo continua (“tempo extra”); acaba quando você passa o slide, e o celular mostra a pontuação por 3 s. Arca sem limite de pares (erro continua −50). Mar Vermelho: “Tentar de novo” sempre disponível. Nínive: Jonas começa fora e o primeiro toque é a porta. Jericó: a mão anda em volta da rodinha. A cruz responde na hora.
+  - Queda e “Fora do jardim” não chamam mais o celular; “Deus veste o homem” chama “Hora da relíquia”.
+  - A música não para mais ao quebrar o selo (era a prévia do próximo slide, no painel).
+  - Títulos dos temas com as imagens mais visíveis atrás.
+- [ ] **Imagens novas para gerar** (página “Imagens para gerar”): Adão no jardim e a Queda sem roupa (discreto), o fundo da separação, Moisés com o cajado (jogo do mar), Jonas andando (jogo de Nínive) e a Morte de João.
+- [ ] **Revisar os slides e dizer o que permanece** (orientação da escola: a lista é só um direcionador; mostrar os eventos principais, os ligados aos PRDs). Nada foi cortado ainda: espero a sua lista.
+- [ ] **“Eu vou vencer!”** (tema “A cruz e a ressurreição”, depois da pista 8): o telão mostra a frase grande para o coro; cada Aprofundar traz a sua virada: “Na verdade, você só está falando as palavras de Jesus” com Jo 16:33 (“…tenham coragem: eu venci o mundo”), “Se ele venceu, você vai vencer, se estiver conectado nele” com Rm 8:37, e “Mas vitória, para ele, nem sempre tem o mesmo significado que para nós”. NAA conferida em 9/12.
+- [ ] **“Ser perseguido é vencer?”** (tema “O evangelho se espalha”, depois de Estêvão): a pergunta; depois “Você está disposto a perder por Jesus…” e a sua lista (carreira, ficar rico, casamento perfeito, tudo o que projeta para o futuro); por fim Mt 10:39 (“Quem acha a sua vida a perderá; e quem perde a vida por minha causa, esse a achará.”).
+- [ ] **“Quem é ele” com mais frases** (18, na ordem da história, de Gênesis a Malaquias): as suas 7 como você escreveu, e as minhas **sugestões para aprovar ou tirar**: o segundo Adão (Rm 5:19), o descendente de Abraão (Gn 12:3), a nossa Páscoa (1Co 5:7), o profeta como Moisés (Dt 18:15), levantado como a serpente no deserto (Jo 3:14), Deus no meio do povo, o Emanuel (Jo 1:14; Mt 1:23), o sumo sacerdote (Hb 9:11–12), o Rei de um reino sem fim (Lc 1:33), maior que Salomão e o verdadeiro templo (Mt 12:42; Jo 2:19–21), maior que Jonas (Mt 12:40–41) e a redenção completa (Gl 4:4–5).
+- [ ] **Tempo:** ~44:26 de fala e ~47:46 com os 10 jogos. A sua revisão dos slides traz de volta para menos de 45.
+- [ ] **Imagens:** a do Rei (última tela) já está no app. Para refazer: Adão e Eva e a Queda sem roupa, de forma discreta (prompts na página “Imagens para gerar”). Falta a Morte de João.
+
 ## A sua fala e o telão como apoio (8/12/2026, à noite)
 
 Você mandou a apresentação inteira, do jeito que quer contar a história. O telão virou apoio dela:

@@ -18,12 +18,7 @@ export function GameStage({ game, line }: { game: GameView; line?: string }) {
     case "criacao":
       return <CreationGallery game={game} line={line} />
     case "jardim":
-      return (
-        <div className="absolute inset-0">
-          <GardenWalk />
-          {line && <StageLine line={line} />}
-        </div>
-      )
+      return <JardimStage line={line} />
     case "arvore":
       return <TreeStage game={game} />
     case "queda":
@@ -38,11 +33,32 @@ export function GameStage({ game, line }: { game: GameView; line?: string }) {
   }
 }
 
-function StageLine({ line }: { line: string }) {
+function StageLine({ line, topo = false }: { line: string; topo?: boolean }) {
   return (
-    <p className="absolute inset-x-[10cqw] bottom-[4cqh] rounded-[2cqw] bg-night/75 px-[3cqw] py-[1.4cqh] text-center font-display text-[2.6cqw] leading-snug text-parchment backdrop-blur">
+    <p
+      className={`absolute inset-x-[10cqw] rounded-[2cqw] bg-night/75 px-[3cqw] py-[1.4cqh] text-center font-display text-[2.6cqw] leading-snug text-parchment backdrop-blur ${topo ? "top-[8cqh]" : "bottom-[4cqh]"}`}
+    >
       {line}
     </p>
+  )
+}
+
+/**
+ * O jardim (autor, 09/12/2026): Deus caminha com o homem, se afasta, a mulher chega; só então
+ * aparece a frase, e em cima, para não tapar o movimento.
+ */
+function JardimStage({ line }: { line?: string }) {
+  const fx = useFx()
+  const [fim, setFim] = useState(false)
+  return (
+    <div className="absolute inset-0">
+      <GardenWalk onDone={() => setFim(true)} />
+      {line && fim && (
+        <motion.div initial={fx.motion ? { opacity: 0, y: -10 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
+          <StageLine line={line} topo />
+        </motion.div>
+      )}
+    </div>
   )
 }
 

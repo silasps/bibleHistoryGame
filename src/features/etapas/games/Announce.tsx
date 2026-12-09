@@ -10,7 +10,7 @@ import { useFx } from "@/fx/useFx"
 import { useStinger } from "@/fx/useSound"
 import { Backdrop } from "../etapa-1/art"
 import { Finale } from "./Finale"
-import { GAME_MS, GameHud, StepHint, svgObject, useCountdown } from "./kit"
+import { GAME_MS, GameHud, StepHint, svgObject, useCountdown, objectFile } from "./kit"
 
 type Phase = "cidade" | "rei" | "fim"
 
@@ -43,9 +43,12 @@ export function Announce({ game, onProgress, stopped }: { game: AnnounceGame; on
     report.current = onProgress
   }, [onProgress])
   const palace = game.places.at(-1)!
-  const start = game.places[0]
-  const [jonas, setJonas] = useState({ x: start.x, y: start.y })
-  const [visited, setVisited] = useState<string[]>([start.id])
+  // A porta da cidade é o primeiro lugar; Jonas começa fora da cidade e vai até ela (autor, 09/12/2026).
+  const porta = game.places[0]
+  const [jonas, setJonas] = useState(game.inicio ?? { x: porta.x, y: porta.y })
+  const [visited, setVisited] = useState<string[]>(game.inicio ? [] : [porta.id])
+  // Imagem do autor (public/art/objetos/jonas), no lugar do bonequinho.
+  const jonasImg = objectFile("jonas")
   const [walking, setWalking] = useState(false)
   const [walkMs, setWalkMs] = useState(0)
   const [bubble, setBubble] = useState<string | null>(null)
@@ -66,18 +69,25 @@ export function Announce({ game, onProgress, stopped }: { game: AnnounceGame; on
     if (stopped && final === null) finish(announceScore(visited.length, total, 0, GAME_MS))
   }, [stopped, final, finish, visited.length, total])
 
-  // A primeira mensagem já é dada na porta da cidade (Jn 3:4).
+  // Sem ponto de partida próprio, a primeira mensagem já é dada na porta da cidade (Jn 3:4).
   useEffect(() => {
+    if (game.inicio) return
     const t = setTimeout(() => setBubble(game.message.label), 300)
     const u = setTimeout(() => setBubble(null), 2600)
     return () => {
       clearTimeout(t)
       clearTimeout(u)
     }
-  }, [game.message.label])
+  }, [game.message.label, game.inicio])
 
   const go = (id: string) => {
     if (walking || final !== null || visited.includes(id)) return
+    // Primeiro a porta da cidade (Jn 3:3–4).
+    if (!visited.length && id !== porta.id) {
+      setBubble("Primeiro, a porta da cidade!")
+      setTimeout(() => setBubble(null), 1400)
+      return
+    }
     // O palácio só depois do resto da cidade: a notícia chega ao rei (Jn 3:6).
     if (id === palace.id && visited.length < total - 1) {
       setBubble("Primeiro, o resto da cidade!")
@@ -107,7 +117,7 @@ export function Announce({ game, onProgress, stopped }: { game: AnnounceGame; on
     }, ms)
   }
 
-  const nextFree = game.places.find((p) => !visited.includes(p.id) && (p.id !== palace.id || visited.length >= total - 1))
+  const nextFree = visited.length ? game.places.find((p) => !visited.includes(p.id) && (p.id !== palace.id || visited.length >= total - 1)) : porta
 
   return (
     <div className="relative h-full w-full overflow-hidden select-none">
@@ -159,11 +169,16 @@ export function Announce({ game, onProgress, stopped }: { game: AnnounceGame; on
           animate={{ left: `${jonas.x}%`, top: `${jonas.y}%` }}
           transition={{ duration: walking ? walkMs / 1000 : 0, ease: "easeInOut" }}
         >
-          <svg viewBox="-6 -14 12 20" className="h-12 w-8 drop-shadow-[0_2px_6px_rgba(0,0,0,0.7)]" aria-hidden>
-            <circle cx="0" cy="-10" r="3" fill="#c08a5e" />
-            <path d="M -4 -7 L 4 -7 L 5 6 L -5 6 Z" fill="#e9e1d0" stroke="#8a7a5a" strokeWidth="0.6" />
-            <path d="M -3.4 -12 Q 0 -15 3.4 -12" fill="#5a4630" />
-          </svg>
+          {jonasImg ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={jonasImg} alt="" className="h-16 w-auto drop-shadow-[0_2px_6px_rgba(0,0,0,0.7)]" draggable={false} />
+          ) : (
+            <svg viewBox="-6 -14 12 20" className="h-12 w-8 drop-shadow-[0_2px_6px_rgba(0,0,0,0.7)]" aria-hidden>
+              <circle cx="0" cy="-10" r="3" fill="#c08a5e" />
+              <path d="M -4 -7 L 4 -7 L 5 6 L -5 6 Z" fill="#e9e1d0" stroke="#8a7a5a" strokeWidth="0.6" />
+              <path d="M -3.4 -12 Q 0 -15 3.4 -12" fill="#5a4630" />
+            </svg>
+          )}
         </motion.div>
         <AnimatePresence>
           {bubble && (
