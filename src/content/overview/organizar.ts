@@ -23,7 +23,8 @@ export interface GrupoOrganizar {
 function tipoDa(scene: Scene): string {
   const o = scene.overview
   if (o?.role === "tema") return "Título do tema"
-  if (scene.game) return "Jogo"
+  // Jogo que roda no próprio slide (Jogar agora) ou cena que é só o jogo (Etapa 1, a cruz).
+  if (scene.game) return scene.game.startable ? "Slide e jogo" : "Jogo"
   if (o?.role === "versiculo") return "Versículo"
   if (o?.role === "pista") return "Selo"
   if (o?.role === "reflexao") return /-carater-natureza$/.test(o.slotId ?? "") ? "Caráter e Natureza" : "Pausa"

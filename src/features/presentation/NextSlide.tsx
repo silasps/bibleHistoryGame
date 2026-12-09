@@ -35,7 +35,7 @@ export const useNextSlideOpen = () => useRememberedOpen("bph-proximo-slide")
 export const useRemoteStripOpen = () => useRememberedOpen("bph-telao-no-rodape")
 
 /** O palco do próximo slide, sem som e sem efeitos: só imagem, fora da leitura de tela e sem foco. */
-function Thumb({ view, joinUrl }: { view: ProjectorView; joinUrl: string }) {
+export function SlideThumb({ view, joinUrl }: { view: ProjectorView; joinUrl: string }) {
   return (
     <div aria-hidden inert>
       <SilentSound.Provider value>
@@ -56,7 +56,7 @@ export function NextSlidePip({ view, joinUrl, title }: { view: ProjectorView; jo
       className="pointer-events-none absolute bottom-1.5 right-1.5 z-30 w-[13%] min-w-24 overflow-hidden rounded-md border border-gold/60 bg-night shadow-[0_6px_24px_rgba(0,0,0,0.65)] sm:bottom-2 sm:right-2 sm:min-w-28"
       aria-label={`Próximo slide: ${title}`}
     >
-      <Thumb view={view} joinUrl={joinUrl} />
+      <SlideThumb view={view} joinUrl={joinUrl} />
       {/* O título do próximo slide fica na barra, por extenso ("A seguir: …"). */}
       <p className="bg-night/95 px-1.5 py-0.5 text-[0.6rem] font-semibold uppercase leading-tight tracking-[0.15em] text-gold">A seguir</p>
     </aside>
@@ -74,7 +74,7 @@ export function RemoteStrip({ now, next, joinUrl, nowTitle, nextTitle }: { now: 
   const cell = (label: string, view: ProjectorView | undefined, title: string | undefined, current: boolean) => (
     <figure className="min-w-0" aria-label={`${label}: ${title ?? "fim"}`}>
       <div className={cn("overflow-hidden rounded-md border bg-night", current ? "border-gold/70" : "border-border")}>
-        {view ? <Thumb view={view} joinUrl={joinUrl} /> : <div className="grid aspect-video place-items-center text-xs text-mist">Fim</div>}
+        {view ? <SlideThumb view={view} joinUrl={joinUrl} /> : <div className="grid aspect-video place-items-center text-xs text-mist">Fim</div>}
       </div>
       <figcaption className="mt-1 truncate text-[0.7rem] leading-tight text-parchment">
         <span className={cn("font-semibold uppercase tracking-[0.15em]", current ? "text-gold-bright" : "text-gold")}>{label}</span> {title}

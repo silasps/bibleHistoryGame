@@ -1,12 +1,19 @@
 "use client"
 
-import { Check, RotateCcw } from "lucide-react"
+import { Check, ChevronDown, RotateCcw } from "lucide-react"
+import dynamic from "next/dynamic"
 import Link from "next/link"
-import { useEffect, useMemo, useRef } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import type { GrupoOrganizar } from "@/content/overview/organizar"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { salvarOcultos, useOcultosSalvos } from "@/data/local/organizacao"
 import { cn } from "@/lib/utils"
+
+// A miniatura só carrega quando a linha abre (a lista tem perto de 200 slides).
+const MiniSlide = dynamic(() => import("./MiniSlide"), {
+  ssr: false,
+  loading: () => <div className="grid aspect-video place-items-center text-xs text-mist">Carregando…</div>,
+})
 
 const minutos = (s: number) => Math.round(s / 60)
 const tempo = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : `${s} s`)
@@ -26,6 +33,15 @@ function Marca({ checked, mixed, onChange, label }: { checked: boolean; mixed?: 
  */
 export function Organizar({ sequenceId, grupos, limite }: { sequenceId: string; grupos: GrupoOrganizar[]; limite: number }) {
   const salvo = useOcultosSalvos(sequenceId)
+  // Linhas abertas (com a miniatura do slide à mostra).
+  const [abertas, setAbertas] = useState<Set<string>>(() => new Set())
+  const alternar = (id: string) =>
+    setAbertas((atual) => {
+      const next = new Set(atual)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
   const padrao = useMemo(() => grupos.flatMap((g) => g.linhas.filter((l) => l.padraoOculta).map((l) => l.id)), [grupos])
   const ocultos = useMemo(() => new Set(salvo.ocultos ?? padrao), [salvo.ocultos, padrao])
   const todas = grupos.flatMap((g) => g.linhas)
@@ -85,14 +101,35 @@ export function Organizar({ sequenceId, grupos, limite }: { sequenceId: string; 
             <ul className="divide-y divide-border/60">
               {g.linhas.map((l) => {
                 const aparece = !ocultos.has(l.id)
+                const aberta = abertas.has(l.id)
                 return (
                   <li key={l.id}>
-                    <label className={cn("flex cursor-pointer items-center gap-3 px-4 py-2 transition-colors hover:bg-navy-2/60", !aparece && "opacity-50")}>
-                      <Marca checked={aparece} onChange={(v) => marcar([l.id], v)} label={l.titulo} />
-                      <span className={cn("min-w-0 flex-1 text-sm text-parchment", !aparece && "line-through decoration-mist/60")}>{l.titulo}</span>
-                      <span className="hidden shrink-0 rounded-md border border-border px-1.5 py-0.5 text-[0.7rem] text-sand sm:inline">{l.tipo}</span>
-                      <span className="w-10 shrink-0 text-right text-xs tabular-nums text-mist">{tempo(l.segundos)}</span>
-                    </label>
+                    <div className="flex items-center transition-colors hover:bg-navy-2/60">
+                      <label className={cn("flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-2 pl-4", !aparece && "opacity-50")}>
+                        <Marca checked={aparece} onChange={(v) => marcar([l.id], v)} label={l.titulo} />
+                        <span className={cn("min-w-0 flex-1 text-sm text-parchment", !aparece && "line-through decoration-mist/60")}>{l.titulo}</span>
+                        <span className="hidden shrink-0 rounded-md border border-border px-1.5 py-0.5 text-[0.7rem] text-sand sm:inline">{l.tipo}</span>
+                        <span className="w-10 shrink-0 text-right text-xs tabular-nums text-mist">{tempo(l.segundos)}</span>
+                      </label>
+                      {/* A miniatura do slide fica escondida; a setinha abre (autor, 09/12/2026). */}
+                      <button
+                        type="button"
+                        onClick={() => alternar(l.id)}
+                        aria-expanded={aberta}
+                        aria-controls={`mini-${l.id}`}
+                        aria-label={aberta ? `Esconder a miniatura de ${l.titulo}` : `Ver a miniatura de ${l.titulo}`}
+                        className="grid size-10 shrink-0 place-items-center text-mist transition-colors hover:text-gold-bright"
+                      >
+                        <ChevronDown className={cn("size-5 transition-transform duration-200", aberta && "rotate-180 text-gold")} />
+                      </button>
+                    </div>
+                    {aberta && (
+                      <div id={`mini-${l.id}`} className="px-4 pb-3 pl-12">
+                        <div className={cn("max-w-md overflow-hidden rounded-lg border border-border bg-night", !aparece && "opacity-60")}>
+                          <MiniSlide sequenceId={sequenceId} sceneId={l.id} />
+                        </div>
+                      </div>
+                    )}
                   </li>
                 )
               })}
