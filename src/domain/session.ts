@@ -256,6 +256,10 @@ export function reduceHost(state: SessionState, cmd: HostCommand, ctx: Ctx): Hos
         const quebraram = Object.entries(state.plays?.[sealGameId(pista.releases)] ?? {}).filter(([pid, r]) => r.done && state.participants[pid]).length
         if (!(presentes > 0 && quebraram >= presentes)) return { state: bump({ ...state, cue: { kind: "selo", at: now } }) }
       }
+      // Destaques (Eu sou, O que Jesus fez, Eu vou vencer!…): a Próxima mostra a linha seguinte antes de
+      // seguir (autor, 09/12/2026: "na próxima passada de slide apareça o rosto de Jesus"; o passador só tem Próxima).
+      const destaque = narrative.scenes[state.index]
+      if (destaque?.overview?.destaque && state.step < (destaque.steps?.length ?? 0)) return { state: bump({ ...state, step: state.step + 1 }) }
       // Na última cena (Cristo voltará), a Próxima mostra o que falta do "Aprofundar", até a frase final.
       if (state.index === state.sceneIds.length - 1) {
         const max = narrative.scenes[state.index]?.steps?.length ?? 0
@@ -279,8 +283,12 @@ export function reduceHost(state: SessionState, cmd: HostCommand, ctx: Ctx): Hos
       if (state.gameLive?.id === game.id) return { state }
       return { state: bump({ ...state, gameLive: { id: game.id, phase: "on", startedAt: now } }) }
     }
-    case "prev":
+    case "prev": {
+      // Num destaque com linhas à mostra, Voltar esconde a última (o inverso da Próxima).
+      const destaque = narrative.scenes[state.index]
+      if (destaque?.overview?.destaque && state.step > 0) return { state: bump({ ...state, step: state.step - 1 }) }
       return { state: bump(liberaPistaAoChegar(moveTo(state, state.index - 1, now), narrative)) }
+    }
     case "goto":
       return { state: bump(liberaPistaAoChegar(moveTo(state, cmd.index, now), narrative)) }
     case "pause":

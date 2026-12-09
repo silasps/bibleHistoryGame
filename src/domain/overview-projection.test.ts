@@ -5,6 +5,7 @@ import { itemsOfEtapa } from "@/content/etapas"
 import { reflectionSlots } from "@/content/reflections"
 import { everyState } from "@/test/session-states"
 import { toProjectorView } from "./projection"
+import type { SessionState } from "./session"
 
 const scenes = sequenceScenes("visao-geral")
 
@@ -87,5 +88,27 @@ describe("Visão Geral no telão", () => {
       const view = toProjectorView(state, { scenes: sc }, getEvidence)
       expect(JSON.stringify([view.scene?.title, view.scene?.caption, view.scene?.overview?.stageLine, view.scene?.overview?.depth])).not.toMatch(/Semana \d/)
     }
+  })
+})
+
+describe("destaques no passador (autor, 09/12/2026)", () => {
+  it("Eu vou vencer!: a Próxima mostra o rosto de Jesus e as linhas antes de seguir; Voltar esconde a última", async () => {
+    const { createSession, reduceHost } = await import("./session")
+    const ids = scenes.map((s) => s.id)
+    const at = ids.indexOf("destaque-vencer")
+    const steps = scenes[at].steps?.length ?? 0
+    expect(scenes[at].steps?.[0]?.id).toBe("destaque-vencer-rosto")
+    const ctx = { now: 0, narrative: { scenes } }
+    let state: SessionState = { ...createSession({ roomCode: "TESTE1", sequenceId: "visao-geral", sceneIds: ids, now: 0 }), status: "running" }
+    state = reduceHost(state, { type: "goto", index: at }, ctx).state
+    state = reduceHost(state, { type: "next" }, ctx).state
+    expect([state.index, state.step]).toEqual([at, 1])
+    expect(toProjectorView(state, { scenes }, getEvidence).scene?.overview?.depth).toHaveLength(1)
+    state = reduceHost(state, { type: "prev" }, ctx).state
+    expect([state.index, state.step]).toEqual([at, 0])
+    for (let i = 0; i < steps; i++) state = reduceHost(state, { type: "next" }, ctx).state
+    expect([state.index, state.step]).toEqual([at, steps])
+    state = reduceHost(state, { type: "next" }, ctx).state
+    expect(state.index).toBe(at + 1)
   })
 })
