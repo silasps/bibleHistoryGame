@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { artFile } from "@/components/art/art-files"
 import { ITEM_COLORS, ItemArt } from "@/components/art/ItemArt"
 import { getEnfase, TEMA_ENFASE, type Enfase } from "@/content/etapas/enfases"
-import { DESTAQUES, EU_SOU, MAPA_PROFETAS, PERDER, PROFETAS_DA_VINDA, QUEM_E_JESUS, VENCER, type DestaqueId } from "@/content/overview/destaques"
+import { DESTAQUES, EU_SOU, JOAO_ESCREVE, MAPA_PROFETAS, MARTIRIO, PERDER, PROFETAS_DA_VINDA, QUEM_E_JESUS, REVELACAO, VENCER, type DestaqueId } from "@/content/overview/destaques"
 import { formatRefs } from "@/content/refs"
 import { getTema } from "@/content/overview/roteiro"
 import { topicosDoTema, type TemaCard, type TemaTopico } from "@/content/overview/sequence"
@@ -253,6 +253,12 @@ function DestaqueTela({ id, card, depth }: { id: DestaqueId; card?: TemaCard; de
 
       ) : id === "perder" ? (
         <Perder depth={depth} />
+      ) : id === "martirio" ? (
+        <Martirio />
+      ) : id === "joao-escreve" ? (
+        <JoaoEscreve depth={depth} />
+      ) : id === "revelacao" ? (
+        <Revelacao depth={depth} />
       ) : (
         <Profetas />
       )}
@@ -430,6 +436,128 @@ function Perder({ depth }: { depth: number }) {
             </figcaption>
           </motion.figure>
         )}
+      </div>
+    </>
+  )
+}
+
+/** O martírio dos apóstolos (autor, 09/12/2026): tudo de uma vez, com data só onde a fonte tem. */
+function Martirio() {
+  const fx = useFx()
+  const entra = (k: number) => ({
+    initial: fx.motion ? { opacity: 0, y: 10 } : false,
+    animate: { opacity: 1, y: 0 },
+    transition: { delay: fx.motion ? 0.4 + k * 0.18 : 0, duration: 0.45 },
+  })
+  return (
+    <>
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_80%_75%_at_50%_45%,color-mix(in_oklab,var(--night)_55%,transparent)_0%,var(--night)_100%)]" />
+      <div className="absolute inset-x-[6cqw] bottom-[6cqh] top-[5cqh] flex flex-col items-center justify-center text-center">
+        <p className="text-[1.4cqw] font-semibold uppercase tracking-[0.3em] text-gold">{DESTAQUES.martirio.kicker}</p>
+        <h2 className="mt-[0.6cqh] font-display text-[4.2cqw] font-semibold leading-none text-parchment [text-shadow:0_0.3cqw_2cqw_rgba(0,0,0,0.8)]">{DESTAQUES.martirio.title}</h2>
+        <ul className="mt-[3cqh] grid w-full grid-cols-3 gap-x-[2cqw]">
+          {MARTIRIO.comData.map((a, k) => (
+            <motion.li key={a.nome} className="leading-tight" {...entra(k)}>
+              <p className="font-display text-[2.5cqw] font-semibold text-gold-bright">{a.nome}</p>
+              <p className="text-[1.45cqw] text-sand">{a.onde}</p>
+              <p className="text-[1.45cqw] font-semibold tabular-nums text-parchment">{a.quando}</p>
+            </motion.li>
+          ))}
+        </ul>
+        <p className="mt-[3cqh] text-[1.2cqw] font-semibold uppercase tracking-[0.25em] text-mist">Pela tradição da igreja</p>
+        <ul className="mt-[1.2cqh] grid w-full grid-cols-3 gap-x-[2cqw] gap-y-[1.4cqh]">
+          {MARTIRIO.tradicao.map((a, k) => (
+            <motion.li key={a.nome} className="leading-tight" {...entra(MARTIRIO.comData.length + k)}>
+              <p className="font-display text-[2cqw] font-semibold text-parchment">{a.nome}</p>
+              <p className="text-[1.3cqw] text-sand">{a.onde}</p>
+            </motion.li>
+          ))}
+        </ul>
+        <motion.p className="mt-[3cqh] font-display text-[2.2cqw] italic text-gold-bright" {...entra(MARTIRIO.comData.length + MARTIRIO.tradicao.length + 1)}>
+          {MARTIRIO.joao}
+        </motion.p>
+      </div>
+    </>
+  )
+}
+
+/** João escreve para a igreja (autor, 09/12/2026): uma frase por Próxima, que vão ficando. */
+function JoaoEscreve({ depth }: { depth: number }) {
+  const fx = useFx()
+  const ditas = JOAO_ESCREVE.slice(0, depth)
+  return (
+    <>
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_75%_70%_at_50%_45%,color-mix(in_oklab,var(--night)_55%,transparent)_0%,var(--night)_100%)]" />
+      <div className="absolute inset-x-[7cqw] bottom-[7cqh] top-[6cqh] flex flex-col items-center justify-center text-center">
+        <p className="text-[1.5cqw] font-semibold uppercase tracking-[0.3em] text-gold">{DESTAQUES["joao-escreve"].kicker}</p>
+        <h2 className={cn("mt-[1cqh] font-display font-semibold leading-tight text-parchment [text-wrap:balance] [text-shadow:0_0.3cqw_2cqw_rgba(0,0,0,0.8)] transition-[font-size] duration-700", depth ? "text-[3.6cqw]" : "text-[6.4cqw]")}>
+          {DESTAQUES["joao-escreve"].title}
+        </h2>
+        {ditas.length > 0 && (
+          <ul className="mt-[4cqh] space-y-[2.6cqh]">
+            {ditas.map((d, k) => (
+              <motion.li key={d.text} initial={fx.motion ? { opacity: 0, y: 12 } : false} animate={{ opacity: k === ditas.length - 1 ? 1 : 0.7, y: 0 }} transition={{ duration: 0.5 }}>
+                <p className={cn("font-display font-semibold leading-tight [text-wrap:balance] [text-shadow:0_0.3cqw_2cqw_rgba(0,0,0,0.8)]", k === ditas.length - 1 ? "text-[4cqw] text-gold-bright" : "text-[3cqw] text-parchment")}>{d.text}</p>
+                <p className="mt-[0.4cqh] text-[1.5cqw] text-sand">{formatRefs(d.refs, "short")}</p>
+              </motion.li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </>
+  )
+}
+
+/** O Apocalipse é a revelação de Jesus (autor, 09/12/2026): "Ele é…" um por Próxima; depois, graça e juízo; por fim, "Ele venceu." */
+function Revelacao({ depth }: { depth: number }) {
+  const fx = useFx()
+  const n = REVELACAO.eleE.length
+  const itens = REVELACAO.eleE.slice(0, depth)
+  const fins = REVELACAO.fim.slice(0, Math.max(0, depth - n))
+  const venceu = fins.length === REVELACAO.fim.length
+  return (
+    <>
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_75%_70%_at_50%_45%,color-mix(in_oklab,var(--night)_50%,transparent)_0%,var(--night)_100%)]" />
+      {/* Embaixo fica a faixa da linha do tema: o texto para antes dela. */}
+      <div className="absolute inset-x-[7cqw] bottom-[13cqh] top-[4cqh] flex flex-col items-center justify-center text-center">
+        <p className="text-[1.5cqw] font-semibold uppercase tracking-[0.3em] text-gold">{DESTAQUES.revelacao.kicker}</p>
+        <h2 className={cn("mt-[0.8cqh] font-display font-semibold leading-none text-parchment [text-shadow:0_0.3cqw_2cqw_rgba(0,0,0,0.8)] transition-[font-size] duration-700", fins.length ? "text-[2.8cqw]" : depth ? "text-[3.4cqw]" : "text-[6.6cqw]")}>
+          {DESTAQUES.revelacao.title}
+        </h2>
+        <p className={cn("mt-[1.4cqh] font-display italic text-sand [text-wrap:balance] transition-[font-size] duration-700", depth ? "text-[1.9cqw]" : "text-[2.8cqw]")}>{REVELACAO.sub.text}</p>
+        {itens.length > 0 && (
+          <div className={cn("mt-[2.6cqh] transition-opacity duration-700", fins.length && "opacity-60")}>
+            <p className="text-[1.5cqw] font-semibold uppercase tracking-[0.3em] text-gold">Ele é</p>
+            <ul className={cn("mt-[0.8cqh]", fins.length ? "space-y-[0.2cqh]" : "space-y-[0.6cqh]")}>
+              {itens.map((d, k) => (
+                <motion.li
+                  key={d.text}
+                  className={cn("font-display font-semibold leading-tight [text-wrap:balance]", fins.length ? "text-[1.8cqw] text-parchment" : k === itens.length - 1 ? "text-[3.2cqw] text-gold-bright" : "text-[2.5cqw] text-parchment")}
+                  initial={fx.motion ? { opacity: 0, y: 10 } : false}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45 }}
+                >
+                  {d.text}
+                  <span className="ml-[0.8cqw] align-middle font-sans text-[1.2cqw] font-normal text-mist">{formatRefs(d.refs, "short")}</span>
+                </motion.li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {fins.map((d, k) => (
+          <motion.p
+            key={d.text}
+            className={cn(
+              "mt-[2cqh] font-display font-semibold leading-tight [text-wrap:balance]",
+              venceu && k === fins.length - 1 ? "text-[5cqw] text-gold-bright [text-shadow:0_0_4cqw_rgba(244,210,122,0.55)]" : "text-[2.8cqw] text-parchment",
+            )}
+            initial={fx.motion ? { opacity: 0, scale: 0.94 } : false}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6 }}
+          >
+            {d.text}
+          </motion.p>
+        ))}
       </div>
     </>
   )

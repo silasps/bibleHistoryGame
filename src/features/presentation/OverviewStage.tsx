@@ -1,6 +1,7 @@
 "use client"
 
 import { AnimatePresence, LayoutGroup, motion } from "motion/react"
+import { QRCodeSVG } from "qrcode.react"
 import { useMemo } from "react"
 import { ITEM_COLORS, ItemArt } from "@/components/art/ItemArt"
 import { artFile } from "@/components/art/art-files"
@@ -256,8 +257,31 @@ export function OverviewStage({ overview, game, hideVerse = false }: { overview:
   )
 }
 
+/** A última tela (autor, 09/12/2026): "Obrigado!", o QR code bem grande e o endereço, para guardar o site. */
+function Obrigado({ titulo, sub, url }: { titulo: string; sub: string; url: string }) {
+  const fx = useFx()
+  return (
+    <motion.div
+      className="absolute inset-0 flex items-center justify-center gap-[5cqw] bg-night px-[6cqw]"
+      initial={fx.motion ? { opacity: 0 } : false}
+      animate={{ opacity: 1 }}
+      transition={{ duration: fx.motion ? 0.8 : 0 }}
+    >
+      {/* O cartão do QR mantém as cores (margem clara), também no telão claro: senão o celular não lê. */}
+      <div data-escuro className="shrink-0 rounded-[1.4cqw] bg-parchment p-[1.4cqw] shadow-[0_0_6cqw_rgba(216,169,72,0.35)]">
+        <QRCodeSVG value={url} size={720} bgColor="#f1e8d6" fgColor="#05070d" level="M" className="size-[34cqw] max-h-[72cqh] max-w-[72cqh]" aria-label={`QR code para ${url}`} />
+      </div>
+      <div className="min-w-0 space-y-[2cqh] text-left">
+        <p className="font-display text-[7cqw] font-semibold leading-none text-gold-bright [text-shadow:0_0_4cqw_rgba(216,169,72,0.45)]">{titulo}</p>
+        <p className="font-display text-[2.6cqw] italic text-sand">{sub}</p>
+        <p className="break-all text-[2.6cqw] font-semibold text-parchment">{url.replace(/^https?:\/\//, "")}</p>
+      </div>
+    </motion.div>
+  )
+}
+
 /** "Até o último chefão…" e "Se o Cordeiro venceu…": a primeira fica menor quando a segunda entra. */
-function FrasesFinais({ chefoes, fecho, sobreImagem }: { chefoes?: string; fecho?: string; sobreImagem?: boolean }) {
+function FrasesFinais({ chefoes, fecho, fechoRef, sobreImagem }: { chefoes?: string; fecho?: string; fechoRef?: string; sobreImagem?: boolean }) {
   const sombra = sobreImagem ? "[text-shadow:0_0.3cqw_2cqw_rgba(0,0,0,0.95)]" : "[text-shadow:0_0_4cqw_rgba(216,169,72,0.45)]"
   return (
     <div className="space-y-[1.4cqh]">
@@ -271,6 +295,8 @@ function FrasesFinais({ chefoes, fecho, sobreImagem }: { chefoes?: string; fecho
         />
       )}
       {fecho && <SplitReveal key={fecho} text={fecho} as="p" by="words" className={cn("font-display text-[4.6cqw] font-semibold leading-tight text-gold-bright [text-wrap:balance]", sombra)} />}
+      {/* A referência logo depois da frase (autor, 09/12/2026: "Romanos 8:37"). */}
+      {fecho && fechoRef && <p className={cn("text-[2.2cqw] font-semibold text-gold", sombra)}>{fechoRef}</p>}
     </div>
   )
 }
@@ -367,7 +393,11 @@ function FechamentoStage({ id, line, depth }: { id: string; line?: string; depth
   }
   const chefoes = mostrado(0)
   const fecho = mostrado(1)
+  // Só a primeira referência (Rm 8:37), como o autor pediu.
+  const fechoRef = f.fecho?.refs?.length ? formatRefs(f.fecho.refs.slice(0, 1), "long") : undefined
   const perguntaFinal = mostrado(2)
+  // Depois da pergunta, a última Próxima: "Obrigado!", com o QR code e o endereço (autor, 09/12/2026).
+  const obrigado = f.obrigado && depth > extras + finais.filter(Boolean).length ? f.obrigado : undefined
   const fim = Boolean(chefoes || fecho)
   // A imagem do autor (Jesus, o Rei, e os inimigos caídos): fraca atrás do texto; com as frases finais, ela ocupa a tela.
   const fundo = f.fundo ? artFile("cenas", f.fundo) : undefined
@@ -427,16 +457,17 @@ function FechamentoStage({ id, line, depth }: { id: string; line?: string; depth
           </AnimatePresence>
         </div>
         {/* As frases finais (autor, 08/12/2026). Sem a imagem, entram embaixo do versículo. */}
-        {!fundo && <FrasesFinais chefoes={chefoes} fecho={fecho} />}
+        {!fundo && <FrasesFinais chefoes={chefoes} fecho={fecho} fechoRef={fechoRef} />}
       </motion.div>
       {/* Com a imagem: só ela e as frases, embaixo, sobre a sombra. */}
       {fundo && fim && (
         <div className="absolute inset-x-[6cqw] bottom-[7cqh] text-center">
-          <FrasesFinais chefoes={chefoes} fecho={fecho} sobreImagem />
+          <FrasesFinais chefoes={chefoes} fecho={fecho} fechoRef={fechoRef} sobreImagem />
         </div>
       )}
       {/* A pergunta de reflexão do autor: a última tela da apresentação. */}
-      {perguntaFinal && <Pergunta text={perguntaFinal} />}
+      {perguntaFinal && !obrigado && <Pergunta text={perguntaFinal} />}
+      {obrigado && <Obrigado {...obrigado} />}
     </div>
   )
 }

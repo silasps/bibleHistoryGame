@@ -197,6 +197,79 @@ export const PERDER = {
   }),
 }
 
+/**
+ * O coro embaixo do PRD aberto (autor, 09/12/2026): "Eu vou vencer!" até a cruz; na pista 8
+ * (Mt 28:5–6) nada, porque o slide seguinte é o coro grande; depois de Jesus, "Ele venceu!".
+ */
+export function coroDaPista(n: number): string | undefined {
+  if (n < 8) return VENCER.coro
+  if (n === 8) return undefined
+  return "Ele venceu!"
+}
+
+/**
+ * O martírio dos apóstolos (autor, 09/12/2026: "um slide que mostra o martírio ... o nome dos
+ * discípulos martirizados e qual foi o ano, ou a média de ano"). Fontes que ele autorizou:
+ * a Bíblia, a linha do tempo da escola e o Bible Hub (biblehub.com/q/why_did_the_apostles_die.htm;
+ * how_did_apostle_peter_die.htm; how_did_apostle_paul_die.htm). Só Tiago, Pedro e Paulo têm data;
+ * os outros, só o lugar que a tradição aponta (nada de inventar ano).
+ */
+const Martir = z.object({ nome: z.string().max(26), onde: z.string().max(34), quando: z.string().max(16).optional(), refs: z.array(BibleRef).default([]) })
+const m = (nome: string, onde: string, quando?: string, ...refs: ReturnType<typeof ref>[]): z.input<typeof Martir> => ({ nome, onde, quando, refs })
+export const MARTIRIO = {
+  comData: z.array(Martir).parse([
+    m("Tiago, irmão de João", "Jerusalém, à espada", "± 44 d.C.", ref("Acts", 12, 1, 2)),
+    m("Pedro", "Roma, crucificado", "64–68 d.C.", ref("John", 21, 18, 19)),
+    m("Paulo", "Roma, decapitado", "64–68 d.C.", ref("2Tim", 4, 6, 7)),
+  ]),
+  /** Pela tradição da igreja (Bible Hub): o lugar, sem o ano. */
+  tradicao: z.array(Martir).parse([
+    m("André", "Patras, na Grécia"),
+    m("Filipe", "Hierápolis, na Frígia"),
+    m("Tomé", "Índia"),
+    m("Mateus", "Etiópia"),
+    m("Bartolomeu", "as tradições divergem"),
+    m("Tiago, filho de Alfeu", "Síria ou Jerusalém"),
+    m("Judas Tadeu", "Pérsia"),
+    m("Simão, o zelote", "Pérsia"),
+    m("Matias", "as tradições divergem"),
+  ]),
+  /** Bible Hub: "reliable traditions do not depict John as martyred". */
+  joao: "João é o único que não morre mártir.",
+}
+
+/**
+ * João escreve para a igreja (autor, 09/12/2026): "cuidado com os falsos profetas ... Jesus é
+ * Deus, ele veio, eu sou testemunha, eu toquei nele, eu estive com ele". Paráfrases, uma por Próxima.
+ */
+export const JOAO_ESCREVE = z.array(ContentBlock).parse([
+  { kind: "parafrase", text: "Cuidado com os falsos profetas.", refs: [ref("1John", 4, 1)] },
+  { kind: "parafrase", text: "Jesus é Deus.", refs: [ref("John", 1, 1), ref("John", 1, 14)] },
+  { kind: "parafrase", text: "Eu vi, eu toquei, eu estive com ele.", refs: [ref("1John", 1, 1, 3)] },
+])
+
+/**
+ * O Apocalipse é a revelação de Jesus (autor, 09/12/2026: "não é revelação do fim dos tempos, mas é
+ * uma revelação de quem Jesus é ... ele é o Cordeiro, o único capaz de tirar os selos, o sacrifício
+ * perfeito, o Senhor dos senhores, o Rei dos reis ... assim como foi no tempo do dilúvio. Ele é a
+ * arca ... Ele venceu. E porque ele venceu, você também é mais do que vencedor nele").
+ */
+export const REVELACAO = {
+  sub: ContentBlock.parse({ kind: "interpretacao", text: "Não é só sobre o fim dos tempos: é sobre quem Jesus é.", refs: [ref("Rev", 1, 1)] }),
+  eleE: z.array(ContentBlock).parse([
+    { kind: "parafrase", text: "o Cordeiro", refs: [ref("Rev", 5, 6)] },
+    { kind: "parafrase", text: "o único digno de abrir os selos", refs: [ref("Rev", 5, 9)] },
+    { kind: "interpretacao", text: "o sacrifício perfeito", refs: [ref("Rev", 5, 9), ref("Rev", 5, 12)] },
+    { kind: "parafrase", text: "o Rei dos reis e Senhor dos senhores", refs: [ref("Rev", 19, 16)] },
+    { kind: "analogia", text: "a arca: quem quer ser salvo precisa entrar nela", refs: [ref("Matt", 24, 37, 39), ref("1Pet", 3, 20, 21)] },
+  ]),
+  fim: z.array(ContentBlock).parse([
+    { kind: "interpretacao", text: "Ele vem com graça para uns e com juízo para outros, como no dilúvio.", refs: [ref("Matt", 24, 37, 39), ref("Rev", 22, 12)] },
+    // "Mais do que vencedor" (Rm 8:37) fica para o último slide, como ele pediu depois.
+    { kind: "parafrase", text: "Ele venceu.", refs: [ref("Rev", 5, 5), ref("Rev", 17, 14)] },
+  ]),
+}
+
 /** Os destaques como cenas da apresentação. */
 export const DESTAQUES = {
   // Autor (09/12/2026): primeiro o jogo do cesto (o menino salvo no Nilo); depois, o encontro na sarça.
@@ -209,5 +282,9 @@ export const DESTAQUES = {
   "eu-sou": { title: "Os “Eu sou” de Jesus", kicker: "Evangelho de João", seconds: 35 },
   // Autor (08/12/2026): "pode só mostrar o mapa na tela e eu só pincelo sobre isso". Tudo de uma vez.
   profetas: { title: "Os profetas", kicker: "Para quem e quando", seconds: 20 },
+  // Semanas 10 e 11 (autor, 09/12/2026): o martírio no lugar de "Até o fim"; João e o Apocalipse.
+  martirio: { title: "O martírio dos apóstolos", kicker: "A Igreja perseguida", seconds: 30 },
+  "joao-escreve": { title: "João escreve para a igreja", kicker: "1, 2 e 3 João · Evangelho de João", seconds: 30 },
+  revelacao: { title: "A revelação de Jesus", kicker: "Apocalipse", seconds: 45 },
 } as const
 export type DestaqueId = keyof typeof DESTAQUES

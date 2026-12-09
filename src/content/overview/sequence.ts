@@ -8,10 +8,11 @@ import { formatRef, formatRefs } from "../refs"
 import type { EpisodeInput, EvidenceInput, SceneInput } from "../schema"
 import { excerpts, excerptsForItem, formatSpan, getItem, getWeek, stageLineForItem, weeks, type ResumoExcerpt } from "."
 import { aprofundarDe } from "./aprofundar"
-import { DESTAQUES, EU_SOU, PERDER, profetaDoItem, QUEM_E_JESUS, VENCER, type DestaqueId } from "./destaques"
+import { DESTAQUES, EU_SOU, JOAO_ESCREVE, PERDER, profetaDoItem, QUEM_E_JESUS, REVELACAO, VENCER, type DestaqueId } from "./destaques"
+import { LINHAS_AO_VIVO } from "./linhas-ao-vivo"
 import { FECHAMENTO, LINHA_FINAL, LINHA_INICIO } from "./fechamento"
 import { mapaDoItem } from "./mapas"
-import { isMarco, TEMAS, TEMPO_TEMA, type Tema } from "./roteiro"
+import { CARTAO_JUNTO, isMarco, TEMAS, TEMPO_TEMA, type Tema } from "./roteiro"
 
 // Monta a apresentação "Visão Geral da Bíblia" a partir APENAS do material do
 // autor: linha do tempo (ordem e datas) + resumo (linhas e profundidade) +
@@ -339,6 +340,7 @@ const fechamentoScene = (f: (typeof FECHAMENTO)[number]): SceneInput => ({
     ...(f.chefoes ? [{ id: `fechamento-${f.id}-chefoes`, label: "Da sua fala", text: f.chefoes.text }] : []),
     ...(f.fecho ? [{ id: `fechamento-${f.id}-fecho`, label: "Da sua fala", text: f.fecho.text }] : []),
     ...(f.perguntaFinal ? [{ id: `fechamento-${f.id}-pergunta`, label: "Pergunta de reflexão", text: f.perguntaFinal.text }] : []),
+    ...(f.obrigado ? [{ id: `fechamento-${f.id}-obrigado`, label: "Obrigado", text: `${f.obrigado.titulo} · QR code e ${f.obrigado.url.replace(/^https?:\/\//, "")}` }] : []),
   ],
   presenterCue: "conexao",
   estimatedSeconds: f.seconds,
@@ -431,7 +433,19 @@ function itemCard(id: string): TemaCard | undefined {
 }
 
 /** Cartão dos destaques: a imagem de um item do mesmo tema. */
-const DESTAQUE_ART: Record<DestaqueId, string> = { ninive: "jonas", sarca: "moises", "quem-e-jesus": "nascimento-jesus", "eu-sou": "ministerio-jesus", profetas: "isaias", vencer: "morte-ressurreicao", perder: "estevao" }
+const DESTAQUE_ART: Record<DestaqueId, string> = {
+  ninive: "jonas",
+  sarca: "moises",
+  "quem-e-jesus": "nascimento-jesus",
+  "eu-sou": "ministerio-jesus",
+  profetas: "isaias",
+  vencer: "morte-ressurreicao",
+  perder: "estevao",
+  martirio: "martirio-paulo-pedro",
+  // A imagem de João idoso (a mesma da Morte de João, quando ela chegar).
+  "joao-escreve": "morte-joao",
+  revelacao: "fim-nt",
+}
 function destaqueCard(id: DestaqueId): TemaCard {
   const host = getItem(DESTAQUE_ART[id])!
   const sub = id === "sarca" || id === "ninive" ? formatSpan(host) || host.sub || DESTAQUES[id].kicker : DESTAQUES[id].kicker
@@ -454,7 +468,11 @@ function destaqueScene(id: DestaqueId): SceneInput {
                 { id: "destaque-perder-1", label: "Aprofundar", text: `${PERDER.convite} ${PERDER.lista.join(", ")}` },
                 { id: "destaque-perder-2", label: "Aprofundar", text: `“${PERDER.citacao.text}” · ${formatRefs(PERDER.citacao.refs, "short")}` },
               ]
-            : undefined
+            : id === "joao-escreve"
+              ? JOAO_ESCREVE.map((d, k) => ({ id: `destaque-joao-escreve-${k + 1}`, label: "Aprofundar", text: `${d.text} · ${formatRefs(d.refs, "short")}` }))
+              : id === "revelacao"
+                ? [...REVELACAO.eleE.map((d) => ({ ...d, text: `Ele é ${d.text}.` })), ...REVELACAO.fim].map((d, k) => ({ id: `destaque-revelacao-${k + 1}`, label: "Aprofundar", text: d.text }))
+                : undefined
   return {
     id: `destaque-${id}`,
     type: "historical_context",
@@ -469,7 +487,14 @@ function destaqueScene(id: DestaqueId): SceneInput {
       destaque: id,
       stageLine: id === "sarca" ? slideLineFor("moises") : id === "ninive" ? slideLineFor("jonas") : undefined,
       // Os pontos da linha do C&N: Jonas no jogo; no mapa, os profetas da semana 5 (os slides deles saíram).
-      ...(id === "ninive" ? { itemId: "jonas" } : id === "profetas" ? { itemId: "amos", alsoItemIds: ["oseias", "isaias", "joel", "miqueias"] } : {}),
+      ...(id === "ninive"
+        ? { itemId: "jonas" }
+        : id === "profetas"
+          ? { itemId: "amos", alsoItemIds: ["oseias", "isaias", "joel", "miqueias"] }
+          : // O martírio é o ponto "Paulo e Pedro martirizados" na linha do C&N da semana 10.
+            id === "martirio"
+            ? { itemId: "martirio-paulo-pedro" }
+            : {}),
     },
     // O jogo de Nínive vem com o destaque (antes ficava no slide de Amós, que saiu da apresentação).
     game: id === "ninive" ? etapaOrder.find((s) => s.game?.id === "ninive")?.game : undefined,
@@ -492,6 +517,19 @@ function cardsOf(scene: SceneInput): TemaCard[] {
   const from = (id: string) => getItem(id)?.from
   const sorted = ids.every((id) => from(id) !== undefined) ? [...ids].sort((a, b) => from(a)! - from(b)!) : ids
   return sorted.map(itemCard).filter((c): c is TemaCard => !!c)
+}
+
+/** Os cartões do slide mais os dos itens que entram junto (ex.: Domiciano com João em Patmos). */
+function comJuntos(scene: SceneInput): TemaCard[] {
+  const own = cardsOf(scene)
+  const juntos = Object.entries(CARTAO_JUNTO)
+    .filter(([, host]) => scene.overview?.itemId === host)
+    .map(([id]) => itemCard(id))
+    .filter((c): c is TemaCard => !!c)
+    // Sem ponto na faixa: a data dele fica fora da ordem do tema (Domiciano 81–96 antes de Patmos 97).
+    .map((c) => ({ ...c, semPonto: true }))
+  // A imagem do slide fica na frente (a maior); a que entra junto vem ao lado.
+  return [...own, ...juntos]
 }
 
 /** Tempo do tópico (Rodada 7): de forma corrida; mais nos marcos e nas ênfases. */
@@ -569,6 +607,9 @@ for (const tema of TEMAS) {
     // Autor (09/12/2026): "quero focar no Manassés: ele se arrepende e o Senhor perdoa" (2Cr 33:12–13).
     if (scene.id === "item-manasses" && !scene.steps?.some((s) => s.id === "manasses-redencao"))
       scene.steps = [{ id: "manasses-redencao", label: "Da sua fala", text: MANASSES_REDENCAO }, ...(scene.steps ?? [])]
+    // A frase do slide na fala do autor, só ao vivo (semanas 9 a 11, 09/12/2026).
+    const aoVivo = LINHAS_AO_VIVO[scene.id]
+    if (aoVivo) scene.overview = { ...scene.overview!, stageLine: aoVivo.text }
     scene.overview = { ...scene.overview!, tema: { id: tema.id, n: k + 1 } }
     scene.estimatedSeconds = topicoSeconds(scene)
     const after = tp.depois.map(take)
@@ -582,7 +623,7 @@ for (const tema of TEMAS) {
           : // Autor (09/12/2026): Ezequias e Josias juntos, os dois reis que fazem reforma religiosa.
             scene.id === "item-ezequias"
             ? [...cardsOf(scene), { ...itemCard("josias")!, semPonto: true }]
-            : cardsOf(scene),
+            : comJuntos(scene),
       // A imagem antes do jogo não tem a frase no telão; no painel, ela continua.
       line: scene.overview.stageLine ?? (tp.cena.startsWith("topico-") ? slideLineFor(tp.cena.slice("topico-".length)) : undefined),
       enfaseId: scene.overview.enfaseId,

@@ -8,7 +8,7 @@ describe("barra da semana no painel (Rodada 7; antes, da etapa: pedido do autor,
   const at = (id: string) => scenes.findIndex((s) => s.id === id)
 
   it("mostra a semana, a posição da cena nela e o que resta pela estimativa", () => {
-    const i = at("item-timoteo")
+    const i = at("item-ministerio-paulo")
     const first = at("tema-paulo")
     const last = at("pausa-s10-carater-natureza")
     const p = etapaProgress(scenes, i, {})!

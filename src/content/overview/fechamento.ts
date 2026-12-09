@@ -36,6 +36,8 @@ const Slide = z.object({
   fecho: ContentBlock.optional(),
   /** A pergunta de reflexão do autor, revelada por último (depois do fecho), grande no telão. */
   perguntaFinal: ContentBlock.optional(),
+  /** Depois da pergunta: "Obrigado", com o QR code e o endereço do site (autor, 09/12/2026). */
+  obrigado: z.object({ titulo: z.string().max(20), sub: z.string().max(60), url: z.string().url() }).optional(),
   /** Imagem de fundo (public/art/cenas/<fundo>.webp), quando o autor gerar: fraca no começo, inteira com o fecho. */
   fundo: z.string().regex(/^[a-z0-9-]+$/).optional(),
   /** O slide vem depois da conclusão do autor: é a última tela da apresentação. */
@@ -116,12 +118,13 @@ export const FECHAMENTO: SlideFechamento[] = z.array(Slide).parse([
       refs: [ref("1Cor", 15, 26), ref("Rev", 20, 14)],
       label: "Sua escolha (08/12/2026)",
     },
-    // Autor, 08/12/2026. Base: Ap 17:14 (o Cordeiro vence, e vencem também os que estão com ele).
+    // Autor, 09/12/2026: "no finalzinho fale: se o Cordeiro venceu, então você é mais do que vencedor. E aí
+    // coloque na frente a referência" (Rm 8:37). Base também: Ap 17:14. Antes: "…a Igreja vencerá" (08/12).
     fecho: {
       kind: "interpretacao",
-      text: "Se o Cordeiro venceu, a Igreja vencerá.",
-      refs: [ref("Rev", 17, 14)],
-      label: "Sua fala (08/12/2026)",
+      text: "Se o Cordeiro venceu, então você é mais do que vencedor.",
+      refs: [ref("Rom", 8, 37), ref("Rev", 17, 14)],
+      label: "Sua fala (09/12/2026)",
     },
     // Autor, 08/12/2026: "pergunta de reflexão no fim" (texto dele).
     perguntaFinal: {
@@ -133,9 +136,12 @@ export const FECHAMENTO: SlideFechamento[] = z.array(Slide).parse([
     // com a mensagem de que ele venceu, então não precisamos ter medo" (Ap 19:11–21; 20:2, 10; 1Co 15:25).
     // Ele gera a imagem (prompt na página "Imagens para gerar"); sem ela, o slide fica como está.
     fundo: "cristo-vence",
+    // Autor (09/12/2026): "depois da pergunta ... um slide falando obrigado, e com o QR Code bem grande e o link",
+    // para a pessoa guardar o site (a tela principal: a apresentação e os jogos).
+    obrigado: { titulo: "Obrigado!", sub: "Para jogar e rever a história", url: "https://bible-history-game.vercel.app" },
     depoisDaConclusao: true,
-    // 20 s do versículo e da frase, 5 s dos chefões, 5 s do fecho e 30 s da pergunta (como cada pergunta ao público).
-    seconds: 60,
+    // 20 s do versículo e da frase, 5 s dos chefões, 5 s do fecho, 30 s da pergunta e 5 s do obrigado.
+    seconds: 65,
   },
 ])
 

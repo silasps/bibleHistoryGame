@@ -117,18 +117,20 @@ describe("tópicos para falar (só no painel)", () => {
     expect(slideLineFor("timoteo")).toMatch(/um jovem chamado Timóteo/)
     expect(slideLineFor("prisao-roma")).toMatch(/Epístolas da Prisão/)
     expect(excerpts.find((e) => e.id === "r10-romanos")!.stageLine).toBeUndefined()
-    // Romanos é escrita na 3ª viagem, antes de Roma (Rm 15:23–25): versículo e pista depois de Éfeso, antes da prisão.
+    // Romanos é escrita na 3ª viagem, antes de Roma (Rm 15:23–25): versículo e pista depois dela, antes da prisão.
     const at = (id: string) => scenes.findIndex((s) => s.id === id)
-    expect(at("versiculo-10")).toBe(at("item-templo-artemis") + 1)
+    // Paulo num slide só (autor, 09/12/2026): o versículo vem logo depois dele.
+    expect(at("item-templo-artemis")).toBe(-1)
+    expect(at("versiculo-10")).toBe(at("item-ministerio-paulo") + 1)
     expect(at("pista-10")).toBe(at("versiculo-10") + 1)
-    expect(at("pista-10")).toBeLessThan(at("item-prisao-roma"))
+    expect(at("pista-10")).toBeLessThan(at("item-roma-queimada"))
     expect(topicosDaCena(scenes.find((s) => s.id === "tema-paulo")!).linhas[0]).toContain("inimigo declarado")
     for (const s of scenes.filter((s) => s.overview?.etapa === 16)) {
       for (const l of topicosDaCena(s).linhas) expect(l, s.id).not.toMatch(/segurança duradoura|não abandonará/)
     }
     // C&N do documento dele (07/12/2026): só o nome e a referência, nunca o relato pessoal.
     const cn = getSlot("s10-carater-natureza")?.cn ?? []
-    expect(cn.map((a) => `${a.tipo}:${a.nome}`)).toEqual(["carater:Um Deus presente", "natureza:Rei dos reis e Senhor dos senhores"])
+    expect(cn.map((a) => `${a.tipo}:${a.nome}`)).toEqual(["natureza:Soberano sobre a história", "carater:Um Deus presente na sua própria história"])
   })
 
   it("slides sem tópicos próprios usam as frases do resumo; versículo e pista não têm tópicos", () => {

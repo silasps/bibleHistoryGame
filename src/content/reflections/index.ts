@@ -60,11 +60,19 @@ const CN: Partial<Record<number, ReflectionSlotInput["cn"]>> = {
     { tipo: "carater", nome: "Fiel à sua promessa", itemId: "isaias", refs: [ref("Isa", 9, 6, 7)] },
     { tipo: "carater", nome: "Justo", itemId: "miqueias", refs: [ref("Mic", 1, 5, 6)] },
   ],
-  // Do documento da semana 10 do autor (resumo, parte de C&N, 06/12/2026); ele pediu para colocar e
-  // depois decide se fica (07/12/2026). Só o nome e a referência: o resto é pessoal.
+  // Semana 9 · Igreja (autor, 09/12/2026): no Pentecostes, Deus vem sobre o seu povo e habita dentro dele;
+  // Estêvão: está com os seus e se mostra aos seus; Paulo: escolhe improváveis; Pedro: santifica, é santificador.
+  9: [
+    { tipo: "carater", nome: "Vem sobre o seu povo e habita dentro dele", itemId: "pentecostes", refs: [ref("Acts", 2, 1, 4), ref("1Cor", 3, 16)] },
+    { tipo: "carater", nome: "Está com os seus e se mostra aos seus", itemId: "estevao", refs: [ref("Acts", 7, 55, 56)] },
+    { tipo: "carater", nome: "Escolhe improváveis", itemId: "conversao-paulo", refs: [ref("Acts", 9, 15)] },
+    { tipo: "carater", nome: "Santificador", itemId: "visao-pedro", refs: [ref("Acts", 10, 15)] },
+  ],
+  // Semana 10 (autor, 09/12/2026): "Deus é soberano sobre a história" e "um Deus presente na sua própria
+  // história" (sai "Rei dos reis e Senhor dos senhores"). Antes: documento da semana 10 (06/12/2026).
   10: [
-    { tipo: "carater", nome: "Um Deus presente", refs: [ref("2Tim", 4, 17)] },
-    { tipo: "natureza", nome: "Rei dos reis e Senhor dos senhores", refs: [ref("1Tim", 6, 15, 16)] },
+    { tipo: "natureza", nome: "Soberano sobre a história", refs: [ref("Acts", 4, 24), ref("Acts", 4, 28)] },
+    { tipo: "carater", nome: "Um Deus presente na sua própria história", refs: [ref("2Tim", 4, 17)] },
   ],
 }
 

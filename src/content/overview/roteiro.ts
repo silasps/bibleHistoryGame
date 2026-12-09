@@ -44,7 +44,22 @@ export const FORA_DA_APRESENTACAO = new Set<string>([
   "amos",
   "isaias",
   "assiria",
+  "concilio", // Semana 9 (09/12/2026): "Pode tirar o slide Concílio de Jerusalém."
+  "templo-artemis", // Semana 10 (09/12/2026): "tirar o slide de Artemis."
+  // Semanas 9 e 10 (09/12/2026): "a maior ênfase tem que ser em Jesus". De Paulo, um slide só
+  // (o Ministério de Paulo); o martírio vira o slide "O martírio dos apóstolos".
+  "primeira-viagem",
+  "nero",
+  "segunda-viagem",
+  "timoteo",
+  "terceira-viagem",
+  "prisao-roma",
+  "martirio-paulo-pedro",
+  "domiciano", // a imagem dele fica junto da de João em Patmos (CARTAO_JUNTO)
 ])
+
+/** Itens sem slide próprio cuja imagem entra no slide de outro (autor, 09/12/2026). */
+export const CARTAO_JUNTO: Record<string, string> = { domiciano: "patmos" }
 
 /** Imagens que aparecem em dois slides de propósito (ex.: Josias junto de Ezequias e no slide dele). */
 export const CARTOES_REPETIDOS = new Set<string>(["josias"])
@@ -150,28 +165,29 @@ export const TEMAS: Tema[] = z.array(Tema).parse([
 
   // ── Semana 9 · Igreja ───────────────────────────────────────────────────
   { id: "a-igreja-nasce", week: 9, title: "A Igreja nasce", intro: "r09-ordenanca", topicos: [t("item-pentecostes")], fim: ["pista-09"] },
-  { id: "o-evangelho-se-espalha", week: 9, title: "O evangelho se espalha", topicos: [t("item-ministerio-pedro"), t("item-estevao"), t("destaque-perder"), t("item-conversao-paulo"), t("item-visao-pedro")] },
+  // Autor (09/12/2026): Pedro, Estêvão (a perseguição começa), a conversão de Paulo e a visão de Pedro
+  // (a promessa se expande para os gentios). Os slides de Paulo saem: "a maior ênfase tem que ser em Jesus".
   {
-    id: "ate-os-gentios", week: 9, title: "Até os gentios",
-    topicos: [t("item-ministerio-paulo"), t("item-primeira-viagem"), t("item-concilio"), t("item-nero"), t("item-roma-queimada")],
+    id: "o-evangelho-se-espalha", week: 9, title: "O evangelho se espalha",
+    topicos: [t("item-ministerio-pedro"), t("item-estevao"), t("destaque-perder"), t("item-conversao-paulo"), t("item-visao-pedro")],
     fim: ["pausa-s9-carater-natureza"],
   },
 
   // ── Semana 10 · Paulo ───────────────────────────────────────────────────
-  {
-    id: "paulo", week: 10, title: "Paulo", intro: "r10-inimigo",
-    topicos: [t("item-segunda-viagem"), t("item-timoteo"), t("item-terceira-viagem"), t("item-templo-artemis")],
-    fim: ["versiculo-10", "pista-10"],
-  },
-  { id: "ate-o-fim", week: 10, title: "Até o fim", topicos: [t("item-prisao-roma"), t("item-martirio-paulo-pedro")], fim: ["pausa-s10-carater-natureza"] },
+  // Paulo num slide só (o título traz "inimigo declarado"; o slide, as viagens) e o PRD (Rm 5:10).
+  { id: "paulo", week: 10, title: "Paulo", intro: "r10-inimigo", topicos: [t("item-ministerio-paulo", "versiculo-10", "pista-10")] },
+  // Roma queimada explica a perseguição; depois, o martírio dos apóstolos (no lugar de "Até o fim").
+  { id: "o-martirio-da-igreja", week: 10, title: "O martírio da Igreja", topicos: [t("item-roma-queimada"), t("destaque-martirio")], fim: ["pausa-s10-carater-natureza"] },
 
   // ── Semana 11 · João ────────────────────────────────────────────────────
+  // Autor (09/12/2026): a queda de Jerusalém; sob Domiciano, João exilado em Patmos; João escreve para a
+  // igreja; o Apocalipse, a revelação de Jesus. Depois, o versículo e a pista.
   {
     id: "o-apocalipse", week: 11, title: "O Apocalipse",
-    topicos: [t("item-queda-jerusalem-70"), t("item-domiciano"), t("item-patmos"), t("item-morte-joao")],
+    topicos: [t("item-queda-jerusalem-70"), t("item-patmos"), t("destaque-joao-escreve"), t("destaque-revelacao")],
     fim: ["versiculo-11", "pista-11"],
   },
-  { id: "o-fim-do-novo-testamento", week: 11, title: "O fim do Novo Testamento", topicos: [t("item-fim-nt")], fim: ["pausa-s11-carater-natureza"] },
+  { id: "o-fim-do-novo-testamento", week: 11, title: "O fim do Novo Testamento", topicos: [t("item-morte-joao"), t("item-fim-nt")], fim: ["pausa-s11-carater-natureza"] },
 ])
 
 /**

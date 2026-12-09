@@ -54,7 +54,10 @@ describe("etapas da história", () => {
     expect(ids.indexOf("tema-a-ascensao")).toBe(ids.indexOf("versiculo-09") + 1)
     expect(ids.indexOf("item-ascensao")).toBe(ids.indexOf("versiculo-09") + 2)
     expect(ids.indexOf("pista-09")).toBe(ids.indexOf("item-pentecostes") + 1)
-    expect(ids.indexOf("pausa-s9-carater-natureza")).toBeGreaterThan(ids.indexOf("item-roma-queimada"))
+    // Autor (09/12/2026): a semana 9 fecha na visão de Pedro; Roma queimada abre o martírio, depois do PRD 10.
+    expect(ids.indexOf("pausa-s9-carater-natureza")).toBeGreaterThan(ids.indexOf("item-visao-pedro"))
+    expect(ids.indexOf("item-roma-queimada")).toBeGreaterThan(ids.indexOf("pista-10"))
+    expect(ids.indexOf("destaque-martirio")).toBe(ids.indexOf("item-roma-queimada") + 1)
     // Js 1:7: Deus fala com Josué antes de entrar na terra (autor, 26/11/2026).
     expect(ids.indexOf("versiculo-03-1")).toBe(ids.indexOf("item-josue") + 1)
     expect(ids.indexOf("item-conquista-canaa")).toBeGreaterThan(ids.indexOf("versiculo-03-1"))
@@ -279,9 +282,11 @@ describe("Rodada 6: ênfases para jovens, linha em destaque e fechamento", () =>
     // Autor, 08/12/2026: "Cristo voltará tem que ser o fechamento de tudo porque conclui o livro e aponta para uma esperança".
     expect(ids.slice(ids.indexOf("linha-final"), ids.length)).toEqual(["linha-final", "fechamento-responsabilidade", "fechamento-em-cristo", "pausa-conclusao", "fechamento-futuro"])
     // Depois de Ap 22:20, a frase dos chefões (escolhida por ele), a frase final dele e, por último, a pergunta de reflexão.
-    expect(scenes.at(-1)?.steps?.slice(-3).map((p) => p.text)).toEqual([
+    // Depois da pergunta, o "Obrigado!" com o QR code e o endereço (autor, 09/12/2026).
+    expect(scenes.at(-1)?.steps?.at(-1)?.id).toBe("fechamento-futuro-obrigado")
+    expect(scenes.at(-1)?.steps?.slice(-4, -1).map((p) => p.text)).toEqual([
       "Até o último chefão, a morte, vai cair.",
-      "Se o Cordeiro venceu, a Igreja vencerá.",
+      "Se o Cordeiro venceu, então você é mais do que vencedor.",
       "Será que, mesmo sabendo como vai ser o fim, você ainda está com medo do futuro?",
     ])
   })

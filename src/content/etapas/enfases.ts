@@ -190,14 +190,7 @@ const ENFASES_INPUT: z.input<typeof Enfase>[] = [
   { id: "nao-se-preocupem", beatId: "nao-se-preocupem", nivel: "curta", semana: 8 },
   { id: "cinco-paes", beatId: "cinco-paes", nivel: "curta", semana: 8 },
   { id: "jovem-rico", beatId: "jovem-rico", nivel: "curta", semana: 8, contraexemplo: true },
-  // Semana 10 · Timóteo: o resumo diz que Paulo escolheu "um jovem chamado Timóteo" (06/12/2026).
-  {
-    id: "timoteo", itemId: "timoteo", nivel: "curta", semana: 10,
-    passos: [
-      p("O que Paulo escreve", "Ninguém o despreze por você ser jovem.", [ref("1Tim", 4, 12)], ESCOLHA),
-      p("A direção", "Pelo contrário, seja um exemplo para os fiéis.", [ref("1Tim", 4, 12)], ESCOLHA),
-    ],
-  },
+  // Semana 10 · Timóteo saiu com o slide dele (autor, 09/12/2026: "Timóteo, não quero").
 ]
 
 export const ENFASES: Enfase[] = z.array(Enfase).parse(ENFASES_INPUT)

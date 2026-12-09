@@ -36,7 +36,7 @@ export interface OverviewView {
   /** Rodada 7: o tema no centro do telão e quantos tópicos dele já apareceram. */
   tema?: { id: string; n: number }
   /** Destaque só da apresentação: os "Eu sou" de Jesus ou o mapa dos profetas. */
-  destaque?: "ninive" | "sarca" | "quem-e-jesus" | "eu-sou" | "profetas" | "vencer" | "perder"
+  destaque?: "ninive" | "sarca" | "quem-e-jesus" | "eu-sou" | "profetas" | "vencer" | "perder" | "martirio" | "joao-escreve" | "revelacao"
   /** Pergunta ao público que o autor está mostrando agora (texto dele). */
   pergunta?: string
   week?: number

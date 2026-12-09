@@ -145,7 +145,14 @@ export function BibleTimeline({ week, etapa, items, title: titleProp, variant = 
             transition={{ duration: fx.motion ? 0.6 : 0 }}
           >
             {selos?.[c.item.id]?.map((nome) => (
-              <span key={nome} className="mb-[0.5cqh] whitespace-nowrap rounded-full border border-gold/70 bg-night/90 px-[0.9cqh] py-[0.25cqh] text-[2.1cqh] font-semibold text-gold-bright shadow-[0_0_1.2cqh_rgba(244,210,122,0.45)]">
+              <span
+                key={nome}
+                className={cn(
+                  "mb-[0.5cqh] rounded-[1.6cqh] border border-gold/70 bg-night/90 px-[0.9cqh] py-[0.25cqh] text-[2.1cqh] leading-tight font-semibold text-gold-bright shadow-[0_0_1.2cqh_rgba(244,210,122,0.45)]",
+                  // Nome longo (ex.: "Vem sobre o seu povo e habita dentro dele") quebra em duas linhas, para não sair do telão.
+                  nome.length > 30 ? "w-max max-w-[30cqh] text-balance" : "whitespace-nowrap",
+                )}
+              >
                 ✦ {nome}
               </span>
             ))}

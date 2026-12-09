@@ -22,12 +22,22 @@ interface Props {
 }
 
 /**
+ * Toques já dados em cada selo, guardados fora do componente: se a tela do celular se refaz
+ * (a sala mudou, o Arquivo fechou e abriu), os toques não voltam a zero (autor, 09/12/2026).
+ */
+const toquesDados = new Map<string, number>()
+
+/**
  * Pista no celular. Chega selada; depois que o apresentador libera, a pessoa
  * quebra o selo com alguns toques e só então lê a pista.
  */
 export function SealedClue({ clue, broken, onBroken, featured = false }: Props) {
   const stinger = useStinger()
-  const [taps, setTaps] = useState(0)
+  const [taps, setTapsState] = useState(() => toquesDados.get(clue.evidenceId) ?? 0)
+  const setTaps = (k: number) => {
+    toquesDados.set(clue.evidenceId, k)
+    setTapsState(k)
+  }
   const [bump, setBump] = useState<number>()
   const [shake, setShake] = useState<number>()
   const [nudged, setNudged] = useState(false)

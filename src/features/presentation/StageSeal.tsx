@@ -8,7 +8,7 @@ import type { SealInfo } from "@/domain/projection"
 import { GoldThread } from "@/fx/GoldThread"
 import { SealBreak } from "@/fx/SealBreak"
 import { useFx } from "@/fx/useFx"
-import { VENCER } from "@/content/overview/destaques"
+import { coroDaPista } from "@/content/overview/destaques"
 
 interface Props {
   seal: "fechado" | "liberado" | "aberto"
@@ -78,15 +78,15 @@ export function StageSeal({ seal, info, refs, evidenceId, hideText = false }: Pr
           </motion.div>
         )}
         {open && hideText && evidenceId && <p className="mt-[1.4cqh] text-[1.8cqw] text-mist">O texto do PRD aparece no telão · aqui, só no ícone “PRD”</p>}
-        {/* Autor (09/12/2026): o coro de cada pista, depois do PRD, em amarelo sobre o fundo escuro. */}
-        {open && info?.trail && (
+        {/* Autor (09/12/2026): o coro de cada pista, depois do PRD ("Eu vou vencer!"; depois de Jesus, "Ele venceu!"). */}
+        {open && info?.trail && coroDaPista(info.trail.n) && (
           <motion.p
             initial={fx.motion ? { opacity: 0, scale: 0.9 } : false}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: fx.motion ? 2.2 : 0 }}
             className="mt-[2.6cqh] font-display text-[4.6cqw] font-semibold leading-none text-gold-bright [text-shadow:0_0_3cqw_rgba(244,210,122,0.5)]"
           >
-            {VENCER.coro}
+            {coroDaPista(info.trail.n)}
           </motion.p>
         )}
       </SealBreak>

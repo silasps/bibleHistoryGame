@@ -233,7 +233,8 @@ export function AudienceScreen({ room, mode, code }: { room: AudienceRoomApi & {
           </PhoneSheet>
           <PhoneSheet title="Seu arquivo" open={panel === "arquivo"} onClose={() => setPanel(null)}>
             {archive.length === 0 && <p className="py-6 text-center text-sm text-mist">As pistas que você ganhar ficam guardadas aqui.</p>}
-            {[...sealed, ...opened].map((c) => (
+            {/* Na ordem do trilho (1º, 2º, 3º…): o selo quebrado abre no mesmo lugar, sem pular para o fim da lista. */}
+            {[...sealed, ...opened].sort((a, b) => a.trail.n - b.trail.n).map((c) => (
               <SealedClue key={c.evidenceId} clue={c} broken={isBroken(c)} onBroken={() => breakSeal(c.evidenceId)} />
             ))}
           </PhoneSheet>

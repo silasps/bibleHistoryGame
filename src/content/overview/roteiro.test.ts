@@ -5,7 +5,7 @@ import { ENFASES } from "../etapas/enfases"
 import { ROOM_GAMES } from "../etapas/jogos"
 import { isSchoolItem } from "../etapas/escola"
 import { excerpts, items } from "."
-import { CARTOES_REPETIDOS, FORA_DA_APRESENTACAO, MARCOS, TEMAS } from "./roteiro"
+import { CARTAO_JUNTO, CARTOES_REPETIDOS, FORA_DA_APRESENTACAO, MARCOS, TEMAS } from "./roteiro"
 import { semanaDaCena, topicosDoTema } from "./sequence"
 
 describe("Rodada 7: a apresentação por temas", () => {
@@ -23,9 +23,14 @@ describe("Rodada 7: a apresentação por temas", () => {
   })
 
   it("cada item da linha do tempo da escola aparece como imagem em exatamente um tópico", () => {
-    for (const i of items.filter((i) => isSchoolItem(i.id) && !FORA_DA_APRESENTACAO.has(i.id))) expect(cards.filter((c) => c.key === i.id), i.id).toHaveLength(CARTOES_REPETIDOS.has(i.id) ? 2 : 1)
-    // Os que o autor tirou não aparecem.
-    for (const id of FORA_DA_APRESENTACAO) expect(cards.some((c) => c.key === id), id).toBe(false)
+    const mostrado = (id: string) => !FORA_DA_APRESENTACAO.has(id) || id in CARTAO_JUNTO
+    for (const i of items.filter((i) => isSchoolItem(i.id) && mostrado(i.id))) expect(cards.filter((c) => c.key === i.id), i.id).toHaveLength(CARTOES_REPETIDOS.has(i.id) ? 2 : 1)
+    // Os que o autor tirou não aparecem (menos os que entram no slide de outro, como Domiciano com Patmos).
+    for (const id of FORA_DA_APRESENTACAO) if (!mostrado(id)) expect(cards.some((c) => c.key === id), id).toBe(false)
+    for (const [id, host] of Object.entries(CARTAO_JUNTO)) {
+      const tp = TEMAS.flatMap((t) => topicosDoTema(t.id)).find((x) => x.cards.some((c) => c.key === id))
+      expect(tp?.sceneId, id).toBe(`item-${host}`)
+    }
   })
 
   it("cada tema tem de 1 a 6 tópicos, no máximo 7 imagens, e o título de cada imagem cabe numa linha", () => {
