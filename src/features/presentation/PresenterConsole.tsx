@@ -370,25 +370,39 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
         />
       )}
 
-      {/* Controle pelo celular: Voltar e Próxima sempre à mão, no rodapé. */}
+      {/*
+        Controle pelo celular: Voltar, Pausa e Próxima sempre à mão. Abaixo dos botões, o telão
+        de agora e o próximo slide, um em cima do outro; com eles abertos, a barra sobe até o
+        meio da tela (pedido do autor, 09/12/2026).
+      */}
       {remote && state.status === "running" && (
         <div className="fixed inset-x-0 bottom-0 z-50 space-y-2 border-t border-border bg-night/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
-          <div className="flex gap-2">
-            <Button variant="outline" size="lg" className="h-16 w-20" onClick={() => send({ type: "prev" })} disabled={state.index === 0} aria-label="Cena anterior">
+          <div className="flex gap-1.5">
+            <Button variant="outline" size="lg" className="h-16 w-14 px-0" onClick={() => send({ type: "prev" })} disabled={state.index === 0} aria-label="Cena anterior">
               <ChevronLeft className="size-7" />
-            </Button>
-            {scene?.steps && scene.steps.length > 0 && (
-              <Button variant="outline" size="lg" className="h-16 px-3" disabled={state.step >= scene.steps.length} onClick={() => send({ type: "step", delta: 1 })}>
-                <Footprints /> <span className="tabular-nums">{state.step}/{scene.steps.length}</span>
-              </Button>
-            )}
-            <Button size="lg" className="h-16 flex-1 text-xl" onClick={() => send({ type: "next" })} disabled={!next}>
-              Próxima <ChevronRight className="size-7" />
             </Button>
             <Button
               variant="outline"
               size="lg"
-              className={cn("h-16 w-12 px-0", stripOpen && "border-gold/60 text-gold-bright")}
+              className={cn("h-16 w-14 px-0", state.paused && "animate-pulse border-[#ffb98a] bg-[#5a2a16] text-[#ffd9c4] hover:bg-[#5a2a16] hover:text-[#ffd9c4] dark:border-[#ffb98a] dark:bg-[#5a2a16] dark:hover:bg-[#5a2a16]")}
+              onClick={() => send({ type: state.paused ? "resume" : "pause" })}
+              aria-pressed={state.paused}
+              aria-label={state.paused ? "Retomar a apresentação" : "Pausar a apresentação"}
+            >
+              {state.paused ? <Play className="size-6" /> : <Pause className="size-6" />}
+            </Button>
+            {scene?.steps && scene.steps.length > 0 && (
+              <Button variant="outline" size="lg" className="h-16 gap-1 px-2" disabled={state.step >= scene.steps.length} onClick={() => send({ type: "step", delta: 1 })}>
+                <Footprints /> <span className="tabular-nums">{state.step}/{scene.steps.length}</span>
+              </Button>
+            )}
+            <Button size="lg" className="h-16 min-w-0 flex-1 gap-1 px-2 text-lg" onClick={() => send({ type: "next" })} disabled={!next}>
+              Próxima <ChevronRight className="size-6" />
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              className={cn("h-16 w-11 shrink-0 px-0", stripOpen && "border-gold/60 text-gold-bright")}
               onClick={() => setStripOpen(!stripOpen)}
               aria-pressed={stripOpen}
               aria-label={stripOpen ? "Esconder o telão e o próximo slide" : "Ver o telão e o próximo slide"}
@@ -401,7 +415,7 @@ export function PresenterConsole({ room, code, joinUrl, projectorUrl, onDelete, 
         </div>
       )}
 
-      <div className={cn("grid grid-cols-1 gap-6 p-4 md:p-6 xl:grid-cols-[minmax(0,1fr)_380px]", remote && (stripOpen ? "pb-80" : "pb-48"))}>
+      <div className={cn("grid grid-cols-1 gap-6 p-4 md:p-6 xl:grid-cols-[minmax(0,1fr)_380px]", remote && (stripOpen ? "pb-[60dvh]" : "pb-48"))}>
         <div className="space-y-5">
           {/* No celular, o panorama do tema vem primeiro: o que falar, logo em cima (autor, 08/12/2026). */}
           {remote && state.status === "running" && temaDoPainel && panorama}

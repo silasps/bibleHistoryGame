@@ -65,8 +65,10 @@ export function NextSlidePip({ view, joinUrl, title }: { view: ProjectorView; jo
 
 /**
  * Controle no celular (pedido do autor, 07/12/2026): logo abaixo de Voltar e
- * Próxima, o telão de agora e o próximo slide, bem pequenos, para ver a
- * apresentação e o que vem depois sem rolar até a prévia.
+ * Próxima, o telão de agora e o próximo slide, para ver a apresentação e o que
+ * vem depois sem rolar até a prévia. Desde 09/12/2026 eles ficam maiores, um em
+ * cima do outro, e a barra sobe até o meio da tela. A largura sai da altura que
+ * sobra: os dois slides (16:9) com legenda cabem em ~55% da tela.
  */
 export function RemoteStrip({ now, next, joinUrl, nowTitle, nextTitle }: { now: ProjectorView; next?: ProjectorView; joinUrl: string; nowTitle?: string; nextTitle?: string }) {
   const cell = (label: string, view: ProjectorView | undefined, title: string | undefined, current: boolean) => (
@@ -80,7 +82,7 @@ export function RemoteStrip({ now, next, joinUrl, nowTitle, nextTitle }: { now: 
     </figure>
   )
   return (
-    <div className="mx-auto grid max-w-[19rem] grid-cols-2 gap-2.5">
+    <div className="mx-auto grid w-[min(100%,calc((55dvh-11rem)*0.889))] gap-2">
       {cell("Agora", now, nowTitle, true)}
       {cell("A seguir", next, nextTitle, false)}
     </div>
